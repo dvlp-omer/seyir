@@ -97,6 +97,8 @@ function canliOlayi(veri) {
     const s = veri.new;
     canliDurumu.sayaclar[s.tablo] = Number(s.sayac);
     if (s.son_kullanici && s.son_kullanici === canliDurumu.benimId) return; // kendi değişikliğim: ekran zaten güncel
+    // Yorum: açık yorum penceresi kendini yeniler; pencere kapanınca karttaki sayı güncellenir (js/ekranlar/yorumlar.js)
+    if (s.tablo.startsWith("yorum:") && yorumSinyaliGeldi(s.tablo.slice(6))) return;
     if (s.tablo === "takim_rolleri") takimlariYukle().then(() => ekraniYenilemeyiPlanla());
     else if (ekranEtkilenirMi(durum.ekran, s.tablo)) ekraniYenilemeyiPlanla();
   } else if (veri.table === "bildirimler" && veri.eventType === "INSERT" && veri.new) {
@@ -273,7 +275,10 @@ async function bildirimPaneliAc() {
         }
         pencere.close();
         if (b.takim_id && durum.takimlar.some((t) => t.id === b.takim_id) && (!durum.takim || durum.takim.id !== b.takim_id)) await takimSec(b.takim_id);
-        return ekranaGit(b.tur === "davet" ? "takim" : (EKRANLAR[b.ekran] ? b.ekran : "ozet"));
+        ekranaGit(b.tur === "davet" ? "takim" : (EKRANLAR[b.ekran] ? b.ekran : "ozet"));
+        // Bahsetme ya da yorum: ekran çizilince ilgili kaydın yorumları açılır
+        if ((b.tur === "bahsetme" || b.tur === "yorum") && b.kayit_id) { await yenile(); return bildirimdenYorumAc(b.ekran, b.kayit_id); }
+        return;
       }
     } catch (hata) {
       console.error(hata);

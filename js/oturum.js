@@ -59,6 +59,7 @@ OTURUM_HATALARI["GERI_ALINAMAZ"] = "Bu işlem geri alınamaz (yalnızca silinen 
 OTURUM_HATALARI["ZATEN_GERI_ALINDI"] = "Bu kayıt zaten geri getirilmiş.";
 OTURUM_HATALARI["KAYIT_ZATEN_VAR"] = "Aynı kayıt yeniden eklenmiş; ikinci kez getirilemez.";
 OTURUM_HATALARI["UYE_YOK"] = "Bu kişi kadroda yok; listeyi yenileyip yeniden seç.";
+OTURUM_HATALARI["KAYIT_YOK"] = "Bu kayıt silinmiş; yorum eklenemedi.";
 
 // Şifre işlemlerinin hata mesajları
 OTURUM_HATALARI["New password should be different from the old password."] = "Yeni şifre eskisiyle aynı olamaz.";
@@ -405,6 +406,33 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     async canliSinyaller(takimId) {
       return (await gonder("/rest/v1/canli_sinyal?select=tablo,sayac,son_kullanici&takim_id=eq." + encodeURIComponent(takimId),
         null, await this.jeton(), "GET")) || [];
+    },
+
+    /* ---- Yorumlar (schema.sql > 16. bölüm) ----
+       Yazan, sekme ve geçerli bahsetmeleri veritabanı doldurur; burada gönderilenler yalnızca öneridir. */
+
+    async yorumlar(takimId, tablo, kayitId) {
+      return (await gonder("/rest/v1/yorumlar?select=id,yazan_id,yazan_uye_id,metin,bahsedilen,olusturma,duzenleme" +
+        "&takim_id=eq." + encodeURIComponent(takimId) + "&tablo=eq." + encodeURIComponent(tablo) +
+        "&kayit_id=eq." + encodeURIComponent(kayitId) + "&order=id.asc", null, await this.jeton(), "GET")) || [];
+    },
+
+    // Kart üstündeki sayılar için: [{ kayit_id }]
+    async yorumKayitlari(takimId, tablo) {
+      return (await gonder("/rest/v1/yorumlar?select=kayit_id&takim_id=eq." + encodeURIComponent(takimId) +
+        "&tablo=eq." + encodeURIComponent(tablo) + "&limit=5000", null, await this.jeton(), "GET")) || [];
+    },
+
+    async yorumEkle(takimId, tablo, kayitId, metin, bahsedilen) {
+      await gonder("/rest/v1/yorumlar", { takim_id: takimId, tablo, kayit_id: kayitId, metin, bahsedilen: bahsedilen || [] }, await this.jeton());
+    },
+
+    async yorumDuzenle(id, metin) {
+      await gonder("/rest/v1/yorumlar?id=eq." + Number(id), { metin }, await this.jeton(), "PATCH");
+    },
+
+    async yorumSil(id) {
+      await gonder("/rest/v1/yorumlar?id=eq." + Number(id), null, await this.jeton(), "DELETE");
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

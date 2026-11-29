@@ -48,7 +48,7 @@ function katilmaMesaji(konu, degisiklikler, jeton, ref) {
    Ekranın kendisi ve kullandığı yan veriler (ör. görev panosu üye adlarını gösterir). */
 const EKRAN_TABLOLARI = {
   ozet: "*", raporlar: "*", gecmis: "*", takvim: ["gorevler", "son_tarihler", "toplantilar", "etkinlikler"],
-  gorevler: ["gorevler", "uyeler", "projeler", "toplantilar"], projeler: ["projeler", "gorevler", "paydaslar"],
+  gorevler: ["gorevler", "uyeler", "projeler", "toplantilar", "yorum:gorevler"], projeler: ["projeler", "gorevler", "paydaslar", "yorum:projeler"],
   tarihler: ["son_tarihler"], toplantilar: ["toplantilar", "uyeler", "gorevler"], tutanaklar: ["tutanaklar"],
   etkinlikler: ["etkinlikler", "uyeler"], kisiler: ["kisiler"], mesajlar: ["sablonlar", "kampanyalar", "kisiler"],
   duyuru: ["toplantilar", "son_tarihler", "etkinlikler", "gorevler"], paydaslar: ["paydaslar", "butce_kalemleri"],

@@ -76,7 +76,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -364,7 +364,7 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
   // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
   for (const { ad, govde } of tablolar) {
-    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler"].includes(ad)) continue;
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar"].includes(ad)) continue;
     assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
   }
   assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
@@ -406,4 +406,25 @@ test("yayın: anlık güncelleme için Supabase'e wss bağlantısına izin var (
   for (const d of ["vercel.json", "netlify.toml"]) {
     assert.match(fs.readFileSync(path.join(KOK, d), "utf8"), /connect-src 'self' https:\/\/\*\.supabase\.co wss:\/\/\*\.supabase\.co/, d);
   }
+});
+
+test("veritabanı: yorumlar bloğu schema.sql ile guncelleme-yorumlar.sql'de aynı; sekme eşlemesi yetki.js ile aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-yorumlar.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- YORUMLAR-BLOGU-BASI") + "-- YORUMLAR-BLOGU-BASI".length, ham.indexOf("-- YORUMLAR-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablo ----")).trim());
+  const { TABLO_SEKMESI } = require("../js/yetki.js");
+  const fonk = sema.match(/function yorum_sekmesi[\s\S]*?\$\$;/)[0];
+  for (const [tablo, sekme] of fonk.matchAll(/when '(\w+)' then '(\w+)'/g).map((e) => [e[1], e[2]])) assert.equal(TABLO_SEKMESI[tablo], sekme, tablo);
+});
+
+test("şema: yorumlar — yazar ve sekme veritabanında; okuma ve yazma sekme yetkisiyle; düzenleme yalnızca yazan", () => {
+  assert.match(sema, /new\.sekme := yorum_sekmesi\(new\.tablo\);\s+new\.yazan_id := auth\.uid\(\);/);
+  assert.match(sema, /grant insert \(takim_id, tablo, kayit_id, metin, bahsedilen\) on yorumlar to authenticated/);
+  assert.match(sema, /grant update \(metin\) on yorumlar to authenticated/);
+  assert.match(sema, /create policy yorumlar_oku on yorumlar for select to authenticated\s+using \(gecmis_seviyesi\(takim_id, sekme\) >= 1\)/);
+  assert.match(sema, /create policy yorumlar_ekle on yorumlar for insert to authenticated\s+with check \(yazan_id = auth\.uid\(\) and gecmis_seviyesi\(takim_id, sekme\) >= 1\)/);
+  assert.match(sema, /create policy yorumlar_duzenle on yorumlar for update to authenticated\s+using \(yazan_id = auth\.uid\(\)/);
+  assert.match(sema, /create policy yorumlar_sil on yorumlar for delete to authenticated\s+using \(yazan_id = auth\.uid\(\) or takim_yoneticisi_mi\(takim_id\)\)/);
+  assert.match(sema, /if kullanici_seviyesi\(new\.takim_id, new\.sekme, kim\.kullanici_id\) >= 1 then/);
 });

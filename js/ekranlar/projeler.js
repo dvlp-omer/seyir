@@ -28,7 +28,7 @@ function projeFormu(kayit, paydaslar) {
   });
 }
 
-function projeKartiHtml(p, gorevler, paydaslar, bugunTarihi) {
+function projeKartiHtml(p, gorevler, paydaslar, bugunTarihi, yorumSayisi) {
   const ilerleme = projeIlerleme(p, gorevler);
   const gecikti = projeGecikti(p, bugunTarihi);
   const musteri = paydaslar && (paydaslar.find((x) => x.id === p.paydas_id) || {}).ad;
@@ -44,6 +44,7 @@ function projeKartiHtml(p, gorevler, paydaslar, bugunTarihi) {
     '<p class="soluk kucuk-yazi">' + (ilerleme.toplam ? ilerleme.biten + " / " + ilerleme.toplam + " görev bitti" : "Bağlı görev yok") + "</p>" +
     '<div class="satir-dugmeler">' +
     kayitDugmesi("gorevler", p.id, "Görevleri gör", p.ad) +
+    yorumDugmesiHtml(yorumSayisi, p.id, p.ad) +
     kayitDugmesi("duzenle", p.id, "Düzenle", p.ad) +
     kayitDugmesi("sil", p.id, "Sil", p.ad, "tehlike") +
     "</div></article>";
@@ -52,8 +53,9 @@ function projeKartiHtml(p, gorevler, paydaslar, bugunTarihi) {
 async function projelerEkraniCiz(kok) {
   const ayar = kurumAyarlari(durum.takim);
   const paydasVar = sekmeAcikMi(ayar, "paydaslar") && sekmeGorunurMu(durum.yetki, "paydaslar");
-  const [projeler, gorevler, paydaslar] = await Promise.all([
+  const [projeler, gorevler, paydaslar, yorumSayisi] = await Promise.all([
     takimKayitlari("projeler"), takimKayitlari("gorevler"), paydasVar ? takimKayitlari("paydaslar") : null,
+    yorumSayilariniOku("projeler"),
   ]);
   const bugunTarihi = bugun();
   const sirali = projeleriSirala(projeler);
@@ -65,7 +67,7 @@ async function projelerEkraniCiz(kok) {
     (projeler.length
       ? '<div class="paydas-ozet">' + kutu(String(ozet.acik), "açık proje") + kutu(String(ozet.geciken), "teslimi geçen", ozet.geciken ? "uyari" : "") +
         kutu(String(ozet.tamamlanan), "tamamlanan") + "</div>" +
-        '<div class="proje-izgara">' + sirali.map((p) => projeKartiHtml(p, gorevler, paydaslar, bugunTarihi)).join("") + "</div>"
+        '<div class="proje-izgara">' + sirali.map((p) => projeKartiHtml(p, gorevler, paydaslar, bugunTarihi, yorumSayisi)).join("") + "</div>"
       : '<div class="bos"><h3>Henüz proje yok</h3>Projeyi ekle, görevleri ona bağla; ilerleme biten görevlerden kendiliğinden hesaplanır.</div>');
 
   eylemleriBagla(kok, {
@@ -74,6 +76,10 @@ async function projelerEkraniCiz(kok) {
       const kayit = await durum.depo.oku("projeler", id);
       if (!kayit) return yenile();
       projeFormu(kayit, paydaslar);
+    },
+    yorumlar: (id) => {
+      const p = projeler.find((x) => x.id === id);
+      return yorumPenceresiAc({ tablo: "projeler", kayitId: id, baslik: p ? p.ad : "" });
     },
     gorevler: (id) => {
       gorevProjeFiltresi = id; // js/ekranlar/gorevler.js

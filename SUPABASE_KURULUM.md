@@ -95,6 +95,9 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >   kendiliğinden yenilenir) ve bildirimler (görev verildi, davet, yetki değişti). Geçmişten sonra çalıştır. Realtime'ı
 >   panelden ayrıca açmak gerekmez; dosya iki tabloyu `supabase_realtime` yayınına ekler.
 >
+> - [supabase/guncelleme-yorumlar.sql](supabase/guncelleme-yorumlar.sql): görev ve proje kartlarına yorum, @bahsetme
+>   bildirimi, görevin sorumlusuna "görevine yorum yazıldı". Anlık güncellemeden sonra çalıştır.
+>
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 

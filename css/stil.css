@@ -1015,7 +1015,7 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .oturumsuz .zil-dugme { display: none; }
 .canli-bant { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--kose); background: var(--rozet-z); color: var(--rozet-y);
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.bildirim-paneli { min-width: min(480px, 86vw); }
+
 .bildirim-paneli h3 { font-size: 1rem; margin: 14px 0 6px; }
 .bildirim-ben { padding: 10px 12px; border-radius: var(--kose); background: var(--sutun); margin-top: 6px; }
 .bildirim-ben label { font-weight: 600; display: block; margin-bottom: 6px; }
@@ -1029,3 +1029,24 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .bildirim-oge.hatirlatma-bugun::before { background: var(--yakin-y); }
 .bildirim-oge.hatirlatma-yarin::before { background: var(--yaklasiyor-y); }
 @media print { .zil-dugme, .canli-bant { display: none !important; } }
+
+/* ---------- Yorumlar (js/ekranlar/yorumlar.js) ---------- */
+.yorum-dugme { font-variant-numeric: tabular-nums; }
+
+.yorum-konu { margin: -4px 0 10px; font-weight: 600; }
+.yorum-liste { max-height: 46vh; overflow-y: auto; display: grid; gap: 10px; padding: 2px; margin-bottom: 12px; }
+.yorum { padding: 10px 12px; border-radius: var(--kose); background: var(--sutun); }
+.yorum.benim { background: var(--rozet-z); }
+.yorum-ust { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.yorum-metni { overflow-wrap: anywhere; }
+.yorum-dugmeler { display: flex; gap: 12px; margin-top: 6px; font-size: .88rem; }
+.yorum-duzenle { width: 100%; margin-top: 6px; }
+.bahsetme { color: var(--su); font-weight: 700; }
+.yorum-formu { position: relative; }
+.yorum-formu textarea { width: 100%; }
+.yorum-oneri { margin: 4px 0 6px; padding: 4px; border-radius: var(--kose);
+  background: var(--kagit); border: 1px solid var(--giris-cizgi); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.yorum-oneri button { display: block; width: 100%; padding: 6px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.yorum-oneri [aria-selected="true"] button, .yorum-oneri button:hover { background: var(--sutun); }
+.tehlike-yazi { color: var(--gecikti-y); }
+.yorum-dugmeler .baglanti-dugme { margin-top: 0; min-height: 0; }

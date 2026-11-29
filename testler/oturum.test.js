@@ -527,3 +527,33 @@ test("bildirimler, okundu, uyeligim, kendimiBagla, canliSinyaller: doğru adres,
   assert.deepEqual(await oturum.canliSinyaller("t1"), [{ tablo: "gorevler", sayac: 4 }]);
   assert.ok(son().adres.endsWith("/rest/v1/canli_sinyal?select=tablo,sayac,son_kullanici&takim_id=eq.t1"));
 });
+
+test("yorumlar: liste, sayılar, ekle, düzenle, sil — doğru adres, yöntem ve gövde", async () => {
+  const istekler = [];
+  const cevap = (durum, govde) => ({ ok: durum < 400, status: durum, json: async () => govde });
+  const sahte = async (adres, ayar) => {
+    const govde = ayar.body ? JSON.parse(ayar.body) : null;
+    istekler.push({ adres, yontem: ayar.method, govde });
+    if (adres.endsWith("grant_type=password")) return cevap(200, { access_token: "jeton-y", refresh_token: "y", expires_in: 3600, user: { email: govde.email } });
+    if (adres.includes("/yorumlar?select=") && ayar.method === "GET") return cevap(200, [{ id: 1, kayit_id: "g1" }]);
+    if (adres.endsWith("/rest/v1/yorumlar") && govde.kayit_id === "silinmis") return cevap(400, { message: "KAYIT_YOK" });
+    return { ok: true, status: 204, json: async () => null };
+  };
+  const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahte, () => 1000);
+  await oturum.girisYap("ayse@ornek.com", "dogru-sifre");
+  const son = () => istekler.at(-1);
+  await oturum.yorumlar("t1", "gorevler", "g 1");
+  assert.match(son().adres, /yorumlar\?select=id,yazan_id,yazan_uye_id,metin,bahsedilen,olusturma,duzenleme&takim_id=eq\.t1&tablo=eq\.gorevler&kayit_id=eq\.g%201&order=id\.asc$/);
+  await oturum.yorumKayitlari("t1", "projeler");
+  assert.match(son().adres, /yorumlar\?select=kayit_id&takim_id=eq\.t1&tablo=eq\.projeler&limit=5000$/);
+  await oturum.yorumEkle("t1", "gorevler", "g1", "Merhaba @Ece", ["u3"]);
+  assert.deepEqual(son().govde, { takim_id: "t1", tablo: "gorevler", kayit_id: "g1", metin: "Merhaba @Ece", bahsedilen: ["u3"] });
+  await assert.rejects(() => oturum.yorumEkle("t1", "gorevler", "silinmis", "x"), /kayıt silinmiş/);
+  await oturum.yorumDuzenle("7", "yeni");
+  assert.equal(son().yontem, "PATCH");
+  assert.ok(son().adres.endsWith("/rest/v1/yorumlar?id=eq.7"));
+  assert.deepEqual(son().govde, { metin: "yeni" });
+  await oturum.yorumSil(7);
+  assert.equal(son().yontem, "DELETE");
+  assert.ok(son().adres.endsWith("/rest/v1/yorumlar?id=eq.7"));
+});
