@@ -1006,3 +1006,26 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 @media print {
   .ycubuk-dolgu, .grafik-cubuk, .grafik-isaret, .rapor-sayi { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* ---------- Bildirim merkezi ve anlık güncelleme (js/ekranlar/bildirimler.js) ---------- */
+.zil-dugme { position: relative; padding: 8px 10px; }
+.zil-dugme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.zil-sayi { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--vurgu); color: var(--vurgu-yazi); font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center; }
+.oturumsuz .zil-dugme { display: none; }
+.canli-bant { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--kose); background: var(--rozet-z); color: var(--rozet-y);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bildirim-paneli { min-width: min(480px, 86vw); }
+.bildirim-paneli h3 { font-size: 1rem; margin: 14px 0 6px; }
+.bildirim-ben { padding: 10px 12px; border-radius: var(--kose); background: var(--sutun); margin-top: 6px; }
+.bildirim-ben label { font-weight: 600; display: block; margin-bottom: 6px; }
+.bildirim-liste li + li { border-top: 1px solid var(--cizgi); }
+.bildirim-oge { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 4px 9px 18px;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; position: relative; }
+.bildirim-oge:hover { background: var(--sutun); }
+.bildirim-oge.okunmamis span { font-weight: 700; }
+.bildirim-oge.okunmamis::before, .bildirim-oge[class*="hatirlatma-"]::before { content: ""; position: absolute; left: 5px; top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--vurgu); }
+.bildirim-oge.hatirlatma-gecikti::before { background: var(--gecikti-y); }
+.bildirim-oge.hatirlatma-bugun::before { background: var(--yakin-y); }
+.bildirim-oge.hatirlatma-yarin::before { background: var(--yaklasiyor-y); }
+@media print { .zil-dugme, .canli-bant { display: none !important; } }

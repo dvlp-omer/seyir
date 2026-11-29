@@ -58,6 +58,7 @@ OTURUM_HATALARI["YETKI_YOK"] = "Bunun için takım yöneticisi olmalısın.";
 OTURUM_HATALARI["GERI_ALINAMAZ"] = "Bu işlem geri alınamaz (yalnızca silinen kayıtlar geri getirilir).";
 OTURUM_HATALARI["ZATEN_GERI_ALINDI"] = "Bu kayıt zaten geri getirilmiş.";
 OTURUM_HATALARI["KAYIT_ZATEN_VAR"] = "Aynı kayıt yeniden eklenmiş; ikinci kez getirilemez.";
+OTURUM_HATALARI["UYE_YOK"] = "Bu kişi kadroda yok; listeyi yenileyip yeniden seç.";
 
 // Şifre işlemlerinin hata mesajları
 OTURUM_HATALARI["New password should be different from the old password."] = "Yeni şifre eskisiyle aynı olamaz.";
@@ -374,6 +375,36 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     // Silinen kaydı geri getirir; kaydın kimliğini döner. Sekmede "düzenler" yetkisi gerekir.
     async geriAl(gecmisId) {
       return gonder("/rest/v1/rpc/geri_al", { gecmis_id: gecmisId }, await this.jeton());
+    },
+
+    /* ---- Anlık güncelleme ve bildirimler (schema.sql > 15. bölüm) ---- */
+
+    // Son bildirimlerim (yalnızca kendiminkiler gelir; RLS)
+    async bildirimler(adet = 50) {
+      return (await gonder("/rest/v1/bildirimler?select=id,takim_id,tur,baslik,ekran,kayit_id,okundu,zaman&order=id.desc&limit=" +
+        Math.max(1, Math.min(200, Number(adet) || 50)), null, await this.jeton(), "GET")) || [];
+    },
+
+    // idler verilmezse okunmamışların hepsi
+    async bildirimleriOkundu(idler = null) {
+      const suzgec = idler && idler.length ? "id=in.(" + idler.map(Number).filter(Number.isFinite).join(",") + ")" : "okundu=eq.false";
+      await gonder("/rest/v1/bildirimler?" + suzgec, { okundu: true }, await this.jeton(), "PATCH");
+    },
+
+    // Bu takımda hangi kadro kişisine bağlıyım: { uye_id } (yalnızca kendi üyeliğim okunur)
+    async uyeligim(takimId) {
+      const satirlar = await gonder("/rest/v1/takim_uyelikleri?select=uye_id&takim_id=eq." + encodeURIComponent(takimId), null, await this.jeton(), "GET");
+      return (satirlar && satirlar[0]) || null;
+    },
+
+    async kendimiBagla(takimId, uyeId) {
+      await gonder("/rest/v1/rpc/kendimi_bagla", { hedef_takim: takimId, hedef_uye: uyeId || "" }, await this.jeton());
+    },
+
+    // Sayaçlar (anlık bağlantı yokken karşılaştırmak için): [{ tablo, sayac, son_kullanici }]
+    async canliSinyaller(takimId) {
+      return (await gonder("/rest/v1/canli_sinyal?select=tablo,sayac,son_kullanici&takim_id=eq." + encodeURIComponent(takimId),
+        null, await this.jeton(), "GET")) || [];
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

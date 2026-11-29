@@ -48,6 +48,8 @@ async function takimlariYukle() {
   takimSeciciCiz();
   await yetkileriYukle();
   kurumuUygula();
+  // Anlık güncelleme kanalı ve bildirimler etkin takıma göre (js/ekranlar/bildirimler.js); beklenmez
+  canliyiGuncelle().catch((hata) => console.warn("Anlık güncelleme başlatılamadı:", hata));
 }
 
 /* Etkin takımdaki yetkilerim (js/yetki.js). Yerel kullanımda ve roller kurulmamış
@@ -347,6 +349,7 @@ function baslatmaHatasi(baslik, hata) {
 
 async function baslat() {
   const ayarlar = await ayarlariYukle();
+  durum.ayarlar = ayarlar; // anlık bağlantı adresi için (js/ekranlar/bildirimler.js)
   try {
     // Bazı gizli modlarda localStorage'a erişmek bile hata fırlatır (RAPOR.md > H6).
     localStorage.getItem(AKTIF_TAKIM_ANAHTARI);

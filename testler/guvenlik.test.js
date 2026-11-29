@@ -76,7 +76,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -364,7 +364,7 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
   // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
   for (const { ad, govde } of tablolar) {
-    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri"].includes(ad)) continue;
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler"].includes(ad)) continue;
     assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
   }
   assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
@@ -373,4 +373,37 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   // Geri alma düzenleme yetkisi ister; liste görme yetkisine göre süzülür
   assert.match(sema, /if gecmis_seviyesi\(g\.takim_id, g\.sekme\) < 2 then\s+raise exception 'YETKI_YOK'/);
   assert.match(sema, /and gecmis_seviyesi\(hedef_takim, g\.sekme\) >= 1/);
+});
+
+test("veritabanı: anlık güncelleme bloğu schema.sql ile guncelleme-canli.sql'de aynı; tetikleyici eşlemesi geçmişle aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-canli.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- CANLI-BLOGU-BASI") + "-- CANLI-BLOGU-BASI".length, ham.indexOf("-- CANLI-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
+  const esleme = (isaret) => {
+    const son = sema.indexOf(isaret);
+    const dongu = sema.slice(sema.lastIndexOf("select * from (values", son), son);
+    return Object.fromEntries([...dongu.matchAll(/\('(\w+)', '(\w+)'\)/g)].map((e) => [e[1], e[2]]));
+  };
+  assert.deepEqual(esleme("execute function canli_sinyal_ver(%L)"), esleme("execute function islem_kaydet(%L)"));
+});
+
+test("şema: anlık sinyal kişisel veri taşımaz ve sekme yetkisine bağlı; bildirimi yalnızca sahibi görür, istemci yazamaz", () => {
+  const govde = tablolar.find((t) => t.ad === "canli_sinyal").govde;
+  assert.deepEqual([...govde.matchAll(/^\s*(\w+)\s/gm)].map((e) => e[1]).filter((s) => s !== "primary"),
+    ["takim_id", "tablo", "sekme", "sayac", "son_kullanici", "zaman"]);
+  assert.match(sema, /create policy canli_sinyal_oku on canli_sinyal for select to authenticated\s+using \(gecmis_seviyesi\(takim_id, sekme\) >= 1\)/);
+  assert.match(sema, /grant select on canli_sinyal to authenticated;/);
+  assert.match(sema, /create policy bildirim_oku on bildirimler for select to authenticated\s+using \(kullanici_id = auth\.uid\(\)\)/);
+  assert.match(sema, /grant update \(okundu\) on bildirimler to authenticated/);
+  assert.doesNotMatch(sema, /grant [^;]*insert[^;]* on (canli_sinyal|bildirimler)/);
+  // Görev bildirimi, alıcı görevleri görebiliyorsa gider
+  assert.match(sema, /if kullanici_seviyesi\(new\.takim_id, 'gorevler', kim\.kullanici_id\) >= 1 then/);
+  assert.match(sema, /if auth\.uid\(\) is null or b_alici is null or b_alici = auth\.uid\(\) then/);
+});
+
+test("yayın: anlık güncelleme için Supabase'e wss bağlantısına izin var (Vercel ve Netlify)", () => {
+  for (const d of ["vercel.json", "netlify.toml"]) {
+    assert.match(fs.readFileSync(path.join(KOK, d), "utf8"), /connect-src 'self' https:\/\/\*\.supabase\.co wss:\/\/\*\.supabase\.co/, d);
+  }
 });

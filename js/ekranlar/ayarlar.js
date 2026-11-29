@@ -375,6 +375,7 @@ async function ayarlarEkraniCiz(kok) {
     "ice-aktar": () => dosyaSecici.click(),
     "sifre-degistir": sifreDegistirPenceresi, // js/ekranlar/giris.js
     cikis: async () => {
+      canliyiKapat(); // anlık bağlantıyı kapat (js/ekranlar/bildirimler.js)
       await durum.oturum.cikisYap();
       durum.takimlar = [];
       durum.takim = null;

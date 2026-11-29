@@ -495,3 +495,35 @@ test("islemGecmisi ve geriAl: doğru fonksiyon ve gövde; geri alma hataları T�
   await assert.rejects(() => oturum.geriAl(8), /zaten geri getirilmiş/);
   await assert.rejects(() => oturum.geriAl(9), /yeniden eklenmiş/);
 });
+
+test("bildirimler, okundu, uyeligim, kendimiBagla, canliSinyaller: doğru adres, yöntem ve gövde", async () => {
+  const istekler = [];
+  const cevap = (durum, govde) => ({ ok: durum < 400, status: durum, json: async () => govde });
+  const sahte = async (adres, ayar) => {
+    const govde = ayar.body ? JSON.parse(ayar.body) : null;
+    istekler.push({ adres, yontem: ayar.method, govde });
+    if (adres.endsWith("grant_type=password")) return cevap(200, { access_token: "jeton-b", refresh_token: "y", expires_in: 3600, user: { email: govde.email } });
+    if (adres.includes("/bildirimler?select=")) return cevap(200, [{ id: 3, okundu: false }]);
+    if (adres.includes("/takim_uyelikleri?select=uye_id")) return cevap(200, [{ uye_id: "u1" }]);
+    if (adres.includes("/canli_sinyal?select=")) return cevap(200, [{ tablo: "gorevler", sayac: 4 }]);
+    if (adres.endsWith("/rpc/kendimi_bagla") && govde.hedef_uye === "yok") return cevap(400, { message: "UYE_YOK" });
+    return { ok: true, status: 204, json: async () => null };
+  };
+  const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahte, () => 1000);
+  await oturum.girisYap("ayse@ornek.com", "dogru-sifre");
+  const son = () => istekler.at(-1);
+  assert.equal((await oturum.bildirimler()).length, 1);
+  assert.match(son().adres, /\/rest\/v1\/bildirimler\?select=id,takim_id,tur,baslik,ekran,kayit_id,okundu,zaman&order=id\.desc&limit=50$/);
+  await oturum.bildirimleriOkundu([3, "4", "x"]);
+  assert.equal(son().yontem, "PATCH");
+  assert.ok(son().adres.endsWith("/rest/v1/bildirimler?id=in.(3,4)"));
+  assert.deepEqual(son().govde, { okundu: true });
+  await oturum.bildirimleriOkundu();
+  assert.ok(son().adres.endsWith("/rest/v1/bildirimler?okundu=eq.false"));
+  assert.deepEqual(await oturum.uyeligim("t1"), { uye_id: "u1" });
+  await oturum.kendimiBagla("t1", "u1");
+  assert.deepEqual(son().govde, { hedef_takim: "t1", hedef_uye: "u1" });
+  await assert.rejects(() => oturum.kendimiBagla("t1", "yok"), /kadroda yok/);
+  assert.deepEqual(await oturum.canliSinyaller("t1"), [{ tablo: "gorevler", sayac: 4 }]);
+  assert.ok(son().adres.endsWith("/rest/v1/canli_sinyal?select=tablo,sayac,son_kullanici&takim_id=eq.t1"));
+});

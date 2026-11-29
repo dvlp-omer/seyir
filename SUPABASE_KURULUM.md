@@ -91,6 +91,10 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 > - [supabase/guncelleme-gecmis.sql](supabase/guncelleme-gecmis.sql): işlem geçmişi (kim neyi ne zaman ekledi,
 >   değiştirdi, sildi) ve silineni geri alma. Satırları veritabanı yazar; uygulama yazamaz. Kurumlardan sonra çalıştır.
 >
+> - [supabase/guncelleme-canli.sql](supabase/guncelleme-canli.sql): anlık güncelleme (başkası değiştirince ekran
+>   kendiliğinden yenilenir) ve bildirimler (görev verildi, davet, yetki değişti). Geçmişten sonra çalıştır. Realtime'ı
+>   panelden ayrıca açmak gerekmez; dosya iki tabloyu `supabase_realtime` yayınına ekler.
+>
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 
