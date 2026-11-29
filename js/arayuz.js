@@ -58,6 +58,11 @@ function hataGoster(hata) {
   console.error(hata);
   // Veritabanı "yetkin yok" dedi; ya da yalnızca görme yetkisiyle kaydedilmeye çalışıldı
   // (kural satırı gizlediği için veritabanı bunu "kimse değiştirmedi" diye döner: çakışma gibi görünür)
+  // Hesap başına kurum sınırı (schema.sql > 13. bölüm > takim_siniri)
+  if (hata && /TAKIM_SINIRI/.test(hata.message)) {
+    bildir("Bir hesapla kurulabilecek en çok takım / şirket sayısına ulaştın. Kullanmadığın birini silip yeniden dene.");
+    return;
+  }
   const salt = durum.yetki && durum.ekran && durum.yetki.sekmeler[durum.ekran] === "gorur";
   if (hata && (yetkiHatasiMi(hata.message) || (salt && hata.name === "CakismaHatasi"))) {
     bildir("Bu işlem için yetkin yok. Bu sekmede yalnızca görme yetkin olabilir; takım yöneticine yaz.");

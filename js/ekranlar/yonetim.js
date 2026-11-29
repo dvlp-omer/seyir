@@ -19,6 +19,85 @@ function yonetimKartiHtml() {
     '<div class="yonetim-icerik"><p class="soluk">Yükleniyor…</p></div></section>';
 }
 
+/* ---------- Kişi davet et (schema.sql > 13. bölüm > takim_davetleri) ----------
+   Yönetici e-postayla davet eder; isterse yönetici yapar ya da rol seçer. Davetli
+   hesap açınca (ya da zaten hesabı varsa giriş yapınca) daveti görür ve "Katıl" der.
+   Kayıt kapalıyken de davet edilen e-posta hesap açabilir. */
+function davetKartiHtml() {
+  return '<section class="kart" id="davet-karti"><h3>Kişi davet et</h3>' +
+    '<div class="davet-icerik"><p class="soluk">Yükleniyor…</p></div></section>';
+}
+
+async function davetKartiniDoldur(kart) {
+  const icerik = kart.querySelector(".davet-icerik");
+  const ayar = kurumAyarlari(durum.takim);
+  let davetler, roller;
+  try {
+    [davetler, roller] = await Promise.all([
+      durum.oturum.takimDavetleri(durum.takim.id),
+      durum.depo.listele("takim_rolleri", { takim_id: durum.takim.id }).catch(() => []),
+    ]);
+  } catch (hata) {
+    icerik.innerHTML = '<p class="form-hata">Davetler okunamadı: ' + htmlKacis(hata.message) + "</p>" +
+      '<p class="soluk kucuk-yazi">Supabase\'de supabase/guncelleme-kurumlar.sql dosyası çalıştırılmamış olabilir.</p>';
+    return;
+  }
+  const atanabilir = roller.filter((r) => !r.temel).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  const rolAdi = (id) => { const r = roller.find((x) => x.id === id); return r ? r.ad : ""; };
+  icerik.innerHTML =
+    '<p class="soluk">E-postasını yaz; o kişi giriş yapınca daveti görür ve tek tıkla “' + htmlKacis(durum.takim.ad) + "” " +
+    htmlKacis(soz(ayar, "takima")) + " katılır. Hesabı yoksa bu e-postayla açabilir.</p>" +
+    '<form id="takim-davet-formu" novalidate>' +
+    '<div class="satir-form" style="margin:10px 0 6px"><label class="gizli" for="takim-davet-eposta">Davet edilecek e-posta</label>' +
+    '<input id="takim-davet-eposta" type="email" placeholder="ornek@ornek.com" maxlength="254" autocomplete="off">' +
+    '<button class="dugme ana" type="submit">Davet et</button></div>' +
+    '<div class="secenekler"><label class="satir-secim"><input type="checkbox" id="takim-davet-yonetici"> Yönetici olsun</label>' +
+    atanabilir.map((r) => '<label class="satir-secim"><input type="checkbox" data-davet-rol="' + htmlKacis(r.id) + '"> ' + htmlKacis(r.ad) + "</label>").join("") +
+    "</div>" +
+    (atanabilir.length ? "" : '<p class="soluk kucuk-yazi">Rolleri kurunca davette rol de seçebilirsin.</p>') +
+    '<p class="form-hata" id="takim-davet-hata" role="alert" hidden></p></form>' +
+    (davetler.length
+      ? '<h4 style="margin-top:14px">Bekleyen davetler</h4><ul class="davet-liste">' + davetler.map((d) =>
+          "<li><span>" + htmlKacis(d.eposta) + '<span class="soluk kucuk-yazi">' +
+          [d.yonetici ? "yönetici" : "", ...(d.rol_idleri || []).map(rolAdi)].filter(Boolean).map(htmlKacis).join(", ") + "</span></span>" +
+          '<button class="dugme kucuk tehlike" type="button" data-takim-davet-sil="' + htmlKacis(d.eposta) + '" aria-label="Daveti geri al: ' +
+          htmlKacis(d.eposta) + '">Geri al</button></li>').join("") + "</ul>"
+      : '<p class="soluk kucuk-yazi" style="margin-top:8px">Bekleyen davet yok.</p>');
+
+  const form = icerik.querySelector("#takim-davet-formu");
+  const hataKutusu = icerik.querySelector("#takim-davet-hata");
+  form.onsubmit = async (olay) => {
+    olay.preventDefault();
+    hataKutusu.hidden = true;
+    const dugme = form.querySelector('button[type="submit"]');
+    dugme.disabled = true;
+    try {
+      const eposta = await durum.oturum.takimDavetiEkle(durum.takim.id, form.querySelector("#takim-davet-eposta").value,
+        form.querySelector("#takim-davet-yonetici").checked,
+        [...form.querySelectorAll("[data-davet-rol]:checked")].map((k) => k.dataset.davetRol));
+      bildir(eposta + " davet edildi. Giriş yapınca daveti görecek.");
+      await davetKartiniDoldur(kart);
+    } catch (hata) {
+      dugme.disabled = false;
+      hataKutusu.textContent = yetkiHatasiMi(hata.message) ? "Bunun için takım yöneticisi olmalısın." : hata.message;
+      hataKutusu.hidden = false;
+    }
+  };
+  icerik.onclick = async (olay) => {
+    const dugme = olay.target.closest("[data-takim-davet-sil]");
+    if (!dugme) return;
+    const eposta = dugme.dataset.takimDavetSil;
+    if (!confirm(eposta + " için davet geri alınsın mı?")) return;
+    try {
+      await durum.oturum.takimDavetiSil(durum.takim.id, eposta);
+      bildir("Davet geri alındı");
+      await davetKartiniDoldur(kart);
+    } catch (hata) {
+      hataGoster(hata);
+    }
+  };
+}
+
 const seviyeSecimi = (sekme, seviye) =>
   '<select data-sekme="' + sekme + '" aria-label="' + htmlKacis(ekranMetni(sekme, "kisaAd")) + '">' +
   YETKI_DUZEYLERI.map((d) => '<option value="' + d + '"' + (d === seviye ? " selected" : "") + ">" + YETKI_ETIKETLERI[d] + "</option>").join("") +
@@ -103,8 +182,8 @@ async function yonetimKartiniDoldur(kart) {
     '<p class="form-hata" id="yonetim-hata" role="alert" hidden></p>' +
 
     '<h3 style="margin-top:22px">Kişiler ve roller</h3>' +
-    '<p class="soluk kucuk-yazi">' + htmlKacis(ilkHarfBuyuk(soz(ayar, "takima"))) + " hesabıyla katılmış kişiler. Yeni kişiyi Erişim kartından davet et; " +
-    "hesabını açınca burada görünür.</p>" +
+    '<p class="soluk kucuk-yazi">' + htmlKacis(ilkHarfBuyuk(soz(ayar, "takima"))) + " hesabıyla katılmış kişiler. Yeni kişiyi “Kişi davet et” kartından davet et; " +
+    "daveti kabul edince burada görünür.</p>" +
     '<div class="tablo-sarici"><table class="tablo"><thead><tr><th scope="col">Hesap</th><th scope="col">Yönetici</th><th scope="col">Roller</th><th></th></tr></thead>' +
     "<tbody>" + hesaplar.map(hesapSatiri).join("") + "</tbody></table></div>";
 

@@ -62,15 +62,33 @@ async function erisimKartiniDoldur(kart) {
     return;
   }
   if (rol !== "yonetici") {
-    icerik.innerHTML = "<p>Rolün: <b>Üye</b>.</p><p class=\"soluk kucuk-yazi\">Uygulamaya yeni kişileri yönetici davet eder. " +
-      "Takımına yeni birini eklemek istersen yöneticiden onu davet etmesini iste; hesabı açıldıktan sonra takımın davet koduyla da katılabilir.</p>";
+    icerik.innerHTML = "<p>Hesabın: <b>kullanıcı</b>.</p><p class=\"soluk kucuk-yazi\">Her takım ve şirket ayrıdır: yalnızca üyesi olduğun kurumların verisini görürsün. " +
+      "Yeni birini kurumuna eklemek için yöneticisi Ayarlar > Kişi davet et bölümünden e-postayla davet eder; " +
+      "ya da kişi hesabını açtıktan sonra davet koduyla katılır.</p>";
     return;
   }
 
+  // Kayıt ayarı (13. bölüm). Güncelleme çalıştırılmamışsa yalnızca eski davet listesi görünür.
+  let platform = null;
+  try { platform = await durum.oturum.platformAyarlari(); } catch (hata) { console.warn("Kayıt ayarı okunamadı:", hata); }
   const davetler = await durum.oturum.davetleriListele();
   const takimAdi = (id) => { const t = durum.takimlar.find((x) => x.id === id); return t ? t.ad : ""; };
+  const kayitAcik = Boolean(platform && platform.kayit_acik);
   icerik.innerHTML =
-    "<p>Rolün: <b>Yönetici</b>. Hesap açmak yalnızca davetle: aşağıdaki listede olmayan e-posta ile kimse hesap açamaz.</p>" +
+    "<p>Hesabın: <b>Kurulum yöneticisi</b>. Kimlerin hesap açabileceğini sen belirlersin; takımların içindeki yetkiler ise her kurumun kendi yöneticisindedir.</p>" +
+    (platform
+      ? '<fieldset class="alan" style="margin-top:10px"><legend>Kayıt</legend><div class="secenekler" id="kayit-secimi">' +
+        '<label><input type="radio" name="kayit" value="kapali"' + (kayitAcik ? "" : " checked") + "> Yalnızca davetle</label>" +
+        '<label><input type="radio" name="kayit" value="acik"' + (kayitAcik ? " checked" : "") + "> Herkes hesap açıp kendi kurumunu kurabilsin</label>" +
+        "</div><small>" + (kayitAcik
+          ? "Kayıt açık: herkes hesap açar ve kendi takımını / şirketini kurar. Kurumlar birbirini göremez. Hesap başına en çok " + platform.takim_siniri + " kurum kurulabilir."
+          : "Kayıt davetli: aşağıdaki listedeki ya da bir kurumun davet ettiği e-postalar hesap açabilir.") +
+        "</small>" +
+        '<p class="bilgi-kutusu kucuk-yazi" style="margin-top:8px"><b>Kaydı açmadan önce</b> Supabase panelinde Authentication → Sign In / Providers → Email altında ' +
+        "“Confirm email” açık olsun: yoksa biri başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.</p></fieldset>"
+      : '<p class="soluk kucuk-yazi">Kaydı herkese açmak ve kurum davetleri için Supabase\'de supabase/guncelleme-kurumlar.sql dosyasını bir kez çalıştır.</p>') +
+    '<h4 style="margin-top:14px">Kurulum davet listesi</h4>' +
+    '<p class="soluk kucuk-yazi">Kayıt davetliyken bu e-postalar hesap açabilir (bir kuruma bağlamak istersen aşağıdaki kutuyu işaretle).</p>' +
     '<form class="satir-form" id="davet-formu" novalidate style="margin:12px 0 6px">' +
     '<label class="gizli" for="davet-eposta">Davet edilecek e-posta</label>' +
     '<input id="davet-eposta" type="email" placeholder="ornek@ornek.com" maxlength="254" autocomplete="off">' +
@@ -89,7 +107,27 @@ async function erisimKartiniDoldur(kart) {
           htmlKacis(d.eposta) + '">Çıkar</button></li>').join("") + "</ul>"
       : '<p class="soluk kucuk-yazi" style="margin-top:8px">Davet listesi boş.</p>') +
     '<p class="soluk kucuk-yazi" style="margin-top:8px">Listeden çıkarmak, açılmış hesabı silmez; hesabı Supabase panelinden ' +
-    "(Authentication → Users) silebilirsin. Bir hesabı takımdan çıkarmak şimdilik Supabase panelinden yapılır (takim_uyelikleri tablosu).</p>";
+    "(Authentication → Users) silebilirsin. Bir hesabı takımdan o takımın yöneticisi çıkarır (Ayarlar > Roller ve yetkiler).</p>";
+
+  const kayitSecimi = icerik.querySelector("#kayit-secimi");
+  if (kayitSecimi) {
+    kayitSecimi.onchange = async (olay) => {
+      const acik = olay.target.value === "acik";
+      if (acik && !confirm("Kayıt herkese açılsın mı?\nBundan sonra herkes hesap açıp kendi takımını ya da şirketini kurabilir. " +
+        "Kurumlar birbirinin verisini göremez.")) {
+        olay.target.checked = false;
+        icerik.querySelector('[name="kayit"][value="kapali"]').checked = true;
+        return;
+      }
+      try {
+        await durum.oturum.platformAyarla({ kayit_acik: acik });
+        bildir(acik ? "Kayıt herkese açıldı" : "Kayıt yalnızca davetle");
+      } catch (hata) {
+        hataGoster(hata);
+      }
+      await erisimKartiniDoldur(kart);
+    };
+  }
 
   const hataKutusu = icerik.querySelector("#davet-hata");
   icerik.querySelector("#davet-formu").onsubmit = async (olay) => {
@@ -267,7 +305,7 @@ async function ayarlarEkraniCiz(kok) {
 
     // Kurum ayarlarını ve rolleri yalnızca takım yöneticisi görür (yerel kullanımda tek kullanıcı yöneticidir)
     (durum.takim && (!durum.yetki || durum.yetki.yonetici) ? kurumKartiHtml() : "") +
-    (yonetimGosterilsinMi() ? yonetimKartiHtml() : "") +
+    (yonetimGosterilsinMi() ? davetKartiHtml() + yonetimKartiHtml() : "") +
 
     '<section class="kart"><h3>Görünüm</h3>' +
     '<fieldset class="alan"><legend>Tema</legend><div class="secenekler" id="tema-secenekleri">' + temaSecenekleri + "</div></fieldset>" +
@@ -312,6 +350,7 @@ async function ayarlarEkraniCiz(kok) {
   if (sec("#erisim-karti")) erisimKartiniDoldur(sec("#erisim-karti"));
   kurumKartiniBagla();
   if (sec("#yonetim-karti")) yonetimKartiniDoldur(sec("#yonetim-karti"));
+  if (sec("#davet-karti")) davetKartiniDoldur(sec("#davet-karti"));
 
   sec("#tema-secenekleri").onchange = (olay) => {
     temaSec(olay.target.value);

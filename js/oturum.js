@@ -44,10 +44,16 @@ const OTURUM_HATALARI = {
 // Gerçek Supabase'de denendi: tetikleyicinin kendi mesajı döner
 // ({"code":"P0001","message":"KAYIT_DAVETLI_DEGIL"}). Bazı sürümler bunun
 // yerine genel "Database error saving new user" mesajını döndürebilir.
-const DAVETSIZ_KAYIT = "Bu e-posta davet listesinde yok. Hesap açabilmen için takım yöneticisinin " +
-  "e-postanı Ayarlar > Erişim bölümünden eklemesi gerekir.";
+const DAVETSIZ_KAYIT = "Bu uygulamada kayıt şu an yalnızca davetle. Hesap açabilmen için bir takım ya da şirket " +
+  "yöneticisinin seni e-postanla davet etmesi gerekir (Ayarlar > Kişi davet et).";
 OTURUM_HATALARI["KAYIT_DAVETLI_DEGIL"] = DAVETSIZ_KAYIT;
 OTURUM_HATALARI["Database error saving new user"] = DAVETSIZ_KAYIT;
+
+// Kurum ve davet işlemlerinin mesajları (schema.sql > 13. bölüm)
+OTURUM_HATALARI["KOD_KAPALI"] = "Bu takımda davet koduyla katılım kapalı. Yöneticiden seni e-postanla davet etmesini iste.";
+OTURUM_HATALARI["Davet kodu geçersiz"] = "Davet kodu geçersiz. Kod yenilenmiş olabilir; yöneticiden güncel kodu iste.";
+OTURUM_HATALARI["DAVET_YOK"] = "Bu davet artık geçerli değil (geri alınmış ya da zaten katılmışsın).";
+OTURUM_HATALARI["YETKI_YOK"] = "Bunun için takım yöneticisi olmalısın.";
 
 // Şifre işlemlerinin hata mesajları
 OTURUM_HATALARI["New password should be different from the old password."] = "Yeni şifre eskisiyle aynı olamaz.";
@@ -138,7 +144,7 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     if (geciciDepolama) geciciDepolama.removeItem(OTURUM_ANAHTARI);
   }
 
-  // yontem: "POST" (varsayılan), "PUT", "GET" ya da "DELETE". GET/DELETE'te gövde gönderilmez.
+  // yontem: "POST" (varsayılan), "PUT", "PATCH", "GET" ya da "DELETE". GET/DELETE'te gövde gönderilmez.
   async function gonder(yol, govde, jeton, yontem = "POST") {
     const yanit = await istek(taban + yol, {
       method: yontem,
@@ -149,14 +155,14 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
         // Tabloya yazarken eklenen satırı geri isteme (rpc ve auth adreslerinde etkisiz bırakılır)
         ...(yol.startsWith("/rest/v1/") && !yol.startsWith("/rest/v1/rpc/") ? { Prefer: "return=minimal" } : {}),
       },
-      body: yontem === "POST" || yontem === "PUT" ? JSON.stringify(govde || {}) : undefined,
+      body: yontem === "POST" || yontem === "PUT" || yontem === "PATCH" ? JSON.stringify(govde || {}) : undefined,
     });
     // Çıkış, silme gibi istekler gövdesiz (204/201) dönebilir
     const cevap = yanit.status === 204 ? null : await yanit.json().catch(() => null);
     if (!yanit.ok) {
       const ham = (cevap && (cevap.msg || cevap.error_description || cevap.message)) || ("Hata " + yanit.status);
       // Aynı e-posta ikinci kez eklenince veritabanı "duplicate key" der
-      if (cevap && cevap.code === "23505") throw new Error("Bu e-posta zaten davet listesinde.");
+      if (cevap && cevap.code === "23505") throw new Error("Bu e-posta zaten davet edilmiş.");
       throw new Error(hataMesajiCevir(ham));
     }
     return cevap;
@@ -293,6 +299,63 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
 
     async davetSil(eposta) {
       await gonder("/rest/v1/izinli_epostalar?eposta=eq." + encodeURIComponent(eposta), null, await this.jeton(), "DELETE");
+    },
+
+    /* ---- Kayıt ayarı (yalnızca kurulum yöneticisi değiştirir; schema.sql > 13. bölüm) ---- */
+
+    // { kayit_acik, takim_siniri }; güncelleme çalıştırılmamışsa hata verir
+    async platformAyarlari() {
+      const satirlar = await gonder("/rest/v1/platform_ayarlari?select=kayit_acik,takim_siniri", null, await this.jeton(), "GET");
+      return (satirlar && satirlar[0]) || null;
+    },
+
+    async platformAyarla(degisiklik) {
+      await gonder("/rest/v1/platform_ayarlari?id=eq.true", degisiklik, await this.jeton(), "PATCH");
+    },
+
+    /* ---- Kurumun kendi davetleri (schema.sql > 13. bölüm) ----
+       Yönetici e-postayla davet eder; davetli giriş yapınca daveti görür ve katılır. */
+
+    // Bana gelmiş davetler: [{ takim_id, takim_ad, yonetici, olusturma }]
+    async davetlerim() {
+      return (await gonder("/rest/v1/rpc/davetlerim", {}, await this.jeton())) || [];
+    },
+
+    async davetiKabulEt(takimId) {
+      return gonder("/rest/v1/rpc/daveti_kabul_et", { hedef_takim: takimId }, await this.jeton());
+    },
+
+    async davetiReddet(takimId) {
+      await gonder("/rest/v1/rpc/daveti_reddet", { hedef_takim: takimId }, await this.jeton());
+    },
+
+    // Yalnızca yönetici: takımın bekleyen davetleri
+    async takimDavetleri(takimId) {
+      return (await gonder("/rest/v1/takim_davetleri?select=eposta,yonetici,rol_idleri,olusturma&takim_id=eq." +
+        encodeURIComponent(takimId) + "&order=olusturma.desc", null, await this.jeton(), "GET")) || [];
+    },
+
+    async takimDavetiEkle(takimId, eposta, yonetici, rolIdleri) {
+      const temiz = davetEpostasi(eposta);
+      if (!temiz) throw new Error("Geçerli bir e-posta adresi yaz.");
+      await gonder("/rest/v1/takim_davetleri",
+        { takim_id: takimId, eposta: temiz, yonetici: Boolean(yonetici), rol_idleri: rolIdleri || [] }, await this.jeton());
+      return temiz;
+    },
+
+    async takimDavetiSil(takimId, eposta) {
+      await gonder("/rest/v1/takim_davetleri?takim_id=eq." + encodeURIComponent(takimId) + "&eposta=eq." + encodeURIComponent(eposta),
+        null, await this.jeton(), "DELETE");
+    },
+
+    // Yalnızca yönetici: yeni davet kodu (eskisi hemen geçersiz olur)
+    async davetKodunuYenile(takimId) {
+      return gonder("/rest/v1/rpc/davet_kodunu_yenile", { hedef_takim: takimId }, await this.jeton());
+    },
+
+    // Takımdan ayrıl: veritabanı yalnızca KENDİ üyeliğimi siler (kurucu ayrılamaz; schema.sql > 13. bölüm)
+    async takimdanAyril(takimId) {
+      await gonder("/rest/v1/takim_uyelikleri?takim_id=eq." + encodeURIComponent(takimId), null, await this.jeton(), "DELETE");
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

@@ -98,9 +98,10 @@ function girisEkraniCiz(kok) {
     '<button type="submit" class="dugme ana" data-islem="giris">Giriş yap</button>' +
     '<button type="submit" class="dugme" data-islem="kayit">Yeni hesap aç</button>' +
     "</div>" +
-    // Kayıt herkese açık değil (schema.sql > bölüm 5). Kullanıcı neden hesap açamadığını bilsin.
-    '<p class="soluk kucuk-yazi" style="margin-top:14px">Hesap açmak <b>davetlidir</b>: e-postanı önce takım yöneticisi ' +
-    "davet listesine eklemelidir. Uygulamayı kuran ilk kişinin hesabı yönetici olur.</p></form>" +
+    // Kayıt açık ya da davetli olabilir (schema.sql > bölüm 5 ve 13). Kullanıcı ne olacağını bilsin.
+    '<p class="soluk kucuk-yazi" style="margin-top:14px">Hesap açınca kendi <b>takımını ya da şirketini</b> kurarsın; ' +
+    "seni davet eden bir kurum varsa daveti girişten sonra görürsün. Kayıt davetle sınırlıysa önce bir yöneticinin " +
+    "seni e-postanla davet etmesi gerekir.</p></form>" +
     // Uygulamayı ilk kez gören (ör. CV'deki bağlantıyla gelen) biri ne olduğunu öğrenebilsin
     '<p class="giris-tanitim"><a href="/">Seyir nedir? Tanıtım sayfasına git →</a></p>';
 

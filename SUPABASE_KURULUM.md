@@ -32,8 +32,10 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 
 1. **Giriş yapmayan hiçbir şey göremez** (anon rolüne hiçbir tablo açık değil).
 2. **Giriş yapan yalnızca kendi takımını görür** (her tabloda RLS kuralı).
-3. **Herkes hesap açamaz:** ilk hesap yönetici olur; sonrakiler yalnızca
-   yöneticinin davet listesine eklediği e-postayla hesap açabilir. Bu kontrol
+3. **Kayıt varsayılan olarak davetli:** ilk hesap kurulum yöneticisi olur; sonrakiler
+   onun davet listesindeki ya da bir kurumun davet ettiği e-postayla hesap açabilir.
+   Kurulum yöneticisi isterse Ayarlar → Erişim'den kaydı herkese açar; o zaman herkes
+   kendi takımını / şirketini kurar, kurumlar birbirini göremez. Bu kontrol
    de veritabanında (`auth.users` tetikleyicisi); uygulamayı atlayıp doğrudan
    Supabase'e kayıt isteği atmak da işe yaramaz.
 
@@ -81,6 +83,13 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 > - [supabase/guncelleme-butce.sql](supabase/guncelleme-butce.sql): Bütçe sekmesi (rollerden sonra çalıştır).
 > - [supabase/guncelleme-malzeme.sql](supabase/guncelleme-malzeme.sql): Malzeme / Envanter sekmesi (bütçeden sonra çalıştır).
 > - [supabase/guncelleme-projeler.sql](supabase/guncelleme-projeler.sql): Projeler sekmesi ve görevlerde proje bağlantısı.
+> - [supabase/guncelleme-kurumlar.sql](supabase/guncelleme-kurumlar.sql): herkes kendi kurumunu kursun: kayıt ayarı
+>   (varsayılan davetli), kurumun e-posta davetleri, davet kodunu yenileme / kapatma, hesap başına kurum sınırı.
+>   Kurumlar tam ayrılır: kurulum yöneticisinin var olan üyelikleri açıkça yönetici yapılır, yeni katıldığı
+>   takımlarda kendiliğinden yönetici sayılmaz. **En son çalıştır**; guncelleme-roller.sql'i yeniden çalıştırırsan bunu da tekrar et.
+>
+> Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
+> başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 
 Dosya tekrar çalıştırılabilir; var olan veriyi silmez.
 
@@ -177,9 +186,11 @@ Kuralların gerçekten çalıştığını kendi gözünle gör. İki hesap gerek
 | 3 | B ile "Davet koduyla katıl" → yanlış bir kod yaz. | "Davet kodu geçersiz". |
 | 4 | B ile doğru kodu yaz. | "Takım A" ve görevi görünür. |
 | 5 | Gizli pencerede, **giriş yapmadan** şu adresi aç: `https://xxxxxxxx.supabase.co/rest/v1/kisiler?apikey=ANON_ANAHTARIN` | Boş liste `[]` ya da "permission denied". **Numara görünmemeli.** (Aynısını `gorevler` için de dene.) |
-| 6 | Davet listesinde olmayan bir e-postayla **Yeni hesap aç**. | "Bu e-posta davet listesinde yok" — Supabase → Authentication → Users'ta bu e-posta **yok**. |
+| 6 | Davet listesinde olmayan bir e-postayla **Yeni hesap aç** (kayıt davetliyken). | "Kayıt şu an yalnızca davetle" — Supabase → Authentication → Users'ta bu e-posta **yok**. |
 | 7 | Yönetici olarak Ayarlar → Erişim'den o e-postayı ekle, tekrar dene. | Hesap açılır. |
-| 8 | Yönetici olmayan (B) hesapla Ayarlar'a bak. | Erişim bölümünde yalnızca "Rolün: Üye" yazar; davet listesi görünmez. |
+| 8 | Yönetici olmayan (B) hesapla Ayarlar'a bak. | Erişim bölümünde kayıt ayarı ve davet listesi görünmez. |
+| 9 | A ile Ayarlar → Kişi davet et'ten C'nin e-postasını davet et; C ile giriş yap. | C'nin karşısına "Davetlerin" çıkar; Katıl deyince takımı görür. |
+| 10 | A ile Takım ekranında "Kodla katılımı kapat"; D eski kodla katılmayı dener. | "Bu takımda davet koduyla katılım kapalı". |
 
 5\. ve 6. adımlar en önemlisi: giriş yapmayan biri anon anahtarı bilse bile
 veri alamamalı; davetsiz biri hesap açamamalı. Liste geliyorsa ya da hesap
@@ -207,7 +218,7 @@ Bkz. [YAYIN.md](YAYIN.md). Özet: aynı üç değişkeni Netlify paneline yazars
 | Takım oluşturunca "row-level security" hatası | `takimlar` kuralları eksik | schema.sql'i yeniden çalıştır; hata sürerse mesajı not al |
 | "column ... does not exist" | Şema eski sürümden kalma | schema.sql'in güncel hâlini çalıştır |
 | Kayıt eklenirken "new row violates check constraint" | Beklenmeyen bir değer (ör. 200 karakterden uzun başlık) | Hata mesajındaki sütuna bak |
-| "Bu e-posta davet listesinde yok" | Kayıt kapısı çalışıyor (beklenen) | Yönetici Ayarlar → Erişim'den e-postayı eklesin |
+| "Bu uygulamada kayıt şu an yalnızca davetle" | Kayıt kapısı çalışıyor (beklenen) | Bir kurum yöneticisi Ayarlar → Kişi davet et'ten e-postayı davet etsin ya da kurulum yöneticisi kaydı açsın |
 | Herkes hâlâ hesap açabiliyor | Tetikleyiciler kurulmamış | schema.sql'in tamamını yeniden çalıştır; 2. adım → 5'teki kontrol |
 | Ayarlar → Erişim "Rol bilgisi alınamadı" | `rolum` fonksiyonu yok (eski şema) | schema.sql'i yeniden çalıştır |
 

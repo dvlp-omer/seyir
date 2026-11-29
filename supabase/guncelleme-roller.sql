@@ -5,6 +5,7 @@
 -- (Yeni kurulumda gerekmez: schema.sql bu bloğu aynen içerir, 8. bölüm; testli.)
 -- Kullanım: Supabase paneli > SQL Editor > New query > bu dosyayı yapıştır > Run.
 -- Tekrar çalıştırılabilir; veri silmez.
+-- Sonradan yeniden çalıştırırsan ardından guncelleme-kurumlar.sql'i de çalıştır (kurumlar ayrı kalsın).
 --
 -- NE DEĞİŞİR?
 --   * Her takımın rolleri olur (takim_rolleri). Her rol, her sekme için bir

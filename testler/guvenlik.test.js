@@ -75,7 +75,8 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   const dongu = sema.slice(sema.indexOf("for esleme in"), sema.indexOf("end loop;", sema.indexOf("for esleme in")));
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri") continue;
+    // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -310,4 +311,40 @@ test("veritabanı: projeler bloğu schema.sql ile guncelleme-projeler.sql'de ayn
   const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-projeler.sql"), "utf8");
   const blok = sema.slice(sema.indexOf("-- PROJELER-BLOGU-BASI") + "-- PROJELER-BLOGU-BASI".length, sema.indexOf("-- PROJELER-BLOGU-SONU")).trim();
   assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablo ----")).trim());
+});
+
+test("veritabanı: kurumlar bloğu schema.sql ile guncelleme-kurumlar.sql'de aynı; en sonda duruyor", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-kurumlar.sql"), "utf8");
+  const bas = ham.indexOf("-- KURUMLAR-BLOGU-BASI");
+  const blok = ham.slice(bas + "-- KURUMLAR-BLOGU-BASI".length, ham.indexOf("-- KURUMLAR-BLOGU-SONU")).trim();
+  const lf = (m) => m.replace(/\r\n/g, "\n");
+  assert.equal(lf(blok), lf(guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim()));
+  // Önceki bölümlerdeki fonksiyonları yeniden tanımladığı için en son blok olmalı
+  for (const isaret of ["ROLLER", "PAYDASLAR", "BUTCE", "MALZEME", "PROJELER"]) {
+    assert.ok(ham.indexOf("-- " + isaret + "-BLOGU-SONU") < bas, isaret + " bloğu kurumlar bloğundan sonra geliyor");
+  }
+});
+
+test("şema: kurumlar ayrı — takım yöneticiliği yalnızca takımdan gelir; davetler yalnızca o takımın yöneticisine açık", () => {
+  // Bir fonksiyonun SON tanımı (dosya baştan sona çalışır, son tanım geçerli)
+  const sonTanim = (ad) => { const hepsi = [...sema.matchAll(new RegExp("function " + ad + "\\([^)]*\\)[\\s\\S]*?\\$\\$;", "g"))]; return hepsi[hepsi.length - 1][0]; };
+  assert.doesNotMatch(sonTanim("takim_yoneticisi_mi"), /profiller/, "kurulum yöneticisi her takımda yönetici sayılmamalı");
+  assert.doesNotMatch(sonTanim("takim_hesaplari"), /p\.rol/);
+  const kapi = sonTanim("kayit_kapisi");
+  assert.match(kapi, /not exists \(select 1 from profiller\)/);
+  assert.match(kapi, /select kayit_acik from platform_ayarlari/);
+  assert.match(kapi, /from izinli_epostalar where eposta = lower\(new\.email\)/);
+  assert.match(kapi, /from takim_davetleri where eposta = lower\(new\.email\)/);
+  assert.match(sonTanim("takima_katil"), /KOD_KAPALI/);
+  // Daveti yalnızca onaylı e-postanın sahibi görür / kabul eder
+  assert.match(sonTanim("davetlerim"), /email_confirmed_at is not null/);
+  assert.match(sonTanim("daveti_kabul_et"), /email_confirmed_at is not null/);
+  assert.match(sonTanim("daveti_kabul_et"), /not r\.temel and r\.id = any \(davet\.rol_idleri\)/);
+  assert.match(sema, /create policy takim_davetleri_yonetici on takim_davetleri for all to authenticated\s+using \(takim_yoneticisi_mi\(takim_id\)\) with check \(takim_yoneticisi_mi\(takim_id\)\)/);
+  assert.match(sema, /create policy platform_yonet on platform_ayarlari for update to authenticated\s+using \(yonetici_mi\(\)\) with check \(yonetici_mi\(\)\)/);
+  // ekleyen sütununu istemci yazamaz; kayıt ayarı yalnızca iki sütun
+  assert.match(sema, /grant insert \(takim_id, eposta, yonetici, rol_idleri\) on takim_davetleri to authenticated/);
+  assert.match(sema, /grant update \(kayit_acik, takim_siniri\) on platform_ayarlari to authenticated/);
+  assert.match(sema, /create trigger takim_siniri\s+before insert on takimlar/);
 });

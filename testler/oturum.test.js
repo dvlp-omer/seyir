@@ -236,8 +236,8 @@ test("takimaKatil: kodu kullanıcının jetonuyla gönderir; geçersiz kodda sun
 test("kayitOl: davet listesinde olmayan e-postada anlaşılır Türkçe hata, oturum açılmaz", async () => {
   const sunucu = sahteAuth();
   const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sunucu.sahteFetch);
-  await assert.rejects(() => oturum.kayitOl("davetsiz@ornek.com", "uzun-bir-sifre"), /davet listesinde yok/);
-  await assert.rejects(() => oturum.kayitOl("davetsiz-eski@ornek.com", "uzun-bir-sifre"), /davet listesinde yok/);
+  await assert.rejects(() => oturum.kayitOl("davetsiz@ornek.com", "uzun-bir-sifre"), /yalnızca davetle/);
+  await assert.rejects(() => oturum.kayitOl("davetsiz-eski@ornek.com", "uzun-bir-sifre"), /yalnızca davetle/);
   assert.equal(oturum.kullanici(), null);
 });
 
@@ -268,7 +268,7 @@ test("rolum, davetleriListele, davetEkle, davetSil: doğru adres, yöntem ve kul
 test("davetEkle: yinelenen e-posta ve yönetici olmayan kullanıcı anlaşılır hata alır", async () => {
   const yonetici = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahteAuth({ rol: "yonetici" }).sahteFetch);
   await yonetici.girisYap("ayse@ornek.com", "dogru-sifre");
-  await assert.rejects(() => yonetici.davetEkle("var@ornek.com"), /zaten davet listesinde/);
+  await assert.rejects(() => yonetici.davetEkle("var@ornek.com"), /zaten davet edilmiş/);
   await assert.rejects(() => yonetici.davetEkle("gecersiz"), /Geçerli bir e-posta/);
 
   const uye = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahteAuth({ rol: "uye" }).sahteFetch);
@@ -414,4 +414,58 @@ test("adrestenOturumAc: jetonu sunucu reddederse teknik değil anlaşılır hata
   const oturum = yeni();
   await assert.rejects(() => oturum.adrestenOturumAc("#access_token=sahte&expires_in=3600&refresh_token=r&type=recovery"), /süresi dolmuş/);
   assert.equal(oturum.kullanici(), null);
+});
+
+/* ---------- Kurumlar: davetler, kod, kayıt ayarı (schema.sql > 13. bölüm) ---------- */
+test("kurum davetleri, davet kodu, ayrılma ve kayıt ayarı: doğru adres, yöntem, gövde ve Türkçe hatalar", async () => {
+  const istekler = [];
+  const cevap = (durum, govde) => ({ ok: durum < 400, status: durum, json: async () => govde });
+  const sahte = async (adres, ayar) => {
+    const govde = ayar.body ? JSON.parse(ayar.body) : null;
+    istekler.push({ adres, yontem: ayar.method, govde, jeton: ayar.headers.Authorization });
+    if (adres.endsWith("grant_type=password")) return cevap(200, { access_token: "jeton-k", refresh_token: "y", expires_in: 3600, user: { email: govde.email } });
+    if (adres.endsWith("/rpc/davetlerim")) return cevap(200, [{ takim_id: "t1", takim_ad: "Deniz Kurdu", yonetici: false }]);
+    if (adres.endsWith("/rpc/daveti_kabul_et")) return govde.hedef_takim === "t1" ? cevap(200, "t1") : cevap(400, { message: "DAVET_YOK" });
+    if (adres.endsWith("/rpc/davet_kodunu_yenile")) return govde.hedef_takim === "t1" ? cevap(200, "yenikod12345") : cevap(400, { message: "YETKI_YOK" });
+    if (adres.endsWith("/rpc/takima_katil")) return cevap(400, { message: "KOD_KAPALI" });
+    if (adres.includes("/platform_ayarlari") && ayar.method === "GET") return cevap(200, [{ kayit_acik: false, takim_siniri: 20 }]);
+    if (adres.includes("/takim_davetleri") && ayar.method === "POST" && govde.eposta === "var@ornek.com") return cevap(409, { code: "23505", message: "duplicate key" });
+    if (adres.includes("/takim_davetleri") && ayar.method === "GET") return cevap(200, [{ eposta: "ece@ornek.com", yonetici: true, rol_idleri: [] }]);
+    return { ok: true, status: 204, json: async () => null };
+  };
+  const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahte, () => 1000);
+  await oturum.girisYap("ayse@ornek.com", "dogru-sifre");
+  const son = () => istekler.at(-1);
+
+  assert.deepEqual(await oturum.davetlerim(), [{ takim_id: "t1", takim_ad: "Deniz Kurdu", yonetici: false }]);
+  assert.equal(son().jeton, "Bearer jeton-k");
+  assert.equal(await oturum.davetiKabulEt("t1"), "t1");
+  assert.deepEqual(son().govde, { hedef_takim: "t1" });
+  await assert.rejects(() => oturum.davetiKabulEt("t2"), /artık geçerli değil/);
+  await oturum.davetiReddet("t1");
+  assert.ok(son().adres.endsWith("/rest/v1/rpc/daveti_reddet"));
+
+  assert.equal(await oturum.takimDavetiEkle("t1", "  Yeni@Ornek.com ", true, ["r1"]), "yeni@ornek.com");
+  assert.deepEqual(son().govde, { takim_id: "t1", eposta: "yeni@ornek.com", yonetici: true, rol_idleri: ["r1"] });
+  assert.ok(son().adres.endsWith("/rest/v1/takim_davetleri"));
+  await assert.rejects(() => oturum.takimDavetiEkle("t1", "bozuk"), /Geçerli bir e-posta/);
+  await assert.rejects(() => oturum.takimDavetiEkle("t1", "var@ornek.com"), /zaten davet edilmiş/);
+  assert.equal((await oturum.takimDavetleri("t1")).length, 1);
+  assert.match(son().adres, /takim_davetleri\?select=eposta,yonetici,rol_idleri,olusturma&takim_id=eq\.t1&order=olusturma\.desc$/);
+  await oturum.takimDavetiSil("t1", "a+b@ornek.com");
+  assert.equal(son().yontem, "DELETE");
+  assert.ok(son().adres.endsWith("takim_davetleri?takim_id=eq.t1&eposta=eq.a%2Bb%40ornek.com"));
+
+  assert.equal(await oturum.davetKodunuYenile("t1"), "yenikod12345");
+  await assert.rejects(() => oturum.davetKodunuYenile("t2"), /takım yöneticisi olmalısın/);
+  await assert.rejects(() => oturum.takimaKatil("herhangi"), /koduyla katılım kapalı/);
+  await oturum.takimdanAyril("t1");
+  assert.equal(son().yontem, "DELETE");
+  assert.ok(son().adres.endsWith("/rest/v1/takim_uyelikleri?takim_id=eq.t1"));
+
+  assert.deepEqual(await oturum.platformAyarlari(), { kayit_acik: false, takim_siniri: 20 });
+  await oturum.platformAyarla({ kayit_acik: true });
+  assert.equal(son().yontem, "PATCH");
+  assert.ok(son().adres.endsWith("/rest/v1/platform_ayarlari?id=eq.true"));
+  assert.deepEqual(son().govde, { kayit_acik: true });
 });

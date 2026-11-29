@@ -15,7 +15,7 @@ bağımlılık yok.
 **Tanıtım:** <https://seyir-takim.vercel.app> · **Landing (English):** <https://seyir-takim.vercel.app/en> · **Uygulama / App:** <https://seyir-takim.vercel.app/uygulama>
 
 **Canlı / Live:** uygulama Supabase kipinde çalışır;
-hesap açmak davetlidir (sign-up is invite-only).
+her takım ve şirket ayrıdır; kayıt davetli ya da herkese açık olabilir (sign-up is invite-only by default; each organization is isolated).
 
 ![Özet ekranı: en yakın son tarih, görev sayıları ve önümüzdeki 7 gün](docs/ekran/ozet.png)
 
@@ -180,8 +180,8 @@ göster düğmesi var; şifre Ayarlar'dan da değiştirilebilir.
 - Otomatik arayüz testi yok; arayüz tarayıcıda elle denendi.
 - Aynı kaydı iki kişi aynı anda düzenlerse ikinci kaydeden uyarılır ("Yine de
   kaydet" ile üzerine yazabilir); değişiklikleri alan alan birleştirme yok.
-- Takım içinde yetki ayrımı yok: her üye her şeyi yapabilir ("yönetici"nin
-  tek ayrıcalığı davet listesi).
+- Kurum içinde yetki rollerle ayrılır (sekme başına Gizli / Görür / Düzenler);
+  roller kurulmamış takımda her üye her şeyi yapabilir.
 - PDF, tarayıcının "Yazdır → PDF olarak kaydet" özelliğiyle alınır.
 - WhatsApp mesajları tek tek gönderilir (her kişi için bir tık); "gönderildi"
   işareti tıklamayla konur, gerçekten gönderildiğini doğrulamaz.
