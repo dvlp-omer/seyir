@@ -1064,3 +1064,51 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .ek-yukle small { flex-basis: 100%; }
 @media (hover: hover) and (pointer: fine) { .ek-kamera-dugme { display: none; } }
 @media (max-width: 520px) { .ek { grid-template-columns: 40px 1fr; } .ek-dugmeler { grid-column: 1 / -1; } .ek-simge, .ek-onizleme { width: 40px; height: 40px; } }
+
+/* ---------- Zaman çizelgesi / Gantt (js/ekranlar/projeler.js, js/gantt.js) ---------- */
+.gorunum-secimi { display: inline-flex; border: 1px solid var(--giris-cizgi); border-radius: var(--kose); overflow: hidden; }
+.gorunum-secimi .dugme { border: 0; border-radius: 0; }
+.gorunum-secimi .dugme.secili { background: var(--vurgu); color: var(--vurgu-yazi); }
+.gantt-sarici { overflow-x: auto; border: 1px solid var(--cizgi); border-radius: var(--kose); background: var(--kagit); margin-top: 12px; }
+.gantt { min-width: 720px; }
+.gantt-satir { display: grid; grid-template-columns: 210px 1fr; min-height: 34px; border-top: 1px solid var(--cizgi); }
+.gantt-satir.gantt-ust { border-top: 0; min-height: 30px; font-size: .82rem; color: var(--soluk); }
+.gantt-satir.proje { min-height: 42px; background: var(--sutun); }
+.gantt-satir.grup { background: var(--sutun); }
+.gantt-ad { position: sticky; left: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 4px 10px;
+  background: inherit; background-color: var(--kagit); border-right: 1px solid var(--cizgi); min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.gantt-satir.proje .gantt-ad, .gantt-satir.grup .gantt-ad { background-color: var(--sutun); }
+.gantt-satir.gorev .gantt-ad { padding-left: 22px; }
+.gantt-ad small { font-size: .78rem; }
+.gantt-iz { position: relative; }
+.gantt-cizgi { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--cizgi); }
+.gantt-bugun { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--vurgu); z-index: 1; }
+.gantt-etiket { position: absolute; top: 7px; transform: translateX(4px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gantt-bugun-yazi { position: absolute; top: 7px; transform: translateX(-50%); padding: 0 6px; border-radius: 9px; background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; z-index: 2; }
+.gantt-cubuk { position: absolute; top: 50%; transform: translateY(-50%); height: 18px; min-width: 6px; padding: 0; border: 0; border-radius: 4px;
+  overflow: hidden; cursor: pointer; --renk: var(--seri-1); background: transparent; z-index: 1; }
+.gantt-cubuk::before { content: ""; position: absolute; inset: 0; background: var(--renk); opacity: .35; }
+.gantt-dolgu { position: absolute; left: 0; top: 0; bottom: 0; background: var(--renk); }
+.gantt-satir.gorev .gantt-cubuk { height: 10px; }
+.gantt-satir.gorev .gantt-cubuk::before { opacity: 1; }
+.gantt-cubuk:hover::before, .gantt-cubuk:focus-visible::before { opacity: .55; }
+.gantt-satir.gorev .gantt-cubuk:hover { filter: brightness(1.15); }
+.durum-devam { --renk: var(--seri-1); }
+.durum-planlama, .gorev-yapilacak { --renk: var(--giris-cizgi); }
+.durum-beklemede { --renk: var(--yaklasiyor-y); }
+.durum-tamamlandi, .gorev-bitti { --renk: var(--rahat-y); }
+.gorev-yapiliyor { --renk: var(--seri-1); }
+.gantt-cubuk.gecikti { box-shadow: inset 0 0 0 2px var(--gecikti-y); }
+.gantt-satir.gorev .gantt-cubuk.gecikti { --renk: var(--gecikti-y); box-shadow: none; }
+.gantt-cubuk.acik-uc { -webkit-mask-image: linear-gradient(to right, #000 75%, transparent); mask-image: linear-gradient(to right, #000 75%, transparent); }
+.gecikti-yazi { color: var(--gecikti-y); font-weight: 700; }
+.gantt-aciklama { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; font-size: .85rem; }
+.gantt-aciklama li { display: flex; align-items: center; gap: 6px; }
+.gantt-ornek { width: 22px; height: 10px; border-radius: 3px; background: var(--renk, var(--seri-1)); }
+.gantt-ornek.gecikti { background: transparent; box-shadow: inset 0 0 0 2px var(--gecikti-y); }
+.gantt-bugun-ornek { width: 2px; height: 14px; background: var(--vurgu); }
+@media (max-width: 560px) { .gantt-satir { grid-template-columns: 140px 1fr; } }
+@media print {
+  .gantt-sarici { overflow: visible; border: 0; }
+  .gantt-cubuk, .gantt-dolgu, .gantt-ornek, .gantt-bugun, .gantt-bugun-yazi { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
