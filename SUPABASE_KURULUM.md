@@ -98,6 +98,10 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 > - [supabase/guncelleme-yorumlar.sql](supabase/guncelleme-yorumlar.sql): görev ve proje kartlarına yorum, @bahsetme
 >   bildirimi, görevin sorumlusuna "görevine yorum yazıldı". Anlık güncellemeden sonra çalıştır.
 >
+> - [supabase/guncelleme-ekler.sql](supabase/guncelleme-ekler.sql): dosya ve fiş ekleri. Storage'da gizli `ekler` alanını
+>   kendisi kurar (panelden ayrıca açmak gerekmez); en çok 10 MB, yalnızca resim / PDF / Office / metin. Yorumlardan sonra çalıştır.
+>   Ücretsiz katmanda Storage alanı 1 GB'tır.
+>
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 

@@ -557,3 +557,46 @@ test("yorumlar: liste, sayılar, ekle, düzenle, sil — doğru adres, yöntem v
   assert.equal(son().yontem, "DELETE");
   assert.ok(son().adres.endsWith("/rest/v1/yorumlar?id=eq.7"));
 });
+
+test("dosya ekleri: Storage'a yükle / indir / sil ve ekler tablosu; Storage hataları Türkçe", async () => {
+  global.yolKodla = require("../js/ek.js").yolKodla; // tarayıcıda js/ek.js'ten gelir
+  const istekler = [];
+  const cevap = (durum, govde) => ({ ok: durum < 400, status: durum, json: async () => govde, blob: async () => "BLOB" });
+  const sahte = async (adres, ayar) => {
+    istekler.push({ adres, yontem: ayar.method, govde: ayar.body, basliklar: ayar.headers });
+    if (adres.endsWith("grant_type=password")) return cevap(200, { access_token: "jeton-d", refresh_token: "y", expires_in: 3600, user: { email: "a@ornek.com" } });
+    if (adres.includes("/object/ekler/t1/gorevler/g1/buyuk")) return cevap(413, { statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" });
+    if (adres.includes("/object/ekler/t1/gorevler/g1/html")) return cevap(400, { statusCode: "415", error: "invalid_mime_type", message: "mime type text/html is not supported" });
+    if (adres.includes("/object/ekler/yetkisiz")) return cevap(400, { statusCode: "403", error: "Unauthorized", message: "new row violates row-level security policy" });
+    if (adres.includes("/object/ekler/kovasiz")) return cevap(400, { statusCode: "404", error: "Bucket not found", message: "Bucket not found" });
+    if (adres.includes("/rest/v1/ekler?select=")) return cevap(200, [{ id: 1, kayit_id: "g1" }]);
+    return cevap(200, {});
+  };
+  const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahte, () => 1000);
+  await oturum.girisYap("a@ornek.com", "dogru-sifre");
+  const son = () => istekler.at(-1);
+  await oturum.dosyaYukle("t1/gorevler/g 1/ab-fis.jpg", "VERI", "image/jpeg");
+  assert.equal(son().adres, ADRES + "/storage/v1/object/ekler/t1/gorevler/g%201/ab-fis.jpg");
+  assert.equal(son().yontem, "POST");
+  assert.equal(son().govde, "VERI");
+  assert.equal(son().basliklar["Content-Type"], "image/jpeg");
+  assert.equal(son().basliklar["x-upsert"], "false", "üzerine yazma yok");
+  assert.equal(son().basliklar.Authorization, "Bearer jeton-d");
+  assert.equal(await oturum.dosyaIndir("t1/gorevler/g1/ab.pdf"), "BLOB");
+  assert.equal(son().adres, ADRES + "/storage/v1/object/authenticated/ekler/t1/gorevler/g1/ab.pdf");
+  assert.equal(son().basliklar["Content-Type"], undefined);
+  await oturum.dosyaSil("t1/gorevler/g1/ab.pdf");
+  assert.equal(son().yontem, "DELETE");
+  await assert.rejects(() => oturum.dosyaYukle("t1/gorevler/g1/buyuk.pdf", "x", "application/pdf"), /çok büyük/);
+  await assert.rejects(() => oturum.dosyaYukle("t1/gorevler/g1/html.html", "x", "text/html"), /türü eklenemez/);
+  await assert.rejects(() => oturum.dosyaYukle("yetkisiz/x", "x", "application/pdf"), /yetkin yok/);
+  await assert.rejects(() => oturum.dosyaYukle("kovasiz/x", "x", "application/pdf"), /guncelleme-ekler\.sql/);
+  assert.equal((await oturum.ekler("t1", "gorevler", "g1")).length, 1);
+  assert.match(son().adres, /\/rest\/v1\/ekler\?select=id,yol,ad,tur,boyut,yukleyen_id,yukleyen_uye_id,olusturma&takim_id=eq\.t1&tablo=eq\.gorevler&kayit_id=eq\.g1&order=id\.asc$/);
+  await oturum.ekKaydet("t1", "gorevler", "g1", "t1/gorevler/g1/ab.pdf", "Teklif.pdf");
+  assert.deepEqual(JSON.parse(son().govde), { takim_id: "t1", tablo: "gorevler", kayit_id: "g1", yol: "t1/gorevler/g1/ab.pdf", ad: "Teklif.pdf" });
+  await oturum.ekKaydiSil(3);
+  assert.ok(son().adres.endsWith("/rest/v1/ekler?id=eq.3"));
+  await oturum.ekKayitlari("t1", "butce_kalemleri");
+  assert.match(son().adres, /ekler\?select=kayit_id&takim_id=eq\.t1&tablo=eq\.butce_kalemleri&limit=5000$/);
+});

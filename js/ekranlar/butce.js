@@ -30,7 +30,7 @@ function butceFormu(kalem, varsayilan) {
   });
 }
 
-function butceSatiriHtml(k) {
+function butceSatiriHtml(k, ekSayisi) {
   const gelir = k.tur === "gelir";
   return '<li class="butce-satir">' +
     '<span class="rozet ' + (gelir ? "asama-anlasildi" : "") + '">' + (gelir ? "Gelir" : "Gider") + "</span>" +
@@ -39,13 +39,15 @@ function butceSatiriHtml(k) {
       .filter(Boolean).map(htmlKacis).join(" · ") + "</p></div>" +
     '<b class="paydas-tutar ' + (gelir ? "gelir" : "gider") + '">' + (gelir ? "+" : "−") + tutarYaz(k.tutar).replace("—", "₺0") + "</b>" +
     '<div class="satir-dugmeler">' +
+    ekDugmesiHtml(ekSayisi, k.id, k.baslik, "Fiş") + // js/ekranlar/ekler.js
     kayitDugmesi("duzenle", k.id, "Düzenle", k.baslik) +
     kayitDugmesi("sil", k.id, "Sil", k.baslik, "tehlike") +
     "</div></li>";
 }
 
 async function butceEkraniCiz(kok) {
-  const hepsi = kalemleriSirala(await takimKayitlari("butce_kalemleri"));
+  const [kalemler, ekSayisi] = await Promise.all([takimKayitlari("butce_kalemleri"), ekSayilariniOku("butce_kalemleri")]);
+  const hepsi = kalemleriSirala(kalemler);
   const ozet = butceOzeti(hepsi);
   const dagilim = kategoriDagilimi(hepsi);
   const gorunen = butceEkrani.suzgec ? hepsi.filter((k) => k.tur === butceEkrani.suzgec) : hepsi;
@@ -67,7 +69,7 @@ async function butceEkraniCiz(kok) {
               "<li><span>" + htmlKacis(d.kategori) + '</span><span class="oran"><span class="oran-cubuk" aria-hidden="true"><span style="width:' + d.yuzde + '%"></span></span>' +
               "<b>" + para(d.tutar) + "</b> <span class=\"soluk kucuk-yazi\">%" + d.yuzde + "</span></span></li>").join("") + "</ul></section>"
           : "") +
-        '<ul class="paydas-liste">' + gorunen.map(butceSatiriHtml).join("") + "</ul>"
+        '<ul class="paydas-liste">' + gorunen.map((k) => butceSatiriHtml(k, ekSayisi)).join("") + "</ul>"
       : '<div class="bos"><h3>Henüz bütçe kalemi yok</h3>Gelen desteği ve yapılan harcamaları ekle; kalan bütçeyi ve paranın nereye gittiğini burada gör. ' +
         "Sponsorlarda “Anlaşıldı” olanları oradaki “Bütçeye ekle” düğmesiyle gelir olarak ekleyebilirsin.</div>");
 
@@ -75,6 +77,10 @@ async function butceEkraniCiz(kok) {
   eylemleriBagla(kok, {
     gelir: () => butceFormu(null, { tur: "gelir" }),
     gider: () => butceFormu(null, { tur: "gider" }),
+    ekler: (id) => {
+      const k = hepsi.find((x) => x.id === id);
+      return ekPenceresiAc({ tablo: "butce_kalemleri", kayitId: id, baslik: k ? k.baslik : "" });
+    },
     duzenle: async (id) => {
       const kalem = await durum.depo.oku("butce_kalemleri", id);
       if (!kalem) return yenile();

@@ -99,6 +99,7 @@ function canliOlayi(veri) {
     if (s.son_kullanici && s.son_kullanici === canliDurumu.benimId) return; // kendi değişikliğim: ekran zaten güncel
     // Yorum: açık yorum penceresi kendini yeniler; pencere kapanınca karttaki sayı güncellenir (js/ekranlar/yorumlar.js)
     if (s.tablo.startsWith("yorum:") && yorumSinyaliGeldi(s.tablo.slice(6))) return;
+    if (s.tablo.startsWith("ek:") && ekSinyaliGeldi(s.tablo.slice(3))) return; // js/ekranlar/ekler.js
     if (s.tablo === "takim_rolleri") takimlariYukle().then(() => ekraniYenilemeyiPlanla());
     else if (ekranEtkilenirMi(durum.ekran, s.tablo)) ekraniYenilemeyiPlanla();
   } else if (veri.table === "bildirimler" && veri.eventType === "INSERT" && veri.new) {

@@ -1050,3 +1050,17 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .yorum-oneri [aria-selected="true"] button, .yorum-oneri button:hover { background: var(--sutun); }
 .tehlike-yazi { color: var(--gecikti-y); }
 .yorum-dugmeler .baglanti-dugme { margin-top: 0; min-height: 0; }
+
+/* ---------- Dosya ekleri (js/ekranlar/ekler.js) ---------- */
+.ek-dugme { font-variant-numeric: tabular-nums; }
+.ek-liste { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; margin-bottom: 12px; padding: 2px; }
+.ek { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; padding: 8px; border-radius: var(--kose); background: var(--sutun); }
+.ek-simge, .ek-onizleme { width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.6rem; border-radius: 6px; overflow: hidden; background: var(--kagit); }
+.ek-onizleme img { width: 100%; height: 100%; object-fit: cover; }
+.ek-bilgi { min-width: 0; display: grid; }
+.ek-bilgi .baglanti-dugme { margin: 0; min-height: 0; text-align: left; overflow-wrap: anywhere; }
+.ek-dugmeler { display: flex; gap: 6px; }
+.ek-yukle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ek-yukle small { flex-basis: 100%; }
+@media (hover: hover) and (pointer: fine) { .ek-kamera-dugme { display: none; } }
+@media (max-width: 520px) { .ek { grid-template-columns: 40px 1fr; } .ek-dugmeler { grid-column: 1 / -1; } .ek-simge, .ek-onizleme { width: 40px; height: 40px; } }

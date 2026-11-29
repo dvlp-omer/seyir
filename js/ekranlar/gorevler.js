@@ -134,7 +134,7 @@ function panoSurukleBirakBagla(pano) {
 
 /* ---------- Çizim ---------- */
 
-function gorevKartiHtml(gorev, uyeler, projeler, yorumSayisi) {
+function gorevKartiHtml(gorev, uyeler, projeler, yorumSayisi, ekSayisi) {
   const proje = projeler && gorev.proje_id && projeler.find((p) => p.id === gorev.proje_id);
   const id = htmlKacis(gorev.id);
   const baslik = htmlKacis(gorev.baslik);
@@ -176,7 +176,7 @@ function gorevKartiHtml(gorev, uyeler, projeler, yorumSayisi) {
     (gorev.aciklama ? '<p class="aciklama">' + htmlKacis(gorev.aciklama) + "</p>" : "") +
     (proje ? '<p class="proje-etiket">' + htmlKacis(proje.ad) + "</p>" : "") +
     '<div class="gorev-alt">' + kisi + tarih +
-    '<span class="gorev-dugmeler">' + yorumDugmesiHtml(yorumSayisi, gorev.id, gorev.baslik) + tasiDugmesi("geri", "◀", sira - 1) + tasiDugmesi("ileri", "▶", sira + 1) + "</span>" +
+    '<span class="gorev-dugmeler">' + yorumDugmesiHtml(yorumSayisi, gorev.id, gorev.baslik) + ekDugmesiHtml(ekSayisi, gorev.id, gorev.baslik) + tasiDugmesi("geri", "◀", sira - 1) + tasiDugmesi("ileri", "▶", sira + 1) + "</span>" +
     "</div></article>";
 }
 
@@ -184,9 +184,10 @@ async function gorevlerEkraniCiz(kok) {
   // İki listeyi aynı anda iste (Supabase'de iki ayrı ağ isteği; beklemeyi kısaltır)
   // Projeler sekmesi açık ve bu hesaba görünürse projeler de okunur (süzgeç, form alanı, kart etiketi)
   const projeVar = sekmeAcikMi(kurumAyarlari(durum.takim), "projeler") && sekmeGorunurMu(durum.yetki, "projeler");
-  const [gorevler, uyeler, projeler, yorumSayisi] = await Promise.all([
+  const [gorevler, uyeler, projeler, yorumSayisi, ekSayisi] = await Promise.all([
     takimKayitlari("gorevler"), takimKayitlari("uyeler"), projeVar ? takimKayitlari("projeler") : null,
     yorumSayilariniOku("gorevler"), // yalnızca Supabase (js/ekranlar/yorumlar.js)
+    ekSayilariniOku("gorevler"),    // js/ekranlar/ekler.js
   ]);
 
   // Süzgeçteki üye ya da proje silinmişse süzgeci sıfırla
@@ -200,7 +201,7 @@ async function gorevlerEkraniCiz(kok) {
     return '<section class="sutun" data-durum="' + sutun.deger + '" aria-label="' + sutun.etiket + '">' +
       '<h3 class="sutun-baslik">' + sutun.etiket + ' <span class="sayi" aria-label="' + kartlar.length + ' görev">' + kartlar.length + "</span></h3>" +
       (kartlar.length
-        ? kartlar.map((g) => gorevKartiHtml(g, uyeler, projeler, yorumSayisi)).join("")
+        ? kartlar.map((g) => gorevKartiHtml(g, uyeler, projeler, yorumSayisi, ekSayisi)).join("")
         : '<p class="sutun-bos">Burada görev yok</p>') +
       "</section>";
   }).join("");
@@ -254,6 +255,10 @@ async function gorevlerEkraniCiz(kok) {
     yorumlar: (id) => {
       const gorev = gorevler.find((g) => g.id === id);
       return yorumPenceresiAc({ tablo: "gorevler", kayitId: id, baslik: gorev ? gorev.baslik : "" });
+    },
+    ekler: (id) => {
+      const gorev = gorevler.find((g) => g.id === id);
+      return ekPenceresiAc({ tablo: "gorevler", kayitId: id, baslik: gorev ? gorev.baslik : "" });
     },
     ileri: (id) => gorevTasi(id, +1),
     geri: (id) => gorevTasi(id, -1),

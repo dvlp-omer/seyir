@@ -32,7 +32,7 @@ function malzemeFormu(kayit, uyeler) {
   });
 }
 
-function malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi) {
+function malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi, ekSayisi) {
   const kimde = (uyeler.find((u) => u.id === p.sorumlu_id) || {}).ad;
   const gecikti = ["siparis", "yolda"].includes(p.durum) && p.beklenen_tarih && p.beklenen_tarih < bugunTarihi;
   const butcede = butceKalemleri && butcedeMiMalzeme(p, butceKalemleri);
@@ -50,6 +50,7 @@ function malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi) {
     (SONRAKI_DURUM[p.durum] ? kayitDugmesi("ilerlet", p.id, "→ " + durumEtiketi(SONRAKI_DURUM[p.durum]), p.ad) : "") +
     (butceKalemleri && butceyeEklenebilirMi(p) && !butcede ? kayitDugmesi("butceye", p.id, "Bütçeye ekle", p.ad) : "") +
     (butcede ? '<span class="soluk kucuk-yazi">bütçede</span>' : "") +
+    ekDugmesiHtml(ekSayisi, p.id, p.ad) +
     kayitDugmesi("duzenle", p.id, "Düzenle", p.ad) +
     kayitDugmesi("sil", p.id, "Sil", p.ad, "tehlike") +
     "</div></li>";
@@ -57,8 +58,9 @@ function malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi) {
 
 async function malzemelerEkraniCiz(kok) {
   const butceVar = sekmeAcikMi(kurumAyarlari(durum.takim), "butce") && sekmeGorunurMu(durum.yetki, "butce");
-  const [kayitlar, uyeler, butceKalemleri] = await Promise.all([
+  const [kayitlar, uyeler, butceKalemleri, ekSayisi] = await Promise.all([
     takimKayitlari("malzemeler"), takimKayitlari("uyeler"), butceVar ? takimKayitlari("butce_kalemleri") : null,
+    ekSayilariniOku("malzemeler"),
   ]);
   const hepsi = malzemeleriSirala(kayitlar);
   const gorunen = malzemeEkrani.suzgec ? hepsi.filter((p) => p.durum === malzemeEkrani.suzgec) : hepsi;
@@ -76,7 +78,7 @@ async function malzemelerEkraniCiz(kok) {
         kutu(tutarYaz(ozet.bekleyenTutar), "yolda / siparişte (" + (ozet.sayilar.siparis + ozet.sayilar.yolda) + ")") +
         kutu(String(ozet.geciken.length), "teslimi geciken", ozet.geciken.length ? "uyari" : "") + "</div>" +
         (gorunen.length
-          ? '<ul class="paydas-liste">' + gorunen.map((p) => malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi)).join("") + "</ul>"
+          ? '<ul class="paydas-liste">' + gorunen.map((p) => malzemeSatiriHtml(p, uyeler, butceKalemleri, bugunTarihi, ekSayisi)).join("") + "</ul>"
           : '<p class="soluk">Bu durumda kayıt yok.</p>')
       : '<div class="bos"><h3>Henüz ' + htmlKacis(MZ("malzeme_kucuk")) + " yok</h3>" +
         "Alınması gereken parçaları ekle; siparişten teslime kadar takip et, kimde ve nerede olduğunu kaybetme.</div>");
@@ -84,6 +86,10 @@ async function malzemelerEkraniCiz(kok) {
   sec("#malzeme-suzgec").onchange = (olay) => { malzemeEkrani.suzgec = olay.target.value; yenile(); };
   eylemleriBagla(kok, {
     ekle: () => malzemeFormu(null, uyeler),
+    ekler: (id) => {
+      const p = kayitlar.find((x) => x.id === id);
+      return ekPenceresiAc({ tablo: "malzemeler", kayitId: id, baslik: p ? p.ad : "" });
+    },
     duzenle: async (id) => {
       const kayit = await durum.depo.oku("malzemeler", id);
       if (!kayit) return yenile();

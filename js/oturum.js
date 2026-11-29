@@ -67,6 +67,21 @@ OTURUM_HATALARI["email rate limit exceeded"] = "Kısa sürede çok fazla e-posta
 OTURUM_HATALARI["Email link is invalid or has expired"] =
   "Bağlantının süresi dolmuş ya da daha önce kullanılmış. Giriş ekranından yeni bir sıfırlama bağlantısı iste.";
 
+// Dosya ekleri (schema.sql > 17. bölüm)
+OTURUM_HATALARI["DOSYA_YOK"] = "Dosya yüklenemedi; yeniden dene.";
+OTURUM_HATALARI["EK_YOLU_GECERSIZ"] = "Dosya bu kayda bağlanamadı.";
+
+// Storage'ın hata mesajları (yükleme / indirme / silme)
+function depoHatasiCevir(ham, durumKodu) {
+  if (/Bucket not found/i.test(ham)) return "Dosya alanı kurulmamış: Supabase'de supabase/guncelleme-ekler.sql çalıştırılmalı.";
+  if (/maximum allowed size|Payload too large/i.test(ham) || durumKodu === 413) return "Dosya çok büyük (en çok 10 MB).";
+  if (/mime type|invalid_mime_type/i.test(ham) || durumKodu === 415) return "Bu dosya türü eklenemez.";
+  if (/row-level security|Unauthorized/i.test(ham) || durumKodu === 403) return "Bu kayda dosya ekleme ya da açma yetkin yok.";
+  if (/not found|Object not found/i.test(ham) || durumKodu === 404) return "Dosya bulunamadı (silinmiş olabilir).";
+  if (/already exists/i.test(ham) || durumKodu === 409) return "Aynı adla bir dosya zaten var; yeniden dene.";
+  return hataMesajiCevir(ham);
+}
+
 // Supabase'in metni sayı içeren mesajları (tam eşleşme yerine kalıpla çevrilir)
 function hataMesajiCevir(ham) {
   if (OTURUM_HATALARI[ham]) return OTURUM_HATALARI[ham];
@@ -433,6 +448,60 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
 
     async yorumSil(id) {
       await gonder("/rest/v1/yorumlar?id=eq." + Number(id), null, await this.jeton(), "DELETE");
+    },
+
+    /* ---- Dosya ekleri: Supabase Storage + ekler tablosu (schema.sql > 17. bölüm) ----
+       Storage adresleri: yükle POST /storage/v1/object/ekler/<yol>, indir GET .../object/authenticated/ekler/<yol>,
+       sil DELETE /storage/v1/object/ekler/<yol>. Erişimi Storage kuralları belirler (sekme yetkisi). */
+
+    async depoIstegi(yontem, yol, govde, tur) {
+      const yanit = await istek(taban + "/storage/v1/object/" + yol, {
+        method: yontem,
+        headers: {
+          apikey: anahtar,
+          Authorization: "Bearer " + (await this.jeton()),
+          ...(govde ? { "Content-Type": tur || "application/octet-stream", "x-upsert": "false", "cache-control": "3600" } : {}),
+        },
+        body: govde || undefined,
+      });
+      if (!yanit.ok) {
+        const cevap = await yanit.json().catch(() => null);
+        const ham = (cevap && (cevap.message || cevap.error)) || "Hata " + yanit.status;
+        throw new Error(depoHatasiCevir(ham, yanit.status));
+      }
+      return yanit;
+    },
+
+    async dosyaYukle(yol, dosya, tur) {
+      await this.depoIstegi("POST", "ekler/" + yolKodla(yol), dosya, tur);
+    },
+
+    // Dosyanın kendisi (Blob); tarayıcıda URL.createObjectURL ile açılır
+    async dosyaIndir(yol) {
+      return (await this.depoIstegi("GET", "authenticated/ekler/" + yolKodla(yol))).blob();
+    },
+
+    async dosyaSil(yol) {
+      await this.depoIstegi("DELETE", "ekler/" + yolKodla(yol));
+    },
+
+    async ekler(takimId, tablo, kayitId) {
+      return (await gonder("/rest/v1/ekler?select=id,yol,ad,tur,boyut,yukleyen_id,yukleyen_uye_id,olusturma" +
+        "&takim_id=eq." + encodeURIComponent(takimId) + "&tablo=eq." + encodeURIComponent(tablo) +
+        "&kayit_id=eq." + encodeURIComponent(kayitId) + "&order=id.asc", null, await this.jeton(), "GET")) || [];
+    },
+
+    async ekKayitlari(takimId, tablo) {
+      return (await gonder("/rest/v1/ekler?select=kayit_id&takim_id=eq." + encodeURIComponent(takimId) +
+        "&tablo=eq." + encodeURIComponent(tablo) + "&limit=5000", null, await this.jeton(), "GET")) || [];
+    },
+
+    async ekKaydet(takimId, tablo, kayitId, yol, ad) {
+      await gonder("/rest/v1/ekler", { takim_id: takimId, tablo, kayit_id: kayitId, yol, ad: String(ad).slice(0, 200) }, await this.jeton());
+    },
+
+    async ekKaydiSil(id) {
+      await gonder("/rest/v1/ekler?id=eq." + Number(id), null, await this.jeton(), "DELETE");
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

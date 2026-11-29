@@ -76,7 +76,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar" || ad === "ekler") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -364,7 +364,7 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
   // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
   for (const { ad, govde } of tablolar) {
-    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar"].includes(ad)) continue;
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar", "ekler"].includes(ad)) continue;
     assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
   }
   assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
@@ -427,4 +427,25 @@ test("şema: yorumlar — yazar ve sekme veritabanında; okuma ve yazma sekme ye
   assert.match(sema, /create policy yorumlar_duzenle on yorumlar for update to authenticated\s+using \(yazan_id = auth\.uid\(\)/);
   assert.match(sema, /create policy yorumlar_sil on yorumlar for delete to authenticated\s+using \(yazan_id = auth\.uid\(\) or takim_yoneticisi_mi\(takim_id\)\)/);
   assert.match(sema, /if kullanici_seviyesi\(new\.takim_id, new\.sekme, kim\.kullanici_id\) >= 1 then/);
+});
+
+test("veritabanı: ekler bloğu schema.sql ile guncelleme-ekler.sql'de aynı; sekme eşlemesi yetki.js ile aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-ekler.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- EKLER-BLOGU-BASI") + "-- EKLER-BLOGU-BASI".length, ham.indexOf("-- EKLER-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Depolama alanı (Supabase Storage) ----")).trim());
+  const { TABLO_SEKMESI } = require("../js/yetki.js");
+  const fonk = sema.match(/function ek_sekmesi[\s\S]*?\$\$;/)[0];
+  for (const e of fonk.matchAll(/when '(\w+)' then '(\w+)'/g)) assert.equal(TABLO_SEKMESI[e[1]], e[2], e[1]);
+});
+
+test("şema: ekler — gizli alan, 10 MB, HTML yok; Storage kuralları sekme yetkisiyle; tür ve boyut Storage'dan", () => {
+  assert.match(sema, /values \('ekler', 'ekler', false, 10485760, array\[/);
+  assert.doesNotMatch(sema.slice(sema.indexOf("insert into storage.buckets"), sema.indexOf("on conflict (id) do update")), /text\/html|svg|javascript/);
+  assert.match(sema, /create policy ekler_dosya_oku on storage\.objects for select to authenticated\s+using \(bucket_id = 'ekler' and ek_yolu_seviyesi\(name\) >= 1\)/);
+  assert.match(sema, /create policy ekler_dosya_yukle on storage\.objects for insert to authenticated\s+with check \(bucket_id = 'ekler' and ek_yolu_seviyesi\(name\) >= 2\)/);
+  assert.match(sema, /create policy ekler_dosya_sil on storage\.objects for delete to authenticated\s+using \(bucket_id = 'ekler' and ek_yolu_seviyesi\(name\) >= 2\)/);
+  assert.doesNotMatch(sema, /create policy \w+ on storage\.objects for update/, "dosyanın üzerine yazılamaz");
+  assert.match(sema, /grant insert \(takim_id, tablo, kayit_id, yol, ad\) on ekler to authenticated/);
+  assert.match(sema, /into new\.tur, new\.boyut\s+from storage\.objects o where o\.bucket_id = 'ekler' and o\.name = new\.yol/);
 });

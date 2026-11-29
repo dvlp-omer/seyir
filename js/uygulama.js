@@ -372,6 +372,7 @@ async function baslat() {
           undefined, undefined, gecici);
       }
       durum.depo = depoSec(ayarlar, window.localStorage, { jetonGetir: () => durum.oturum.jeton() });
+      ekSilmeyiBagla(durum.depo); // kayıt silinince dosya ekleri de (js/ekranlar/ekler.js)
     }
   } catch (hata) {
     return baslatmaHatasi("Ayarlar hatalı (js/ayarlar.js).", hata);
