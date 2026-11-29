@@ -114,7 +114,7 @@ function takimSeciciCiz() {
    gerisi "Daha fazla" penceresinde. Gruplarda olmayan bir ekran eklenirse
    menünün sonuna düşer (unutulup kaybolmaz). */
 const MENU_GRUPLARI = [
-  { baslik: "", ekranlar: ["ozet"] },
+  { baslik: "", ekranlar: ["ozet", "raporlar"] },
   { baslik: "Planlama", ekranlar: ["gorevler", "projeler", "tarihler", "takvim"] },
   { baslik: "Toplantı ve etkinlik", ekranlar: ["toplantilar", "tutanaklar", "etkinlikler"] },
   { baslik: "İletişim", ekranlar: ["kisiler", "mesajlar", "duyuru"] },

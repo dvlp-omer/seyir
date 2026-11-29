@@ -42,6 +42,8 @@
   --logo-isik: #7cf0f7;
   --logo-parilti: #a8f1fb;
   --odak: #b8451a;          /* klavye odak halkası */
+  /* Grafik serileri (js/grafik.js): sıra sabit; açık ve koyu ayrı seçildi, renk körlüğüne göre sınandı */
+  --seri-1: #2a78d6;  --seri-2: #eb6834;
 
   /* Nötr rozet */
   --rozet-z: #d9eeee;  --rozet-y: #123a4f;
@@ -86,6 +88,7 @@
 /* Koyu tema. data-tema özniteliğini js/tema.js koyar (kullanıcı seçimi ya da
    sistemin tercihi). Sadece değişkenler değişir; aşağıdaki kurallar aynı kalır. */
 :root[data-tema="koyu"] {
+  --seri-1: #3987e5;  --seri-2: #d95926;
   --zemin: #0a171f;
   --kagit: #12242e;
   --sutun: #0d1c25;
@@ -793,6 +796,7 @@ dialog::backdrop { background: var(--perde); }
     --zemin: #ffffff; --kagit: #ffffff; --sutun: #f0f3f2; --cizgi: #b9c4c1;
     --yazi: #000000; --soluk: #3d4a50; --su: #14707e;
     --rozet-z: #e6f1f1; --rozet-y: #123a4f;
+    --seri-1: #2a78d6;  --seri-2: #eb6834;
     color-scheme: light;
   }
   body { background: #ffffff; }
@@ -802,6 +806,8 @@ dialog::backdrop { background: var(--perde); }
   .tutanak { max-width: none; padding: 0; border: 0; box-shadow: none; }
   .tutanak h3, .tutanak h4 { break-after: avoid; }
   .imzalar, .tutanak tr, .tutanak li { break-inside: avoid; }
+  .rapor-bolum { break-inside: avoid; box-shadow: none; }
+  .rapor-baslik h2 { font-size: 1.3rem; }
 
   /* --- Resmî tutanak --- */
   .rt-sarici { overflow: visible; padding: 0; }
@@ -955,3 +961,48 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .gecmis-liste .gecmis-sil::before { background: var(--gecikti-y); }
 .gecmis-saat { flex: none; font-variant-numeric: tabular-nums; color: var(--soluk); font-size: .9rem; }
 .gecmis-metin { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- Raporlar ve grafikler (js/ekranlar/raporlar.js, js/grafik.js) ---------- */
+.rapor { display: grid; gap: 16px; margin-top: 12px; }
+.rapor-baslik h2 { margin-bottom: 4px; }
+.rapor-bolum h4 { margin: 16px 0 8px; font-size: .95rem; }
+.rapor-not { margin-top: 10px; }
+.rapor-sayilar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
+.rapor-sayi { padding: 10px 12px; border-radius: var(--kose); background: var(--sutun); }
+.rapor-sayi b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.rapor-sayi span { color: var(--soluk); font-size: .88rem; }
+.rapor-sayi.uyari { background: var(--gecikti-z); }
+.rapor-sayi.uyari b { color: var(--gecikti-y); }
+.rapor-liste li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--cizgi); }
+
+.grafik { display: block; width: 100%; height: auto; max-width: 760px; overflow: visible; }
+.grafik-izgara, .grafik-taban { stroke: var(--cizgi); stroke-width: 1; }
+.grafik-taban { stroke: var(--giris-cizgi); }
+.grafik-eksen { fill: var(--soluk); font-size: 13px; font-family: var(--yazi-tipi); }
+.grafik-alan { fill: transparent; }
+.grafik-grup:hover .grafik-alan { fill: var(--sutun); }
+.grafik-cubuk.seri-1 { fill: var(--seri-1); }
+.grafik-cubuk.seri-2 { fill: var(--seri-2); }
+.grafik-aciklama { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 6px; font-size: .9rem; }
+.grafik-aciklama li { display: flex; align-items: center; gap: 6px; }
+.grafik-isaret { width: 12px; height: 12px; border-radius: 3px; }
+.grafik-isaret.seri-1 { background: var(--seri-1); }
+.grafik-isaret.seri-2 { background: var(--seri-2); }
+.grafik-tablo { margin-top: 8px; }
+.grafik-tablo summary { cursor: pointer; color: var(--su); font-size: .9rem; }
+
+.ycubuk { display: grid; gap: 6px; }
+.ycubuk-satir { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; align-items: center; gap: 10px; }
+.ycubuk-etiket { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ycubuk-iz { height: 16px; }
+.ycubuk-dolgu { display: block; height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; }
+.ycubuk-dolgu.seri-1 { background: var(--seri-1); }
+.ycubuk-satir:hover .ycubuk-etiket { color: var(--su); }
+.ycubuk-deger { font-variant-numeric: tabular-nums; color: var(--soluk); font-size: .9rem; white-space: nowrap; }
+@media (max-width: 560px) {
+  .ycubuk-satir { grid-template-columns: 1fr auto; }
+  .ycubuk-iz { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print {
+  .ycubuk-dolgu, .grafik-cubuk, .grafik-isaret, .rapor-sayi { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
