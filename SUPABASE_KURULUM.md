@@ -88,6 +88,9 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >   Kurumlar tam ayrılır: kurulum yöneticisinin var olan üyelikleri açıkça yönetici yapılır, yeni katıldığı
 >   takımlarda kendiliğinden yönetici sayılmaz. **En son çalıştır**; guncelleme-roller.sql'i yeniden çalıştırırsan bunu da tekrar et.
 >
+> - [supabase/guncelleme-gecmis.sql](supabase/guncelleme-gecmis.sql): işlem geçmişi (kim neyi ne zaman ekledi,
+>   değiştirdi, sildi) ve silineni geri alma. Satırları veritabanı yazar; uygulama yazamaz. Kurumlardan sonra çalıştır.
+>
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 

@@ -54,6 +54,10 @@ OTURUM_HATALARI["KOD_KAPALI"] = "Bu takımda davet koduyla katılım kapalı. Y�
 OTURUM_HATALARI["Davet kodu geçersiz"] = "Davet kodu geçersiz. Kod yenilenmiş olabilir; yöneticiden güncel kodu iste.";
 OTURUM_HATALARI["DAVET_YOK"] = "Bu davet artık geçerli değil (geri alınmış ya da zaten katılmışsın).";
 OTURUM_HATALARI["YETKI_YOK"] = "Bunun için takım yöneticisi olmalısın.";
+// İşlem geçmişi (schema.sql > 14. bölüm)
+OTURUM_HATALARI["GERI_ALINAMAZ"] = "Bu işlem geri alınamaz (yalnızca silinen kayıtlar geri getirilir).";
+OTURUM_HATALARI["ZATEN_GERI_ALINDI"] = "Bu kayıt zaten geri getirilmiş.";
+OTURUM_HATALARI["KAYIT_ZATEN_VAR"] = "Aynı kayıt yeniden eklenmiş; ikinci kez getirilemez.";
 
 // Şifre işlemlerinin hata mesajları
 OTURUM_HATALARI["New password should be different from the old password."] = "Yeni şifre eskisiyle aynı olamaz.";
@@ -356,6 +360,20 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     // Takımdan ayrıl: veritabanı yalnızca KENDİ üyeliğimi siler (kurucu ayrılamaz; schema.sql > 13. bölüm)
     async takimdanAyril(takimId) {
       await gonder("/rest/v1/takim_uyelikleri?takim_id=eq." + encodeURIComponent(takimId), null, await this.jeton(), "DELETE");
+    },
+
+    /* ---- İşlem geçmişi (schema.sql > 14. bölüm) ----
+       Satırları veritabanı yazar; burada yalnızca okunur ve silinen kayıt geri getirilir. */
+
+    // En yeniden eskiye; oncekiId verilirse ondan eskiler (sayfalama). Görülemeyen sekmeler gelmez.
+    async islemGecmisi(takimId, oncekiId = null, adet = 100) {
+      return (await gonder("/rest/v1/rpc/islem_gecmisi_listele",
+        { hedef_takim: takimId, onceki_id: oncekiId, adet }, await this.jeton())) || [];
+    },
+
+    // Silinen kaydı geri getirir; kaydın kimliğini döner. Sekmede "düzenler" yetkisi gerekir.
+    async geriAl(gecmisId) {
+      return gonder("/rest/v1/rpc/geri_al", { gecmis_id: gecmisId }, await this.jeton());
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

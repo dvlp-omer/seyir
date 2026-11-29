@@ -76,7 +76,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -328,7 +328,7 @@ test("veritabanı: kurumlar bloğu schema.sql ile guncelleme-kurumlar.sql'de ayn
 
 test("şema: kurumlar ayrı — takım yöneticiliği yalnızca takımdan gelir; davetler yalnızca o takımın yöneticisine açık", () => {
   // Bir fonksiyonun SON tanımı (dosya baştan sona çalışır, son tanım geçerli)
-  const sonTanim = (ad) => { const hepsi = [...sema.matchAll(new RegExp("function " + ad + "\\([^)]*\\)[\\s\\S]*?\\$\\$;", "g"))]; return hepsi[hepsi.length - 1][0]; };
+  const sonTanim = (ad) => { const hepsi = [...sema.matchAll(new RegExp("create or replace function " + ad + "\\([^)]*\\)[\\s\\S]*?\\$\\$;", "g"))]; return hepsi[hepsi.length - 1][0]; };
   assert.doesNotMatch(sonTanim("takim_yoneticisi_mi"), /profiller/, "kurulum yöneticisi her takımda yönetici sayılmamalı");
   assert.doesNotMatch(sonTanim("takim_hesaplari"), /p\.rol/);
   const kapi = sonTanim("kayit_kapisi");
@@ -347,4 +347,30 @@ test("şema: kurumlar ayrı — takım yöneticiliği yalnızca takımdan gelir;
   assert.match(sema, /grant insert \(takim_id, eposta, yonetici, rol_idleri\) on takim_davetleri to authenticated/);
   assert.match(sema, /grant update \(kayit_acik, takim_siniri\) on platform_ayarlari to authenticated/);
   assert.match(sema, /create trigger takim_siniri\s+before insert on takimlar/);
+});
+
+test("veritabanı: işlem geçmişi bloğu schema.sql ile guncelleme-gecmis.sql'de aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-gecmis.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- GECMIS-BLOGU-BASI") + "-- GECMIS-BLOGU-BASI".length, ham.indexOf("-- GECMIS-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablo ----")).trim());
+});
+
+test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşlemesi yetki.js ile aynı, istemci yazamaz", () => {
+  const { TABLO_SEKMESI } = require("../js/yetki.js");
+  const basla = sema.indexOf("execute function islem_kaydet(%L)");
+  const dongu = sema.slice(sema.lastIndexOf("select * from (values", basla), basla);
+  const esleme = Object.fromEntries([...dongu.matchAll(/\('(\w+)', '(\w+)'\)/g)].map((e) => [e[1], e[2]]));
+  assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
+  // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
+  for (const { ad, govde } of tablolar) {
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri"].includes(ad)) continue;
+    assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
+  }
+  assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
+  assert.doesNotMatch(sema, /grant [^;]* on islem_gecmisi to/);
+  assert.match(sema, /revoke all on function islem_kaydet\(\) from public, anon, authenticated/);
+  // Geri alma düzenleme yetkisi ister; liste görme yetkisine göre süzülür
+  assert.match(sema, /if gecmis_seviyesi\(g\.takim_id, g\.sekme\) < 2 then\s+raise exception 'YETKI_YOK'/);
+  assert.match(sema, /and gecmis_seviyesi\(hedef_takim, g\.sekme\) >= 1/);
 });

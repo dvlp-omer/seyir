@@ -944,3 +944,14 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .tanitim-baglanti:hover { color: var(--gece-yazi); text-decoration: underline; }
 .giris-tanitim { max-width: 420px; margin: 16px 0 0; text-align: center; font-size: 14px; }
 .giris-tanitim a { color: var(--su); }
+
+/* ---------- İşlem geçmişi (js/ekranlar/gecmis.js) ---------- */
+.gecmis-suzgec { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.gecmis-gun + .gecmis-gun { margin-top: 18px; }
+.gecmis-gun h3 { font-size: .95rem; color: var(--soluk); margin-bottom: 4px; }
+.gecmis-liste li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--cizgi); }
+.gecmis-liste li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--soluk); }
+.gecmis-liste .gecmis-ekle::before { background: var(--rahat-y); }
+.gecmis-liste .gecmis-sil::before { background: var(--gecikti-y); }
+.gecmis-saat { flex: none; font-variant-numeric: tabular-nums; color: var(--soluk); font-size: .9rem; }
+.gecmis-metin { flex: 1; min-width: 0; overflow-wrap: anywhere; }

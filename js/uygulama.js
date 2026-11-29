@@ -119,17 +119,22 @@ const MENU_GRUPLARI = [
   { baslik: "Toplantı ve etkinlik", ekranlar: ["toplantilar", "tutanaklar", "etkinlikler"] },
   { baslik: "İletişim", ekranlar: ["kisiler", "mesajlar", "duyuru"] },
   { baslik: "Kaynaklar", ekranlar: ["paydaslar", "butce", "malzemeler"] },
-  { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "ayarlar"] },
+  { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "gecmis", "ayarlar"] },
 ];
 const ALT_CUBUK = ["ozet", "gorevler", "takvim", "tutanaklar"];
 const DAHA_FAZLA_SIMGE = "M5 12h.01M12 12h.01M19 12h.01";
+
+// Kayıtlı mı; yalnızca bulutta çalışan ekran (ör. İşlem geçmişi) yerel kullanımda menüde yok.
+function ekranMenudeMi(ad) {
+  return Boolean(EKRANLAR[ad]) && (!EKRANLAR[ad].yalnizcaBulut || (durum.depo && durum.depo.tur === "supabase"));
+}
 
 // Kurumun kapattığı sekmeler menüde ve "Daha fazla"da görünmez (js/kurum.js > menuyuSuz).
 function menuGruplari() {
   const grupta = new Set(MENU_GRUPLARI.flatMap((g) => g.ekranlar));
   // Kurumun kapattığı sekmeler (kurum.js) ve bu hesaba gizli olanlar (yetki.js) menüde görünmez
   return menuyuYetkiyleSuz(menuyuSuz([
-    ...MENU_GRUPLARI.map((g) => ({ ...g, ekranlar: g.ekranlar.filter((ad) => EKRANLAR[ad]) })),
+    ...MENU_GRUPLARI.map((g) => ({ ...g, ekranlar: g.ekranlar.filter(ekranMenudeMi) })),
     { baslik: "", ekranlar: EKRAN_SIRASI.filter((ad) => !grupta.has(ad)) },
   ], kurumAyarlari(durum.takim)), durum.yetki);
 }

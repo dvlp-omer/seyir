@@ -469,3 +469,29 @@ test("kurum davetleri, davet kodu, ayrılma ve kayıt ayarı: doğru adres, yön
   assert.ok(son().adres.endsWith("/rest/v1/platform_ayarlari?id=eq.true"));
   assert.deepEqual(son().govde, { kayit_acik: true });
 });
+
+test("islemGecmisi ve geriAl: doğru fonksiyon ve gövde; geri alma hataları Türkçe", async () => {
+  const istekler = [];
+  const cevap = (durum, govde) => ({ ok: durum < 400, status: durum, json: async () => govde });
+  const sahte = async (adres, ayar) => {
+    const govde = ayar.body ? JSON.parse(ayar.body) : null;
+    istekler.push({ adres, govde });
+    if (adres.endsWith("grant_type=password")) return cevap(200, { access_token: "jeton-g", refresh_token: "y", expires_in: 3600, user: { email: govde.email } });
+    if (adres.endsWith("/rpc/islem_gecmisi_listele")) return cevap(200, [{ id: 7, tablo: "gorevler", islem: "sil" }]);
+    if (adres.endsWith("/rpc/geri_al")) {
+      if (govde.gecmis_id === 7) return cevap(200, "g1");
+      if (govde.gecmis_id === 8) return cevap(400, { message: "ZATEN_GERI_ALINDI" });
+      return cevap(400, { message: "KAYIT_ZATEN_VAR" });
+    }
+    return cevap(404, {});
+  };
+  const oturum = oturumOlustur(ADRES, ANAHTAR, sahteDepolama(), sahte, () => 1000);
+  await oturum.girisYap("ayse@ornek.com", "dogru-sifre");
+  assert.equal((await oturum.islemGecmisi("t1")).length, 1);
+  assert.deepEqual(istekler.at(-1).govde, { hedef_takim: "t1", onceki_id: null, adet: 100 });
+  await oturum.islemGecmisi("t1", 50, 20);
+  assert.deepEqual(istekler.at(-1).govde, { hedef_takim: "t1", onceki_id: 50, adet: 20 });
+  assert.equal(await oturum.geriAl(7), "g1");
+  await assert.rejects(() => oturum.geriAl(8), /zaten geri getirilmiş/);
+  await assert.rejects(() => oturum.geriAl(9), /yeniden eklenmiş/);
+});
