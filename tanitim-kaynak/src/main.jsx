@@ -11,6 +11,7 @@ import { Sss } from "./sss.jsx";
 import { Hikaye } from "./hikaye.jsx";
 import { Yenilikler } from "./yenilikler.jsx";
 import { Paketler } from "./paketler.jsx";
+import { Birlikte } from "./birlikte.jsx";
 
 function Uygulama() {
   return (
@@ -24,6 +25,7 @@ function Uygulama() {
         <KayanBant />
         <Bento />
         <Paketler />
+        <Birlikte />
         <NotDemosu />
         <Vitrin />
         <Sayilar />

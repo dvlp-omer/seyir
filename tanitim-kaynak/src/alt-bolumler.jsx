@@ -175,9 +175,9 @@ export function Vitrin() {
 
 /* ---------- Sayılar ---------- */
 const SAYILAR = [
-  { hedef: 302, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
-  { hedef: 18, sonek: "", metin: t("tablo, hepsi satır düzeyinde korumalı", "tables, all with row-level security") },
-  { hedef: 16, sonek: "", metin: t("ekran: görevden bütçeye", "screens, from tasks to budget") },
+  { hedef: 361, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
+  { hedef: 25, sonek: "", metin: t("tablo, hepsi satır düzeyinde korumalı", "tables, all with row-level security") },
+  { hedef: 18, sonek: "", metin: t("ekran: görevden rapora", "screens, from tasks to reports") },
   { hedef: 0, sonek: t(" ₺", " $"), metin: t("aylık maliyet", "monthly cost") },
 ];
 
@@ -199,7 +199,7 @@ export function Sayilar() {
 /* ---------- Üç adım ---------- */
 const ADIMLAR = [
   { ikon: Users, baslik: t("Takımını kur", "Set up your team"), metin: t("Takımı oluştur, üyeleri ekle. İlk hesap yönetici olur.", "Create the team, add members. The first account becomes admin.") },
-  { ikon: UserCheck, baslik: t("Ekibini davet et", "Invite your crew"), metin: t("Yalnızca davet ettiğin e-postalar hesap açabilir.", "Only the emails you invite can sign up.") },
+  { ikon: UserCheck, baslik: t("Ekibini davet et", "Invite your crew"), metin: t("E-postayla davet et; davetli giriş yapınca tek tıkla katılır. Kim neyi görür, sen seçersin.", "Invite by email; invitees join in one click after signing in. You choose who sees what.") },
   { ikon: ClipboardList, baslik: t("Toplantıdan göreve", "From meeting to task"), metin: t("Notları bırak, tutanağı al, kararları göreve çevir.", "Drop the notes, get the minutes, turn decisions into tasks.") },
 ];
 
@@ -228,7 +228,7 @@ export function Adimlar() {
 const GUVENLIK = [
   { ikon: ShieldCheck, baslik: t("Herkes yalnızca kendi takımını görür", "Everyone sees only their own team"), metin: t("Kurallar veritabanında (satır düzeyinde güvenlik); tarayıcıdan aşılamaz.", "The rules live in the database (row-level security); the browser can't bypass them."), genis: true },
   { ikon: ListChecks, baslik: t("Test edilen gizlilik", "Tested privacy"), metin: t("Depoda gerçek görünen bir telefon numarası olursa testler kırmızı yanar.", "If a real-looking phone number ever lands in the repo, the tests turn red."), genis: true },
-  { ikon: KeyRound, baslik: t("Yalnızca davetle", "Invite only"), metin: t("Davet listesinde olmayan e-posta hesap açamaz.", "An email that isn't on the invite list can't sign up.") },
+  { ikon: KeyRound, baslik: t("Kurumlar birbirinden ayrı", "Organizations kept apart"), metin: t("Yetki yalnızca kurumun kendisinden gelir; dosyalar gizli alanda, kayıt davetle.", "Permissions come only from the organization itself; files are private, sign-up is by invite.") },
   { ikon: Lock, baslik: t("Sıkı içerik politikası", "Strict content policy"), metin: t("Sayfa yalnızca kendi dosyalarını çalıştırır; HTTPS zorunlu.", "The page only runs its own files; HTTPS is enforced.") },
   { ikon: GitMerge, baslik: t("Aynı anda düzenleme", "Simultaneous edits"), metin: t("İki kişi aynı kaydı değiştirirse ikincisi uyarılır, kimsenin yazdığı ezilmez.", "If two people edit the same record, the second is warned; nobody's work gets overwritten.") },
 ];

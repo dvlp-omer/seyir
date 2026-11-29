@@ -96,7 +96,7 @@ export function Hero() {
         <Belir>
           <a href="#yenilikler" className="parilti animate-parilti inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 sm:text-sm">
             <Sparkles size={14} className="text-su-300" />
-            {t("Yeni: şirketler için paket, roller ve yetkiler", "New: a package for companies, roles and permissions")}
+            {t("Yeni: anlık güncelleme, yorumlar, fiş ekleri ve aylık rapor", "New: live updates, comments, receipts and monthly reports")}
             <ArrowRight size={14} />
           </a>
         </Belir>
@@ -148,9 +148,11 @@ export function Hero() {
 /* ---------- Sonsuz kayan özellik bandı ---------- */
 const BANT = t(
   ["Görev panosu", "Resmî tutanak", "PDF ve Word", "Takvime aktar (.ics)", "WhatsApp mesajları", "Yoklama",
-    "Faaliyet raporu", "Genel arama", "Çevrimdışı açılır", "Koyu tema", "Davetle kayıt", "Satır düzeyinde güvenlik"],
+    "Faaliyet raporu", "Genel arama", "Çevrimdışı açılır", "Koyu tema", "Kurum davetleri", "Satır düzeyinde güvenlik",
+    "Anlık güncelleme", "Bildirimler", "Yorumlar ve @bahsetme", "Fiş ve dosya ekleri", "Aylık rapor", "Zaman çizelgesi", "Geri al"],
   ["Task board", "Official minutes", "PDF and Word", "Export to calendar (.ics)", "WhatsApp messages", "Attendance",
-    "Activity report", "Global search", "Opens offline", "Dark theme", "Invite-only sign-up", "Row-level security"]);
+    "Activity report", "Global search", "Opens offline", "Dark theme", "Organization invites", "Row-level security",
+    "Live updates", "Notifications", "Comments and @mentions", "Receipts and files", "Monthly report", "Timeline", "Undo"]);
 
 export function KayanBant() {
   const ogeler = [...BANT, ...BANT]; // iki kopya: biri bitince diğeri devam eder

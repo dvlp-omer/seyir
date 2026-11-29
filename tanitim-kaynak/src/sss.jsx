@@ -33,14 +33,14 @@ const SORULAR = [
   {
     soru: t("Takımımızın verileri nerede duruyor, kim görebilir?", "Where is our team's data stored, and who can see it?"),
     cevap: t(
-      <>Ortak kullanımda veriler Supabase veritabanında durur. Giriş zorunludur, hesap açmak yalnızca davetle olur ve veritabanı kuralları her kaydı yalnızca kendi takımının üyelerine gösterir. Kişiler için yalnızca ad, rol ve rehberde telefon tutulur.</>,
-      <>In shared use the data lives in a Supabase database. Signing in is required, accounts are invite-only, and database rules show each record only to members of its own team. For people, only name, role and (in the contacts list) phone number are stored.</>),
+      <>Ortak kullanımda veriler Supabase veritabanında durur. Giriş zorunludur, hesap açmak davetle olur ve veritabanı kuralları her kaydı yalnızca kendi takımının, o sekmeyi görebilen üyelerine gösterir. Fiş ve dosyalar gizli alanda durur, herkese açık bağlantıları yoktur. Kişiler için yalnızca ad, rol ve rehberde telefon tutulur.</>,
+      <>In shared use the data lives in a Supabase database. Signing in is required, accounts are by invitation, and database rules show each record only to members of its own team who can see that tab. Receipts and files sit in private storage with no public links. For people, only name, role and (in the contacts list) phone number are stored.</>),
   },
   {
     soru: t("Takım arkadaşlarım nasıl katılır?", "How do my teammates join?"),
     cevap: t(
-      <>Takım yöneticisi arkadaşlarının e-posta adreslerini davet listesine ekler; onlar da aynı adresle hesap açar ve doğrudan takıma girer. Uygulamayı ilk kuran kişi yönetici olur.</>,
-      <>The team admin adds their email addresses to the invite list; they sign up with the same address and land straight in the team. Whoever sets the app up first becomes the admin.</>),
+      <>Takım yöneticisi Ayarlar → Kişi davet et'ten arkadaşlarının e-postasını yazar; isterse rolünü de seçer. Arkadaşı bu e-postayla hesap açıp giriş yapınca “Davetlerin” kartında tek tıkla katılır. İstersen takımın davet koduyla da katılınabilir; kod yenilenebilir ya da kapatılabilir.</>,
+      <>The team admin enters their emails under Settings → Invite people, optionally picking a role. Once they sign up with that email and sign in, they join with one click from “Your invitations”. The team's invite code works too, and can be rotated or switched off.</>),
   },
   {
     soru: t("İnternet yokken çalışır mı?", "Does it work without internet?"),

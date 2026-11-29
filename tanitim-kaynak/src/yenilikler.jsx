@@ -8,6 +8,17 @@ const YENI = t("Yeni", "New"), IYI = t("İyileşti", "Improved"), GUV = t("Güve
 
 const SURUMLER = [
   {
+    tarih: t("30 Kasım 2026", "November 30, 2026"),
+    maddeler: [
+      [YENI, t("Anlık güncelleme: biri bir kaydı değiştirince herkesin ekranı kendiliğinden yenilenir.", "Live updates: when someone changes a record, everyone's screen refreshes on its own.")],
+      [YENI, t("Bildirim merkezi, yorumlar ve @bahsetme; görev verilince ve anılınca bildirim.", "Notification center, comments and @mentions; you're notified when given a task or mentioned.")],
+      [YENI, t("Fiş ve dosya ekleri: bütçeye fişin fotoğrafı, göreve PDF; dosyalar gizli alanda.", "Receipts and files: a photo of the receipt on the budget, a PDF on a task; files stay private.")],
+      [YENI, t("Aylık rapor ve grafikler (Yazdır / PDF), projeler için zaman çizelgesi.", "Monthly report with charts (print / PDF) and a project timeline.")],
+      [YENI, t("İşlem geçmişi: kim neyi ne zaman değiştirdi; silinen kayıt geri alınır.", "Activity history: who changed what and when; deleted records can be restored.")],
+      [GUV, t("Her kurum kendi kişilerini e-postayla davet eder; kurumlar birbirinden tamamen ayrı.", "Each organization invites its own people by email; organizations are fully isolated.")],
+    ],
+  },
+  {
     tarih: t("24 Kasım 2026", "November 24, 2026"),
     maddeler: [
       [YENI, t("Kurum paketleri: öğrenci takımı ya da şirket ekibi; sözcükler, sekmeler ve hazır roller türe göre.", "Organization packages: student team or company team; words, tabs and ready-made roles follow your type.")],
@@ -22,15 +33,6 @@ const SURUMLER = [
     maddeler: [
       [YENI, t("Duyurulara bağlantı, fotoğraf ve video eklenebiliyor; metin görselle tek mesaj olarak gidiyor.", "Announcements can carry a link, photos and videos; the text goes with the image as one message.")],
       [IYI, t("WhatsApp mesajlarında emojiler artık bozulmuyor.", "Emoji no longer break in WhatsApp messages.")],
-    ],
-  },
-  {
-    tarih: t("19 Kasım 2026", "November 19, 2026"),
-    maddeler: [
-      [YENI, t("Hesap açmadan dene: tek tıkla uydurma bir takımla dolu uygulama, sekmeyi kapatınca silinir.", "Try without an account: one click opens the app with a made-up team, deleted when you close the tab.")],
-      [YENI, t("Yeni logo ve tanıtım sayfası.", "New logo and landing page.")],
-      [IYI, t("Özet ekranı: ilerleme çubuğu, \"Kimde ne var\" ve \"Sıradaki buluşmalar\".", "Overview screen: progress bar, \"Who has what\" and \"Upcoming meetups\".")],
-      [IYI, t("Telefonda alt çubukta dört ana ekran; menü gruplara ayrıldı.", "Four main screens in the bottom bar on phones; the menu is now grouped.")],
     ],
   },
 ];
