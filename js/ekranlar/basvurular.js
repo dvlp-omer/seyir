@@ -27,7 +27,8 @@ function basvuruFormKartiHtml(form) {
         '<div class="satir-form basvuru-baglanti"><label class="gizli" for="basvuru-baglanti">Başvuru bağlantısı</label>' +
         '<input id="basvuru-baglanti" type="text" readonly value="' + htmlKacis(baglanti) + '">' +
         '<button class="dugme" type="button" data-eylem="baglanti-kopyala">Kopyala</button>' +
-        '<a class="dugme" href="' + htmlKacis(baglanti) + '" target="_blank" rel="noopener">Formu aç</a></div>' +
+        '<a class="dugme" href="' + htmlKacis(baglanti) + '" target="_blank" rel="noopener">Formu aç</a>' +
+        '<button class="dugme" type="button" data-eylem="baglanti-qr">QR kod</button></div>' +
         '<div class="arac-cubugu" style="margin-top:10px">' +
         '<button class="dugme ' + (f.acik ? "" : "ana") + '" type="button" data-eylem="form-ac-kapat">' + (f.acik ? "Formu kapat" : "Formu aç") + "</button>" +
         '<button class="dugme" type="button" data-eylem="baglanti-yenile">Bağlantıyı yenile</button></div>'
@@ -136,6 +137,61 @@ function kabulMesajiPenceresi(b, davetEdildi) {
   };
   if (!pencere.open) pencere.showModal();
   metinKutusu.focus();
+}
+
+/* Başvuru bağlantısının QR kodu (js/qr.js, kütüphanesiz): afişe ya da sunuma koymak için.
+   Kod her zaman beyaz zemin üstüne siyah çizilir (koyu temada da telefon okusun). */
+const QR_PNG_OLCEK = 16; // modül başına piksel: 33 modüllük kod + kenar ≈ 650 px, baskıya yeter
+
+function qrPngIndir(matris, dosyaAdi) {
+  const kenar = 4;
+  const boyut = (matris.length + kenar * 2) * QR_PNG_OLCEK;
+  const tuval = document.createElement("canvas");
+  tuval.width = tuval.height = boyut;
+  const c = tuval.getContext("2d");
+  c.fillStyle = "#ffffff";
+  c.fillRect(0, 0, boyut, boyut);
+  c.fillStyle = "#000000";
+  matris.forEach((satir, y) => satir.forEach((koyu, x) => {
+    if (koyu) c.fillRect((x + kenar) * QR_PNG_OLCEK, (y + kenar) * QR_PNG_OLCEK, QR_PNG_OLCEK, QR_PNG_OLCEK);
+  }));
+  return new Promise((coz, reddet) => tuval.toBlob((blob) => {
+    if (!blob) return reddet(new Error("PNG yapılamadı"));
+    dosyaIndir(dosyaAdi, blob, "image/png");
+    coz();
+  }, "image/png"));
+}
+
+function qrPenceresi(baglanti) {
+  const pencere = sec("#pencere");
+  const matris = qrOlustur(baglanti);
+  const ad = "basvuru-qr-" + kisaDosyaAdi(durum.takim.ad);
+  pencere.setAttribute("aria-labelledby", "pencere-baslik");
+  pencere.innerHTML = '<div class="form qr-pencere"><h2 id="pencere-baslik">Başvuru formunun QR kodu</h2>' +
+    '<div class="qr-kutu">' + qrSvg(matris, { baslik: "Başvuru formunun QR kodu" }) + "</div>" +
+    '<p class="qr-baglanti soluk kucuk-yazi">' + htmlKacis(baglanti) + "</p>" +
+    '<p class="soluk">Afişe, broşüre ya da sunuma koy; telefon kamerasıyla okutulunca form açılır. ' +
+    "Bağlantıyı yenilersen eski QR kod da çalışmaz, yenisini indir.</p>" +
+    '<div class="form-dugmeler"><button type="button" class="dugme" data-kapat>Kapat</button>' +
+    '<button type="button" class="dugme" data-qr="svg">SVG indir</button>' +
+    '<button type="button" class="dugme ana" data-qr="png">PNG indir</button></div></div>';
+  pencere.querySelector("[data-kapat]").onclick = () => pencere.close();
+  pencere.querySelector('[data-qr="svg"]').onclick = () => {
+    dosyaIndir(ad + ".svg", qrSvg(matris, { baslik: durum.takim.ad }), "image/svg+xml");
+    bildir("QR kod indirildi (SVG)");
+  };
+  pencere.querySelector('[data-qr="png"]').onclick = async () => {
+    try { await qrPngIndir(matris, ad + ".png"); bildir("QR kod indirildi (PNG)"); } catch (hata) { hataGoster(hata); }
+  };
+  if (!pencere.open) pencere.showModal();
+  pencere.querySelector('[data-qr="png"]').focus();
+}
+
+// Dosya adı için: Türkçe harfler sadeleşir, boşluk ve işaretler tireye döner
+function kisaDosyaAdi(metin) {
+  const tr = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
+  return String(metin || "form").toLocaleLowerCase("tr").replace(/[çğıöşü]/g, (h) => tr[h])
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "form";
 }
 
 // Kabul: davet listesine eklensin mi, hangi rollerle?
@@ -275,6 +331,7 @@ async function basvurularEkraniCiz(kok) {
       try { await navigator.clipboard.writeText(kutu.value); bildir("Bağlantı kopyalandı"); }
       catch (hata) { kutu.select(); bildir("Kopyalanamadı; bağlantıyı seçip kopyala"); }
     },
+    "baglanti-qr": () => qrPenceresi(kok.querySelector("#basvuru-baglanti").value),
     "form-ac-kapat": async () => {
       const f = basvuruEkrani.form;
       await durum.oturum.basvuruFormunuKaydet(durum.takim.id, { ...f, acik: !f.acik });

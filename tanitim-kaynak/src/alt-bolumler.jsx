@@ -175,7 +175,7 @@ export function Vitrin() {
 
 /* ---------- Sayılar ---------- */
 const SAYILAR = [
-  { hedef: 383, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
+  { hedef: 388, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
   { hedef: 28, sonek: "", metin: t("tablo, hepsi satır düzeyinde korumalı", "tables, all with row-level security") },
   { hedef: 19, sonek: "", metin: t("ekran: görevden rapora", "screens, from tasks to reports") },
   { hedef: 0, sonek: t(" ₺", " $"), metin: t("aylık maliyet", "monthly cost") },

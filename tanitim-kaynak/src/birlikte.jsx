@@ -1,7 +1,8 @@
 // "Birlikte çalışın" bölümü: ekip olarak kullanırken gelen özellikler (30 Kasım 2026).
 // Uygulamadaki karşılıkları: js/canli.js (anlık güncelleme), js/ekranlar/bildirimler.js, js/ekranlar/yorumlar.js,
-// js/ekranlar/ekler.js, js/ekranlar/raporlar.js, js/gantt.js, js/ekranlar/gecmis.js, kurum davetleri (supabase 13. bölüm).
-import { Zap, Bell, AtSign, Paperclip, ChartColumn, ChartGantt, History, Building2 } from "lucide-react";
+// js/ekranlar/ekler.js, js/ekranlar/raporlar.js, js/gantt.js, js/ekranlar/gecmis.js, kurum davetleri (supabase 13. bölüm),
+// başvuru formu ve QR kodu (basvuru.html, js/ekranlar/basvurular.js, js/qr.js).
+import { Zap, Bell, AtSign, Paperclip, ChartColumn, ChartGantt, History, Building2, ClipboardList } from "lucide-react";
 import { BolumBasligi, IsikliKart } from "./ortak.jsx";
 import { t } from "./dil.js";
 
@@ -30,6 +31,9 @@ const KARTLAR = [
   { ikon: Building2, baslik: t("Her kurum kendi alanında", "Each organization on its own"),
     metin: t("Yönetici e-postayla davet eder, davetli tek tıkla katılır. Kurumlar birbirinin verisini göremez.",
       "Admins invite by email and invitees join in one click. Organizations can't see each other's data.") },
+  { ikon: ClipboardList, baslik: t("Başvuru formu ve QR kod", "Application form and QR code"),
+    metin: t("Yeni üye alımı için bağlantıyı ya da afişteki QR kodu paylaş; giriş yapmadan başvurulur. Kabul ettiğini tek tıkla davet et.",
+      "Share a link or a QR code on your poster for new members; people apply without an account. Invite the ones you accept in one click.") },
 ];
 
 export function Birlikte() {
@@ -39,9 +43,9 @@ export function Birlikte() {
         baslik={t("Birlikte çalışın, aynı ekranı görün.", "Work together, see the same screen.")}
         aciklama={t("Takım büyüdükçe asıl iş haberleşme. Seyir değişikliği herkese anında ulaştırır, kimin neyi yapacağını hatırlatır.",
           "As the team grows, the real work is keeping everyone in sync. Seyir pushes changes to everyone instantly and reminds people what's theirs.")} />
-      <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {KARTLAR.map((k, i) => (
-          <IsikliKart key={k.baslik} gecikme={(i % 4) * 0.06} className="rounded-3xl p-6">
+          <IsikliKart key={k.baslik} gecikme={(i % 3) * 0.06} className="rounded-3xl p-6">
             <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-su-300"><k.ikon size={19} aria-hidden="true" /></span>
             <h3 className="mt-4 font-semibold text-white">{k.baslik}</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">{k.metin}</p>

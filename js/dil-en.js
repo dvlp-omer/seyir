@@ -1349,6 +1349,17 @@ const EN_SOZLUK = {
 
   /* ---- Bağlamlı: tarih kutusundaki kısa ay adı ("Ara" = Aralık, arama düğmesiyle karışmasın; js/ekranlar/toplantilar.js) ---- */
   "tarih|Ara": "Dec",
+
+  /* ---- Başvuru formunun QR kodu (js/ekranlar/basvurular.js) ---- */
+  "QR kod": "QR code",
+  "Başvuru formunun QR kodu": "Application form QR code",
+  "Afişe, broşüre ya da sunuma koy; telefon kamerasıyla okutulunca form açılır. Bağlantıyı yenilersen eski QR kod da çalışmaz, yenisini indir.":
+    "Put it on a poster, flyer or slide; scanning it with a phone camera opens the form. If you make a new link, the old QR code stops working too, so download a new one.",
+  "SVG indir": "Download SVG",
+  "PNG indir": "Download PNG",
+  "QR kod indirildi (SVG)": "QR code downloaded (SVG)",
+  "QR kod indirildi (PNG)": "QR code downloaded (PNG)",
+  "PNG yapılamadı": "Couldn't create the PNG",
 };
 
 const EN_KALIPLAR = [

@@ -36,6 +36,7 @@ js/
   dil-en.js                İngilizce sözlük ve kalıplar
   ceviri.js                İngilizce seçiliyse ekrana çizilen metni çevirir (MutationObserver); Türkçede hiçbir şey yapmaz
   basvuru.js               Başvuru formunun saf yardımcıları (denetim, bağlantı, süzme, CSV)
+  qr.js                    Kütüphanesiz QR kod üretici (bayt kipi, düzey M, sürüm 1–15; Reed–Solomon, maske seçimi)
   kolaylik.js              Saf yardımcılar: taslak, sorumlu tahmini, .ics, arama, kısayollar
   arayuz.js                Ortak arayüz: form penceresi, arama, kısayollar, bildirim, tıklama eylemleri
   paylasim.js              Duyuruya fotoğraf / video ekleme ve Paylaş menüsü (kuralları: js/kisiler.js)
@@ -60,7 +61,7 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   383 test (Node'un kendi test aracı)
+testler/                   388 test (Node'un kendi test aracı)
 ```
 
 ## 2. Katmanlar

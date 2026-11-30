@@ -1168,3 +1168,10 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .basvuru-dugmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .basvuru-davet-sec { white-space: normal; align-items: flex-start; }
 .basvuru-davet-sec input { margin-top: 4px; }
+
+/* ---------- Başvuru formunun QR kodu (js/qr.js, js/ekranlar/basvurular.js) ---------- */
+.qr-pencere { max-width: 420px; }
+/* Kod her temada beyaz zeminde: koyu temada telefon kamerası da okusun */
+.qr-kutu { width: min(300px, 100%); margin: 6px auto 10px; padding: 0; border-radius: 8px; background: #ffffff; border: 1px solid var(--cizgi); }
+.qr-kutu svg { display: block; width: 100%; height: auto; }
+.qr-baglanti { text-align: center; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }

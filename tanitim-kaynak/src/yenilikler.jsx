@@ -16,7 +16,7 @@ const SURUMLER = [
       [YENI, t("Aylık rapor ve grafikler (Yazdır / PDF), projeler için zaman çizelgesi.", "Monthly report with charts (print / PDF) and a project timeline.")],
       [YENI, t("İşlem geçmişi: kim neyi ne zaman değiştirdi; silinen kayıt geri alınır.", "Activity history: who changed what and when; deleted records can be restored.")],
       [GUV, t("Her kurum kendi kişilerini e-postayla davet eder; kurumlar birbirinden tamamen ayrı.", "Each organization invites its own people by email; organizations are fully isolated.")],
-      [YENI, t("Herkese açık başvuru formu: bağlantıyı paylaş, gelenleri değerlendir, kabul edileni tek tıkla davet et.", "Public application form: share the link, review applicants, invite the ones you accept in one click.")],
+      [YENI, t("Herkese açık başvuru formu: bağlantıyı ya da QR kodu paylaş, gelenleri değerlendir, kabul edileni tek tıkla davet et.", "Public application form: share the link or a QR code, review applicants, invite the ones you accept in one click.")],
       [YENI, t("Uygulama artık İngilizce de: Ayarlar → Görünüm → Dil.", "The app now comes in English too: Settings → Appearance → Language.")],
     ],
   },

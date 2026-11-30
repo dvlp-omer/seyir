@@ -58,7 +58,7 @@ yıldızı yönü, küre ve yörünge şeridi de takımın etrafında döndüğ�
 | **Yedekleme** | Bütün veriyi JSON olarak indir, başka cihazda geri yükle. |
 | **Koyu / açık tema** | Cihaza uyar ya da elle seçilir. |
 | **Türkçe / English** | Arayüz İngilizce de kullanılabilir (Ayarlar → Görünüm → Dil ya da adreste `?dil=en`). Tarih ve sayılar dile göre biçimlenir; tutanak belgeleri ve hazırlanan mesajlar kurumun dilinde (Türkçe) kalır. |
-| **Herkese açık başvuru formu** | Bağlantıyı paylaş; giriş yapmadan başvurulur. Yönetici başvuruları süzer, not alır, kabul edilenin e-postasını tek tıkla davet listesine ekler. Spam koruması veritabanında (bot tuzağı, sıklık sınırı); IP tutulmaz. |
+| **Herkese açık başvuru formu** | Bağlantıyı ya da afişe basılacak QR kodu (PNG / SVG, kütüphanesiz üretilir) paylaş; giriş yapmadan başvurulur. Yönetici başvuruları süzer, not alır, kabul edilenin e-postasını tek tıkla davet listesine ekler. Spam koruması veritabanında (bot tuzağı, sıklık sınırı); IP tutulmaz. |
 | **Ana ekrana eklenebilir** | Telefonda uygulama gibi açılır; internet yokken de çalışır (PWA). |
 
 **Kişisel veri:** kadroda yalnızca ad ve rol; rehberde ayrıca telefon. Ortak
@@ -240,7 +240,7 @@ Plain HTML, CSS and JavaScript — no framework, no build step, no dependencies.
 - **Backup** — export / import all data as JSON.
 - **Light / dark theme**, **installable PWA** with offline support.
 - **English interface** — Settings → Appearance → Language, or `?dil=en` in the address. A small translation layer (`js/dil.js`, `js/ceviri.js`, dictionary in `js/dil-en.js`) translates what the screens render, including dates, numbers and confirmation dialogs; minutes documents and prepared messages stay in Turkish.
-- **Public application form** — share a link; people apply without an account. Admins filter, take notes and add accepted applicants to the invite list in one click. Spam protection lives in the database (honeypot, rate limits); no IP addresses are stored.
+- **Public application form** — share a link or a printable QR code (PNG / SVG, generated without a library: `js/qr.js`); people apply without an account. Admins filter, take notes and add accepted applicants to the invite list in one click. Spam protection lives in the database (honeypot, rate limits); no IP addresses are stored.
 
 Team roster: name and role only. The contact list also stores phone numbers;
 in shared (Supabase) mode sign-in is required, sign-up is **invite-only** (the
