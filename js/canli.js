@@ -53,7 +53,7 @@ const EKRAN_TABLOLARI = {
   etkinlikler: ["etkinlikler", "uyeler"], kisiler: ["kisiler"], mesajlar: ["sablonlar", "kampanyalar", "kisiler"],
   duyuru: ["toplantilar", "son_tarihler", "etkinlikler", "gorevler"], paydaslar: ["paydaslar", "butce_kalemleri"],
   butce: ["butce_kalemleri", "paydaslar", "malzemeler", "ek:butce_kalemleri"], malzemeler: ["malzemeler", "uyeler", "butce_kalemleri", "ek:malzemeler"],
-  takim: ["uyeler", "toplantilar", "etkinlikler"], ayarlar: ["takim_rolleri"],
+  takim: ["uyeler", "toplantilar", "etkinlikler"], ayarlar: ["takim_rolleri"], basvurular: ["basvurular"],
 };
 
 function ekranEtkilenirMi(ekran, tablo) {

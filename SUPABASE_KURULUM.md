@@ -102,6 +102,11 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >   kendisi kurar (panelden ayrıca açmak gerekmez); en çok 10 MB, yalnızca resim / PDF / Office / metin. Yorumlardan sonra çalıştır.
 >   Ücretsiz katmanda Storage alanı 1 GB'tır.
 >
+> - [supabase/guncelleme-basvuru.sql](supabase/guncelleme-basvuru.sql): herkese açık başvuru formu (Başvurular ekranı).
+>   Giriş yapmamış ziyaretçiye yalnızca iki fonksiyon açılır (formu oku, başvuru gönder); tablolar kapalı kalır.
+>   Spam koruması veritabanında (bot tuzağı, aynı yerden saatte 10, kuruma günde ayarlanabilir sınır). IP tutulmaz;
+>   karar verilen başvurular 180 gün sonra silinir. Eklerden sonra çalıştır.
+>
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
 

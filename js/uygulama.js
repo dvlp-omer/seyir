@@ -121,14 +121,16 @@ const MENU_GRUPLARI = [
   { baslik: "Toplantı ve etkinlik", ekranlar: ["toplantilar", "tutanaklar", "etkinlikler"] },
   { baslik: "İletişim", ekranlar: ["kisiler", "mesajlar", "duyuru"] },
   { baslik: "Kaynaklar", ekranlar: ["paydaslar", "butce", "malzemeler"] },
-  { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "gecmis", "ayarlar"] },
+  { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "basvurular", "gecmis", "ayarlar"] },
 ];
 const ALT_CUBUK = ["ozet", "gorevler", "takvim", "tutanaklar"];
 const DAHA_FAZLA_SIMGE = "M5 12h.01M12 12h.01M19 12h.01";
 
-// Kayıtlı mı; yalnızca bulutta çalışan ekran (ör. İşlem geçmişi) yerel kullanımda menüde yok.
+// Kayıtlı mı; yalnızca bulutta çalışan ekran (ör. İşlem geçmişi) yerel kullanımda menüde yok;
+// yalnızca yöneticinin ekranı (ör. Başvurular) yönetici olmayanın menüsünde yok.
 function ekranMenudeMi(ad) {
-  return Boolean(EKRANLAR[ad]) && (!EKRANLAR[ad].yalnizcaBulut || (durum.depo && durum.depo.tur === "supabase"));
+  return Boolean(EKRANLAR[ad]) && (!EKRANLAR[ad].yalnizcaBulut || (durum.depo && durum.depo.tur === "supabase")) &&
+    (!EKRANLAR[ad].yalnizcaYonetici || Boolean(durum.yetki && durum.yetki.yonetici));
 }
 
 // Kurumun kapattığı sekmeler menüde ve "Daha fazla"da görünmez (js/kurum.js > menuyuSuz).

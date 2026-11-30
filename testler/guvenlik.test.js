@@ -48,9 +48,19 @@ test("şema: HER tabloda RLS açık, en az bir kural var, ziyaretçiye (anon) ka
   }
 });
 
-test("şema: hiçbir kural ve yetki ziyaretçiye (anon / public) verilmez", () => {
-  assert.doesNotMatch(sema, /create policy[^;]*\bto\s+(anon|public)\b/i);
-  assert.doesNotMatch(sema, /grant[^;]*\bto\s+(anon|public)\b/i);
+// Tek istisna: herkese açık başvuru formunun iki fonksiyonu (18. bölüm; aşağıdaki "başvuru formu" testinde ayrıca denetlenir)
+const ZIYARETCI_ISTISNALARI = [
+  "grant execute on function basvuru_formu(text) to anon, authenticated;",
+  "grant execute on function basvuru_gonder(text, text, text, text, text, text, text, boolean, text) to anon, authenticated;",
+];
+
+test("şema: hiçbir kural ve yetki ziyaretçiye (anon / public) verilmez (başvuru formunun iki fonksiyonu dışında)", () => {
+  const kalan = ZIYARETCI_ISTISNALARI.reduce((metin, satir) => {
+    assert.ok(metin.includes(satir), "istisna şemada yok: " + satir);
+    return metin.split(satir).join("");
+  }, sema);
+  assert.doesNotMatch(kalan, /create policy[^;]*\bto\s+(anon|public)\b/i);
+  assert.doesNotMatch(kalan, /grant[^;]*\bto\s+(anon|public)\b/i);
   // Yeni eklenecek tablolar da kapalı başlasın
   assert.match(sema, /alter default privileges in schema public revoke all on tables from anon/);
 });
@@ -76,7 +86,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar" || ad === "ekler") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar" || ad === "ekler" || ad === "basvurular" || ad === "basvuru_izleri") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -364,7 +374,7 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
   // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
   for (const { ad, govde } of tablolar) {
-    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar", "ekler"].includes(ad)) continue;
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar", "ekler", "basvurular", "basvuru_izleri"].includes(ad)) continue;
     assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
   }
   assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
@@ -448,4 +458,44 @@ test("şema: ekler — gizli alan, 10 MB, HTML yok; Storage kuralları sekme yet
   assert.doesNotMatch(sema, /create policy \w+ on storage\.objects for update/, "dosyanın üzerine yazılamaz");
   assert.match(sema, /grant insert \(takim_id, tablo, kayit_id, yol, ad\) on ekler to authenticated/);
   assert.match(sema, /into new\.tur, new\.boyut\s+from storage\.objects o where o\.bucket_id = 'ekler' and o\.name = new\.yol/);
+});
+
+test("veritabanı: başvuru bloğu schema.sql ile guncelleme-basvuru.sql'de aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-basvuru.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- BASVURU-BLOGU-BASI") + "-- BASVURU-BLOGU-BASI".length, ham.indexOf("-- BASVURU-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
+  assert.ok(ham.indexOf("-- BASVURU-BLOGU-BASI") > ham.indexOf("-- CANLI-BLOGU-SONU"), "canlı bloğundan sonra gelir (canli_sinyal_ver)");
+});
+
+test("şema: başvuru formu — ziyaretçi yalnızca formu okur ve gönderir; kişisel veri dönmez; başvuruları yalnızca yönetici görür; IP tutulmaz", () => {
+  const fonk = (ad) => sema.match(new RegExp("create or replace function " + ad + "\\([\\s\\S]*?\\$\\$;"))[0];
+  // Formun herkese görünen bilgisi: e-posta, telefon, kişi yok
+  assert.match(fonk("basvuru_formu"), /returns table \(takim_adi text, tur text, logo text, renk text, baslik text, aciklama text, alanlar text\[\], telefon_iste boolean\)/);
+  assert.match(fonk("basvuru_formu"), /where f\.acik and f\.anahtar = form_anahtari/);
+  const gonder = fonk("basvuru_gonder");
+  assert.match(gonder, /returns text/);
+  for (const f of [fonk("basvuru_formu"), gonder]) assert.match(f, /security definer\s+set search_path = public/);
+  // Spam koruması tuzaktan, sınırlardan sonra ekler; bekleyen aynı e-posta yenisini eklemez
+  assert.ok(gonder.indexOf("b_tuzak") < gonder.indexOf("insert into basvurular"));
+  assert.match(gonder, /raise exception 'BASVURU_COK'/);
+  assert.match(gonder, />= f\.gunluk_sinir/);
+  assert.match(gonder, /on conflict \(takim_id, eposta\) where durum = 'bekliyor' do nothing/);
+  // IP'nin kendisi hiçbir yerde tutulmaz
+  assert.match(fonk("basvuru_istek_izi"), /return md5\('seyir-basvuru:' \|\| ip\);/);
+  for (const ad of ["basvurular", "basvuru_izleri", "basvuru_formlari"]) {
+    assert.doesNotMatch(tablolar.find((t) => t.ad === ad).govde, /\bip\b/, ad);
+  }
+  // Yönetici kuralları; istemci başvuru yazamaz, durumu doğrudan değiştiremez; izlere kimse erişemez
+  for (const [kural, islem] of [["basvurular_oku", "select"], ["basvurular_not", "update"], ["basvurular_sil", "delete"], ["basvuru_formu_oku", "select"]]) {
+    assert.match(sema, new RegExp("create policy " + kural + " on basvuru\\w+ for " + islem + " to authenticated\\s+using \\(takim_yoneticisi_mi\\(takim_id\\)\\)"), kural);
+  }
+  assert.doesNotMatch(sema, /grant [^;]*insert[^;]* on basvurular/);
+  assert.match(sema, /grant update \(yonetici_notu\) on basvurular to authenticated/);
+  assert.doesNotMatch(sema, /grant [^;]* on [^;]*basvuru_izleri[^;]* to/);
+  for (const ad of ["basvuru_formunu_kaydet", "basvuru_anahtarini_yenile"]) assert.match(fonk(ad), /if not takim_yoneticisi_mi\(hedef_takim\) then\s+raise exception 'YETKI_YOK'/);
+  assert.match(fonk("basvuru_karari"), /if not found or not takim_yoneticisi_mi\(b\.takim_id\) then\s+raise exception 'YETKI_YOK'/);
+  // Kabulde yalnızca bu takımın temel olmayan rolleri
+  assert.match(fonk("basvuru_karari"), /where r\.takim_id = b\.takim_id and not r\.temel and r\.id = any/);
+  assert.match(sema, /revoke all on function basvuru_istek_izi\(\) from public, anon, authenticated/);
 });

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Başvuru · Seyir</title>
+  <meta name="description" content="Bir takıma ya da şirkete Seyir üzerinden başvuru formu.">
+  <!-- Her kurumun formu kendi bağlantısıyla açılır; arama motorlarında çıkmasın -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2231">
+  <link rel="icon" href="ikonlar/ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/stil.css">
+  <script src="js/tema.js"></script>
+</head>
+<body class="basvuru-sayfa">
+  <!-- Herkese açık başvuru formu. Bağlantı: /basvuru#<anahtar> (anahtar "#" sonrasında: sunucuya gitmez).
+       Form içeriği js/basvuru-sayfa.js ile çizilir; spam koruması veritabanındadır (supabase/schema.sql > 18. bölüm). -->
+  <main class="basvuru-kap">
+    <div class="basvuru-kart kart" id="basvuru-icerik" aria-live="polite">
+      <p class="soluk">Form yükleniyor…</p>
+      <noscript><p>Bu formu doldurmak için tarayıcında JavaScript açık olmalı.</p></noscript>
+    </div>
+    <p class="basvuru-alt">Bu form <a href="./">Seyir</a> ile hazırlandı. Bilgilerin yalnızca formu açan kurumun yöneticilerine gider.</p>
+  </main>
+  <script src="js/ayarlar.js"></script>
+  <script src="js/kurum.js"></script>
+  <script src="js/basvuru.js"></script>
+  <script src="js/basvuru-sayfa.js"></script>
+</body>
+</html>

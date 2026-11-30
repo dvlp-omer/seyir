@@ -71,6 +71,10 @@ OTURUM_HATALARI["Email link is invalid or has expired"] =
 OTURUM_HATALARI["DOSYA_YOK"] = "Dosya yüklenemedi; yeniden dene.";
 OTURUM_HATALARI["EK_YOLU_GECERSIZ"] = "Dosya bu kayda bağlanamadı.";
 
+// Başvuru formu (schema.sql > 18. bölüm)
+OTURUM_HATALARI["FORM_YOK"] = "Önce başvuru formunu kaydet.";
+OTURUM_HATALARI["BASVURU_KARAR"] = "Geçersiz karar.";
+
 // Storage'ın hata mesajları (yükleme / indirme / silme)
 function depoHatasiCevir(ham, durumKodu) {
   if (/Bucket not found/i.test(ham)) return "Dosya alanı kurulmamış: Supabase'de supabase/guncelleme-ekler.sql çalıştırılmalı.";
@@ -502,6 +506,48 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
 
     async ekKaydiSil(id) {
       await gonder("/rest/v1/ekler?id=eq." + Number(id), null, await this.jeton(), "DELETE");
+    },
+
+    /* ---- Başvuru formu (schema.sql > 18. bölüm) ----
+       Yalnızca takım yöneticisi okur ve yazar (RLS). Formun kendisi giriş istemez: basvuru.html. */
+
+    // Formun ayarı (yoksa null): { acik, anahtar, baslik, aciklama, alanlar, telefon_iste, gunluk_sinir }
+    async basvuruFormu(takimId) {
+      const satirlar = await gonder("/rest/v1/basvuru_formlari?select=acik,anahtar,baslik,aciklama,alanlar,telefon_iste,gunluk_sinir&takim_id=eq." +
+        encodeURIComponent(takimId), null, await this.jeton(), "GET");
+      return (satirlar && satirlar[0]) || null;
+    },
+
+    // Kaydeder (yoksa kurar); bağlantı anahtarını döner
+    async basvuruFormunuKaydet(takimId, f) {
+      return gonder("/rest/v1/rpc/basvuru_formunu_kaydet", {
+        hedef_takim: takimId, f_acik: Boolean(f.acik), f_baslik: f.baslik || "", f_aciklama: f.aciklama || "",
+        f_alanlar: f.alanlar || [], f_telefon_iste: Boolean(f.telefon_iste), f_gunluk_sinir: Number(f.gunluk_sinir) || 50,
+      }, await this.jeton());
+    },
+
+    async basvuruAnahtariniYenile(takimId) {
+      return gonder("/rest/v1/rpc/basvuru_anahtarini_yenile", { hedef_takim: takimId }, await this.jeton());
+    },
+
+    // En yeniden eskiye (en çok 1000)
+    async basvurular(takimId) {
+      return (await gonder("/rest/v1/basvurular?select=id,ad,eposta,telefon,okul,alan,mesaj,durum,yonetici_notu,karar_zamani,olusturma" +
+        "&takim_id=eq." + encodeURIComponent(takimId) + "&order=id.desc&limit=1000", null, await this.jeton(), "GET")) || [];
+    },
+
+    // karar: bekliyor / kabul / red. Kabulde davetEt: e-posta takımın davet listesine (seçilen rollerle) eklenir.
+    async basvuruKarari(id, karar, davetEt = false, rolIdleri = []) {
+      await gonder("/rest/v1/rpc/basvuru_karari",
+        { basvuru_id: Number(id), karar, davet_et: Boolean(davetEt), rol_idleri: rolIdleri || [] }, await this.jeton());
+    },
+
+    async basvuruNotu(id, not) {
+      await gonder("/rest/v1/basvurular?id=eq." + Number(id), { yonetici_notu: String(not || "").slice(0, 1000) }, await this.jeton(), "PATCH");
+    },
+
+    async basvuruSil(id) {
+      await gonder("/rest/v1/basvurular?id=eq." + Number(id), null, await this.jeton(), "DELETE");
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----
