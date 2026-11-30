@@ -85,7 +85,7 @@ function mesajAnaCiz(kok, sablonlar, kampanyalar) {
 
   const sablonSatirlari = sablonlar.map((s) =>
     '<li class="tarih-satir"><div class="tarih-bilgi"><h4>' + htmlKacis(s.ad) + ' <span class="rozet">' + htmlKacis(turAdi(s.tur)) + "</span></h4>" +
-    '<p class="sablon-onizleme">' + htmlKacis(s.metin) + "</p></div>" +
+    '<p class="sablon-onizleme" data-cevirme>' + htmlKacis(s.metin) + "</p></div>" +
     '<div class="satir-dugmeler">' + kayitDugmesi("sablon-duzenle", s.id, "Düzenle", s.ad) +
     kayitDugmesi("sablon-sil", s.id, "Sil", s.ad, "tehlike") + "</div></li>").join("");
 
@@ -189,7 +189,7 @@ function mesajYeniCiz(kok, sablonlar, kisiler, tutanaklar) {
     "</div>" +
     '<label class="alan"><span>Mesaj metni</span><textarea id="mf-mesaj" class="uzun" maxlength="4000">' + htmlKacis(t.mesaj) + "</textarea>" +
     "<small>" + (grup ? "Gruba gittiği için {ad} kullanma." : "{ad} her kişide kendi hitap adıyla değişir.") + "</small></label>" +
-    '<div class="mesaj-onizleme"><span class="soluk kucuk-yazi">Önizleme</span><p id="mf-onizleme"></p><p class="form-hata" id="mf-eksik" hidden></p></div>' +
+    '<div class="mesaj-onizleme"><span class="soluk kucuk-yazi">Önizleme</span><p id="mf-onizleme" data-cevirme></p><p class="form-hata" id="mf-eksik" hidden></p></div>' +
     "</section>" +
 
     (grup
@@ -363,7 +363,7 @@ function kampanyaCiz(kok, kampanya) {
     '<section class="kart" style="margin-bottom:18px"><h3>' + htmlKacis(kampanya.ad) + "</h3>" +
     '<div class="oran ilerleme" style="margin-bottom:10px"><span class="oran-cubuk" aria-hidden="true"><span id="kp-cubuk"></span></span>' +
     '<b id="kp-sayac" aria-live="polite"></b></div>' +
-    '<details><summary class="kucuk-yazi">Mesaj metni</summary><p class="sablon-onizleme" style="margin-top:6px">' + htmlKacis(kampanya.mesaj) + "</p></details>" +
+    '<details><summary class="kucuk-yazi">Mesaj metni</summary><p class="sablon-onizleme" style="margin-top:6px" data-cevirme>' + htmlKacis(kampanya.mesaj) + "</p></details>" +
     '<p class="soluk kucuk-yazi" style="margin-top:8px">“WhatsApp\'ta aç”a basınca kişi gönderildi olarak işaretlenir. ' +
     "Göndermekten vazgeçtiysen kutudaki işareti kaldır.</p></section>" +
     '<ol class="alici-liste' + (mesajEkrani.sadeceBekleyen ? " sadece-bekleyen" : "") + '" id="kp-liste">' +

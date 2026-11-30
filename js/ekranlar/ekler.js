@@ -122,6 +122,7 @@ async function ekPenceresiAc({ tablo, kayitId, baslik }) {
   const yukle = async () => {
     try {
       liste = await durum.oturum.ekler(takimId, tablo, kayitId);
+      if (globalThis.seyirKayitlariGordu) globalThis.seyirKayitlariGordu(liste, "ekler"); // dosya adları çevrilmesin
       listeKutusu.innerHTML = liste.length ? liste.map(satirHtml).join("") : '<li class="soluk">Henüz ek yok.</li>';
       onizlemeleriYukle();
     } catch (hata) {

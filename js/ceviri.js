@@ -18,10 +18,25 @@
   const sozluk = new Map(Object.entries(EN_SOZLUK));
   const kaliplar = typeof EN_KALIPLAR !== "undefined" ? EN_KALIPLAR : [];
   const bellek = new Map();
+
+  // Kullanıcının yazdığı metinler (görev adı "Kargo", kişi "Cuma"...): sözlükte olsalar da çevrilmez.
+  // Veri katmanı okuduğu kayıtları bildirir (js/veri.js > surumDefteri.gor); yorum ve başvuru ekranları da.
+  // Roller hariç: hazır rol adları ("Üye", "Görev sorumlusu") uygulamanın sözcükleridir.
+  const korunanlar = new Set();
+  globalThis.seyirKayitlariGordu = (kayitlar, koleksiyon) => {
+    if (koleksiyon === "takim_rolleri") return;
+    let yeni = false;
+    for (const m of kullaniciMetinleri(kayitlar)) {
+      if (!korunanlar.has(m)) { korunanlar.add(m); yeni = true; }
+    }
+    if (yeni) bellek.clear();
+  };
+  const korunan = (metin) => korunanlar.has(metin);
+
   function cevir(metin) {
     if (typeof metin !== "string") return metin;
     if (bellek.has(metin)) return bellek.get(metin);
-    const sonuc = metniCevir(metin, sozluk, kaliplar);
+    const sonuc = metniCevir(metin, sozluk, kaliplar, korunan);
     if (bellek.size > 8000) bellek.clear();
     bellek.set(metin, sonuc);
     return sonuc;

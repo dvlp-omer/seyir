@@ -546,6 +546,11 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
       await gonder("/rest/v1/basvurular?id=eq." + Number(id), { yonetici_notu: String(not || "").slice(0, 1000) }, await this.jeton(), "PATCH");
     },
 
+    // Süresi dolan başvuru, iz ve bildirimleri siler (saklama süreleri; schema.sql > basvuru_temizle)
+    async basvuruTemizle() {
+      await gonder("/rest/v1/rpc/basvuru_temizle", {}, await this.jeton());
+    },
+
     async basvuruSil(id) {
       await gonder("/rest/v1/basvurular?id=eq." + Number(id), null, await this.jeton(), "DELETE");
     },

@@ -80,6 +80,8 @@ function surumDefteri() {
       for (const k of kayitlar) {
         if (k && typeof k.surum === "number") defter.set(anahtar(koleksiyon, k.id), k.surum);
       }
+      // İngilizce arayüz: kullanıcının yazdığı metinler çevrilmesin (js/ceviri.js; Türkçede tanımsız)
+      if (typeof globalThis.seyirKayitlariGordu === "function") globalThis.seyirKayitlariGordu(kayitlar, koleksiyon);
       return kayitlar;
     },
     beklenen(koleksiyon, id) {

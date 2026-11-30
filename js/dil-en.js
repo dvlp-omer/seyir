@@ -1638,6 +1638,9 @@ const EN_KALIPLAR = [
   [/^cep telefonu değil \((.+)\)$/, "not a mobile number ($1)"],
   [/^(.+) (\d+) alan daha değiştirildi$/, (e, c) => c(e[1]) + " " + e[2] + " more fields changed"],
 
+  // Gönderim listesi sayacı (js/ekranlar/mesajlar.js): "12/72 gönderildi"
+  [/^(\d+)\s*\/\s*(\d+) gönderildi$/, "$1/$2 sent"],
+
   /* ---- Genel kalıplar: EN SONDA kalmalı (özel kalıplar önce denensin) ---- */
   [/^(.+) \((\d+)\)$/, (e, c) => c(e[1]) + " (" + e[2] + ")"],
   [/^(.+) \(([^()]+)\)$/, (e, c) => c(e[1]) + " (" + c(e[2]) + ")"],

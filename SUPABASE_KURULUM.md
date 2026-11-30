@@ -105,7 +105,9 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 > - [supabase/guncelleme-basvuru.sql](supabase/guncelleme-basvuru.sql): herkese açık başvuru formu (Başvurular ekranı).
 >   Giriş yapmamış ziyaretçiye yalnızca iki fonksiyon açılır (formu oku, başvuru gönder); tablolar kapalı kalır.
 >   Spam koruması veritabanında (bot tuzağı, aynı yerden saatte 10, kuruma günde ayarlanabilir sınır). IP tutulmaz;
->   karar verilen başvurular 180 gün sonra silinir. Eklerden sonra çalıştır.
+>   karar verilen başvurular 180 gün sonra silinir. Eklerden sonra çalıştır. Dosya güncellenince yeniden çalıştır
+>   (tekrar çalıştırılabilir). İsteğe bağlı: Database → Extensions'ta **pg_cron** açıksa temizlik her gece de çalışır;
+>   kapalıyken Başvurular ekranı açıldığında ve her başvuru / kararda çalışır.
 >
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.

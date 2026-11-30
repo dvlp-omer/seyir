@@ -481,9 +481,19 @@ test("şema: başvuru formu — ziyaretçi yalnızca formu okur ve gönderir; ki
   assert.match(gonder, /raise exception 'BASVURU_COK'/);
   assert.match(gonder, />= f\.gunluk_sinir/);
   assert.match(gonder, /on conflict \(takim_id, eposta\) where durum = 'bekliyor' do nothing/);
-  // IP'nin kendisi hiçbir yerde tutulmaz
-  assert.match(fonk("basvuru_istek_izi"), /return md5\('seyir-basvuru:' \|\| ip\);/);
-  for (const ad of ["basvurular", "basvuru_izleri", "basvuru_formlari"]) {
+  // IP'nin kendisi hiçbir yerde tutulmaz; özet kuruluma özel gizli tuzla; istemcinin yazabildiği
+  // X-Forwarded-For'un ilk öğesine güvenilmez (son öğe)
+  const iz = fonk("basvuru_istek_izi");
+  assert.match(iz, /return md5\(\(select g\.tuz from basvuru_gizli g where g\.id\) \|\| ':' \|\| ip\);/);
+  assert.match(iz, /regexp_replace\(coalesce\(basliklar ->> 'x-forwarded-for', ''\), '\^\.\*,', ''\)/);
+  assert.doesNotMatch(iz, /split_part\(/);
+  // Saklama süreleri tek yerde; karar ve form kaydı da temizler (başvuru gelmeyen kurumda da)
+  assert.match(fonk("basvuru_temizle"), /delete from basvurular where durum <> 'bekliyor' and karar_zamani < now\(\) - interval '180 days'/);
+  for (const ad of ["basvuru_gonder", "basvuru_karari", "basvuru_formunu_kaydet"]) assert.match(fonk(ad), /perform basvuru_temizle\(\);/, ad);
+  assert.match(sema, /revoke all on function basvuru_temizle\(\) from public, anon;/);
+  // Kabul geri alınınca kabulle eklenen davet de silinir
+  assert.match(fonk("basvuru_karari"), /if b\.durum = 'kabul' and karar <> 'kabul' then\s+delete from takim_davetleri/);
+  for (const ad of ["basvurular", "basvuru_izleri", "basvuru_formlari", "basvuru_gizli"]) {
     assert.doesNotMatch(tablolar.find((t) => t.ad === ad).govde, /\bip\b/, ad);
   }
   // Yönetici kuralları; istemci başvuru yazamaz, durumu doğrudan değiştiremez; izlere kimse erişemez
@@ -492,7 +502,7 @@ test("şema: başvuru formu — ziyaretçi yalnızca formu okur ve gönderir; ki
   }
   assert.doesNotMatch(sema, /grant [^;]*insert[^;]* on basvurular/);
   assert.match(sema, /grant update \(yonetici_notu\) on basvurular to authenticated/);
-  assert.doesNotMatch(sema, /grant [^;]* on [^;]*basvuru_izleri[^;]* to/);
+  assert.doesNotMatch(sema, /grant [^;]* on [^;]*basvuru_(izleri|gizli)[^;]* to/);
   for (const ad of ["basvuru_formunu_kaydet", "basvuru_anahtarini_yenile"]) assert.match(fonk(ad), /if not takim_yoneticisi_mi\(hedef_takim\) then\s+raise exception 'YETKI_YOK'/);
   assert.match(fonk("basvuru_karari"), /if not found or not takim_yoneticisi_mi\(b\.takim_id\) then\s+raise exception 'YETKI_YOK'/);
   // Kabulde yalnızca bu takımın temel olmayan rolleri

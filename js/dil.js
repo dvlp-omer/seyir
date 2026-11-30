@@ -71,7 +71,9 @@ function tarihMetniCevir(metin) {
    Bulunamazsa null döner (çağıran metni olduğu gibi bırakır). */
 const HARF = /[A-Za-zÇĞİÖŞÜçğıöşü]/;
 
-function cekirdekCevir(metin, sozluk, kaliplar, derinlik) {
+function cekirdekCevir(metin, sozluk, kaliplar, derinlik, korunan) {
+  // Kullanıcının yazdığı metin (görev adı "Kargo", kişi adı "Cuma"...) sözlükte olsa da çevrilmez
+  if (korunan && korunan(metin)) return null;
   if (sozluk.has(metin)) return sozluk.get(metin);
   const tarih = tarihMetniCevir(metin);
   if (tarih) return tarih;
@@ -79,7 +81,7 @@ function cekirdekCevir(metin, sozluk, kaliplar, derinlik) {
   const parcaCevir = (parca) => {
     if (parca == null) return "";
     const p = String(parca);
-    const sonuc = p.trim() && HARF.test(p) ? cekirdekCevir(p.trim(), sozluk, kaliplar, derinlik + 1) : null;
+    const sonuc = p.trim() && HARF.test(p) ? cekirdekCevir(p.trim(), sozluk, kaliplar, derinlik + 1, korunan) : null;
     return sonuc == null ? p : p.replace(p.trim(), sonuc);
   };
   for (const [desen, hedef] of kaliplar) {
@@ -94,27 +96,56 @@ function cekirdekCevir(metin, sozluk, kaliplar, derinlik) {
   for (const ayrac of [" · ", " — ", " – ", " | ", ": "]) {
     if (!metin.includes(ayrac)) continue;
     const parcalar = metin.split(ayrac);
-    const cevrilen = parcalar.map((p) => (p.trim() ? cekirdekCevir(p.trim(), sozluk, kaliplar, derinlik + 1) : null));
+    const cevrilen = parcalar.map((p) => (p.trim() ? cekirdekCevir(p.trim(), sozluk, kaliplar, derinlik + 1, korunan) : null));
     if (cevrilen.some((c) => c != null)) return parcalar.map((p, i) => (cevrilen[i] == null ? p : p.replace(p.trim(), cevrilen[i]))).join(ayrac);
   }
   return null;
 }
 
-function metniCevir(metin, sozluk, kaliplar = []) {
+/* korunan: (metin) => true ise o metin ve kalıp boşluğundaki o parça çevrilmez (kullanıcı verisi; js/ceviri.js) */
+function metniCevir(metin, sozluk, kaliplar = [], korunan = null) {
   // Harfsiz metin çevrilmez; yalnızca Türkçe yüzde biçimi ("%17") İngilizce sıraya ("17%") döner
   if (typeof metin !== "string" || (!HARF.test(metin) && !/%\d/.test(metin))) return metin;
   const bas = /^\s*/.exec(metin)[0];
   const son = /\s*$/.exec(metin)[0];
   const govde = metin.trim().replace(/[ \t]+/g, " ");
-  let sonuc = cekirdekCevir(govde, sozluk, kaliplar, 0);
+  if (korunan && korunan(govde)) return metin;
+  let sonuc = cekirdekCevir(govde, sozluk, kaliplar, 0, korunan);
   // Çok satırlı metin (onay soruları, notlar): satır satır
   if (sonuc == null && govde.includes("\n")) {
-    const satirlar = govde.split("\n").map((s) => metniCevir(s, sozluk, kaliplar));
+    const satirlar = govde.split("\n").map((s) => metniCevir(s, sozluk, kaliplar, korunan));
     if (satirlar.join("\n") !== govde) sonuc = satirlar.join("\n");
   }
   if (sonuc == null) return metin;
   // Türkçede fiil sonda: "<b>Geri al</b> ile geri getirebilirsin." İngilizcesi noktalamayla başlarsa önceki boşluk düşer
   return (/^[.,;:!?)]/.test(sonuc) ? bas.replace(/[ \t]+$/, "") : bas) + sonuc + son;
+}
+
+/* ---------- Kullanıcı verisi ----------
+   Kayıtların kullanıcının yazdığı alanları (görev adı, kişi adı, not...). İngilizce arayüzde bunlar
+   sözlükte geçse de çevrilmez. Seçenek değerleri (kategori, tür, durum, aşama, etiket) BİLEREK yok:
+   onlar uygulamanın kendi sözcükleridir ve çevrilmelidir. */
+const KULLANICI_ALANLARI = ["ad", "baslik", "aciklama", "notlar", "metin", "yer", "ilk_ad", "tedarikci", "konum", "odeyen",
+  "sonraki_adim", "ilgili", "iletisim", "gundem", "kararlar", "numara", "kurum", "alt_baslik", "mesaj", "yonetici_notu", "okul", "alan"];
+
+function kullaniciMetinleri(kayitlar) {
+  const sonuc = [];
+  const ekle = (deger) => {
+    if (typeof deger === "string") {
+      const m = deger.trim();
+      if (m && m.length <= 500) {
+        sonuc.push(m.replace(/[ \t]+/g, " "));
+        if (m.includes("\n")) for (const satir of m.split("\n")) if (satir.trim()) sonuc.push(satir.trim());
+      }
+    } else if (Array.isArray(deger)) {
+      for (const d of deger) ekle(d && typeof d === "object" ? d.metin : d);
+    }
+  };
+  for (const k of kayitlar || []) {
+    if (!k || typeof k !== "object") continue;
+    for (const alan of KULLANICI_ALANLARI) ekle(k[alan]);
+  }
+  return sonuc;
 }
 
 /* ---------- Tarayıcıda: seçili dili belirle ---------- */
@@ -144,5 +175,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { DIL_ANAHTARI, DILLER, dilSec, tarihMetniCevir, metniCevir };
+  module.exports = { DIL_ANAHTARI, DILLER, KULLANICI_ALANLARI, dilSec, tarihMetniCevir, metniCevir, kullaniciMetinleri };
 }

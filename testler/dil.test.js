@@ -145,3 +145,34 @@ test("yükleme sırası: dil.js başta; sözlük ve çevirici ekranlardan önce;
   assert.match(ceviri, /data-cevirme/);
   assert.match(ceviri, /if \(globalThis\.SEYIR_DIL !== "en"/);
 });
+
+test("kullanıcı verisi çevrilmez: korunan metin, kalıp boşluğundaki parça ve çok satırlı not", () => {
+  const { kullaniciMetinleri, KULLANICI_ALANLARI } = require("../js/dil.js");
+  const korunanlar = new Set(kullaniciMetinleri([
+    { baslik: "Kargo", aciklama: "Tarih: yarın\nYer: Atölye" },
+    { ad: "Cuma", kategori: "Kargo", tur: "gider", durum: "bitti", etiket: "üye" },
+    { kararlar: [{ metin: "Tamam" }], gundem: ["Bütçe"] },
+  ]));
+  assert.ok(["Kargo", "Cuma", "Tamam", "Bütçe", "Tarih: yarın", "Yer: Atölye"].every((m) => korunanlar.has(m)));
+  assert.ok(!korunanlar.has("üye") && !korunanlar.has("gider") && !korunanlar.has("bitti"), "seçenek değerleri korunmaz");
+  assert.ok(!KULLANICI_ALANLARI.includes("kategori") && !KULLANICI_ALANLARI.includes("etiket"));
+  const k = (m) => korunanlar.has(m);
+  const cev = (m) => metniCevir(m, sozluk, EN_KALIPLAR, k);
+  assert.equal(cev("Kargo"), "Kargo", "görev adı");
+  assert.equal(cev("Cuma"), "Cuma", "kişi adı tarih sanılmaz");
+  assert.equal(cev("Görev · Cuma"), "Task · Cuma");
+  assert.equal(cev("Kargo — sensör"), "Kargo — sensör");
+  assert.equal(cev("Tarih: yarın\nYer: Atölye"), "Tarih: yarın\nYer: Atölye");
+  assert.equal(cev("Bütçe"), "Bütçe", "kayıttaki gündem maddesi");
+  assert.equal(cev("Ayarlar"), "Settings", "korunmayan arayüz metni yine çevrilir");
+  assert.equal(cevir("Kargo"), "Shipping", "korunan listesi verilmezse sözlük");
+});
+
+test("başkasına gidecek metin çeviriden korunur; gönderim sayacı çevrilir", () => {
+  const mesajlar = fs.readFileSync(path.join(KOK, "js/ekranlar/mesajlar.js"), "utf8");
+  assert.match(mesajlar, /<p id="mf-onizleme" data-cevirme>/, "grup mesajı önizlemesi (kopyalanan metin buradan okunur)");
+  assert.equal((mesajlar.match(/class="sablon-onizleme"[^>]*data-cevirme/g) || []).length, 2, "şablon önizlemeleri");
+  assert.equal(cevir("12/72 gönderildi"), "12/72 sent");
+  const veri = fs.readFileSync(path.join(KOK, "js/veri.js"), "utf8");
+  assert.match(veri, /globalThis\.seyirKayitlariGordu\(kayitlar, koleksiyon\)/, "veri katmanı okuduğu kayıtları bildirir");
+});

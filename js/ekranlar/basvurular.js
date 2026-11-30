@@ -236,12 +236,16 @@ function kabulPenceresi(b, kok) {
 }
 
 async function basvuruVerileriniOku() {
+  // Süresi dolan kararlı başvuruları sil (hiç yeni başvuru gelmese de saklama süresi işlesin). Kurulumda
+  // fonksiyon yoksa (eski SQL) liste yine açılır.
+  await durum.oturum.basvuruTemizle().catch((hata) => console.warn("Başvuru temizliği çalışmadı:", hata));
   const [form, liste, roller] = await Promise.all([
     durum.oturum.basvuruFormu(durum.takim.id),
     durum.oturum.basvurular(durum.takim.id),
     durum.depo.listele("takim_rolleri", { takim_id: durum.takim.id }).catch(() => []),
   ]);
   Object.assign(basvuruEkrani, { form, liste, roller });
+  if (globalThis.seyirKayitlariGordu) globalThis.seyirKayitlariGordu(liste.concat(form ? [form] : []), "basvurular");
 }
 
 async function basvurularEkraniCiz(kok) {

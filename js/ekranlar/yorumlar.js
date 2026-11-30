@@ -103,6 +103,7 @@ async function yorumPenceresiAc({ tablo, kayitId, baslik }) {
   const yukle = async () => {
     try {
       yorumlarListesi = await durum.oturum.yorumlar(takimId, tablo, kayitId);
+      if (globalThis.seyirKayitlariGordu) globalThis.seyirKayitlariGordu(yorumlarListesi, "yorumlar"); // İngilizcede yorum metni çevrilmesin
       listeyiCiz();
     } catch (hata) {
       liste.innerHTML = '<li class="form-hata">Yorumlar okunamadı: ' + htmlKacis(hata.message) + "</li>";

@@ -57,6 +57,14 @@ create table if not exists basvuru_izleri (
 );
 create index if not exists basvuru_izleri_iz on basvuru_izleri (iz, zaman);
 
+-- IP özeti için kuruluma özel gizli tuz (rastgele; kimse okuyamaz). Tuzsuz özet, bütün IPv4 adresleri
+-- denenerek geri bulunabilirdi.
+create table if not exists basvuru_gizli (
+  id  boolean primary key default true check (id),
+  tuz text not null default replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+);
+insert into basvuru_gizli (id) values (true) on conflict (id) do nothing;
+
 -- Bildirim türlerine "basvuru" (yöneticiye: yeni başvuru geldi) eklenir
 alter table bildirimler drop constraint if exists bildirimler_tur_check;
 alter table bildirimler add constraint bildirimler_tur_check check (tur in ('gorev', 'davet', 'rol', 'bahsetme', 'yorum', 'basvuru'));
@@ -95,13 +103,32 @@ begin
   exception when others then
     basliklar := null;
   end;
-  ip := trim(coalesce(basliklar ->> 'cf-connecting-ip', basliklar ->> 'x-real-ip',
-                      split_part(coalesce(basliklar ->> 'x-forwarded-for', ''), ',', 1), ''));
+  -- Önce vekilin (Cloudflare / ağ geçidi) koyduğu başlıklar. X-Forwarded-For'un İLK öğesini istemci
+  -- kendisi yazabilir (her istekte farklı değer = sınırsız); vekillerin eklediği SON öğe kullanılır.
+  ip := trim(coalesce(basliklar ->> 'cf-connecting-ip', basliklar ->> 'x-real-ip', ''));
+  if ip = '' then
+    ip := trim(regexp_replace(coalesce(basliklar ->> 'x-forwarded-for', ''), '^.*,', ''));
+  end if;
   if ip = '' then
     return '';
   end if;
-  return md5('seyir-basvuru:' || ip);
+  return md5((select g.tuz from basvuru_gizli g where g.id) || ':' || ip);
 end;
+$$;
+
+-- Saklama süreleri: karar verilen başvuru 180 gün, IP izi 1 gün, başvuru bildirimi 60 gün.
+-- Başvuru gönderilince, karar verilince, form kaydedilince ve Başvurular ekranı açılınca çalışır
+-- (hiç başvuru gelmeyen kurumda da); pg_cron açıksa her gece de (aşağıda). Yalnızca süresi dolanı siler.
+create or replace function basvuru_temizle()
+returns void
+language sql
+volatile
+security definer
+set search_path = public
+as $$
+  delete from basvurular where durum <> 'bekliyor' and karar_zamani < now() - interval '180 days';
+  delete from basvuru_izleri where zaman < now() - interval '1 day';
+  delete from bildirimler where tur = 'basvuru' and zaman < now() - interval '60 days';
 $$;
 
 -- Başvuru gönder. Spam koruması:
@@ -159,8 +186,8 @@ begin
     v_alan := '';
   end if;
 
-  -- Sıklık sınırları (eski izler önce temizlenir)
-  delete from basvuru_izleri where zaman < now() - interval '1 day';
+  -- Sıklık sınırları (süresi dolan izler, başvurular ve bildirimler önce temizlenir)
+  perform basvuru_temizle();
   if v_iz <> '' then
     if (select count(*) from basvuru_izleri i where i.iz = v_iz and i.zaman > now() - interval '1 hour') >= 10 then
       raise exception 'BASVURU_COK';
@@ -173,9 +200,6 @@ begin
   if v_iz <> '' then
     insert into basvuru_izleri (iz, takim_id) values (v_iz, f.takim_id);
   end if;
-
-  -- Karar verilmiş eski başvurular 180 gün sonra silinir (kişisel veri gereğinden uzun tutulmaz)
-  delete from basvurular b where b.takim_id = f.takim_id and b.durum <> 'bekliyor' and b.karar_zamani < now() - interval '180 days';
 
   insert into basvurular (takim_id, ad, eposta, telefon, okul, alan, mesaj)
   values (f.takim_id, v_ad, v_eposta, v_telefon, v_okul, v_alan, v_mesaj)
@@ -222,6 +246,7 @@ begin
     group by left(trim(x), 60)
     order by min(n)
     limit 12) s;
+  perform basvuru_temizle();
   insert into basvuru_formlari (takim_id, acik, baslik, aciklama, alanlar, telefon_iste, gunluk_sinir)
   values (hedef_takim, coalesce(f_acik, false), left(trim(coalesce(f_baslik, '')), 120), left(trim(coalesce(f_aciklama, '')), 1000),
           temiz_alanlar, coalesce(f_telefon_iste, false), greatest(1, least(500, coalesce(f_gunluk_sinir, 50))))
@@ -274,6 +299,13 @@ begin
   if karar not in ('bekliyor', 'kabul', 'red') then
     raise exception 'BASVURU_KARAR';
   end if;
+  perform basvuru_temizle();
+  -- Kabul geri alındı (red ya da beklemeye): kabulle eklenen, henüz kullanılmamış davet de geri alınır;
+  -- yoksa reddedilen kişi yine hesap açıp katılabilirdi. Yönetici olarak davet edilenlere dokunulmaz.
+  -- (Davet kabul edilince satır zaten silinir: daveti_kabul_et. Katılmış birini takımdan yönetici çıkarır.)
+  if b.durum = 'kabul' and karar <> 'kabul' then
+    delete from takim_davetleri d where d.takim_id = b.takim_id and d.eposta = b.eposta and not d.yonetici;
+  end if;
   update basvurular
   set durum = karar,
       karar_veren = case when karar = 'bekliyor' then null else auth.uid() end,
@@ -296,10 +328,19 @@ create trigger canli_sinyal
   after insert or update or delete on basvurular
   for each row execute function canli_sinyal_ver('yonetim');
 
+-- pg_cron açıksa (Supabase: Database > Extensions) temizlik her gece de çalışır; kapalıysa atlanır
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('seyir-basvuru-temizle', '17 3 * * *', 'select public.basvuru_temizle()');
+  end if;
+end
+$$;
+
 -- ---- Yetkiler ----
 -- Ziyaretçiye (anon) tablo yok; yalnızca formu okuyan ve başvuru gönderen iki fonksiyon.
-revoke all on basvuru_formlari, basvurular, basvuru_izleri from anon;
-revoke all on basvuru_formlari, basvurular, basvuru_izleri from authenticated;
+revoke all on basvuru_formlari, basvurular, basvuru_izleri, basvuru_gizli from anon;
+revoke all on basvuru_formlari, basvurular, basvuru_izleri, basvuru_gizli from authenticated;
 grant select on basvuru_formlari to authenticated;
 grant select, delete on basvurular to authenticated;
 grant update (yonetici_notu) on basvurular to authenticated;
@@ -309,6 +350,8 @@ revoke all on function basvuru_gonder(text, text, text, text, text, text, text, 
 grant execute on function basvuru_formu(text) to anon, authenticated;
 grant execute on function basvuru_gonder(text, text, text, text, text, text, text, boolean, text) to anon, authenticated;
 revoke all on function basvuru_istek_izi() from public, anon, authenticated;
+revoke all on function basvuru_temizle() from public, anon;
+grant execute on function basvuru_temizle() to authenticated;
 revoke all on function basvuru_formunu_kaydet(text, boolean, text, text, text[], boolean, integer) from public, anon;
 revoke all on function basvuru_anahtarini_yenile(text) from public, anon;
 revoke all on function basvuru_karari(bigint, text, boolean, text[]) from public, anon;
@@ -321,6 +364,7 @@ grant execute on function basvuru_karari(bigint, text, boolean, text[]) to authe
 alter table basvuru_formlari enable row level security;
 alter table basvurular       enable row level security;
 alter table basvuru_izleri   enable row level security;
+alter table basvuru_gizli    enable row level security;
 
 drop policy if exists basvuru_formu_oku on basvuru_formlari;
 create policy basvuru_formu_oku on basvuru_formlari for select to authenticated
@@ -338,4 +382,7 @@ create policy basvurular_sil on basvurular for delete to authenticated
 
 drop policy if exists basvuru_izleri_yok on basvuru_izleri;
 create policy basvuru_izleri_yok on basvuru_izleri for select to authenticated
+  using (false);
+drop policy if exists basvuru_gizli_yok on basvuru_gizli;
+create policy basvuru_gizli_yok on basvuru_gizli for select to authenticated
   using (false);
