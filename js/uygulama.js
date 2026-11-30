@@ -151,7 +151,7 @@ function ekranMetni(ad, alan) {
 
 function menuDugmesi(ad, sinif) {
   return '<button type="button" class="' + sinif + '" data-ekran="' + ad + '">' +
-    simgeHtml(EKRANLAR[ad].simge) + "<span>" + htmlKacis(ekranMetni(ad, "kisaAd")) + "</span></button>";
+    simgeHtml(EKRANLAR[ad].simge) + "<span data-ceviri-baglam=\"menu\">" + htmlKacis(ekranMetni(ad, "kisaAd")) + "</span></button>";
 }
 
 // Menü bir kez çizilir. Sonradan yalnızca "hangi ekran açık" işareti

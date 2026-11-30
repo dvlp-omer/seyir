@@ -154,9 +154,11 @@ function guzelOlcek(enBuyuk, araSayisi = 4) {
 
 // Eksen yazısı: 10.000 altında tam ("2.500"), üstünde kısa ("25 bin", "1,2 mn"). Bir eksende tek biçim.
 function eksenSayisi(sayi, kisaMi) {
-  if (!kisaMi) return Number(sayi).toLocaleString("tr-TR");
-  if (sayi >= 1e6) return (sayi / 1e6).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " mn";
-  if (sayi >= 1e3) return (sayi / 1e3).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " bin";
+  const yerel = (globalThis.SEYIR_YEREL || "tr-TR");
+  const ingilizce = yerel.startsWith("en");
+  if (!kisaMi) return Number(sayi).toLocaleString(yerel);
+  if (sayi >= 1e6) return (sayi / 1e6).toLocaleString(yerel, { maximumFractionDigits: 1 }) + (ingilizce ? "M" : " mn");
+  if (sayi >= 1e3) return (sayi / 1e3).toLocaleString(yerel, { maximumFractionDigits: 1 }) + (ingilizce ? "k" : " bin");
   return String(sayi);
 }
 

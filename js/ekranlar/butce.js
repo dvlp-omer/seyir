@@ -52,7 +52,7 @@ async function butceEkraniCiz(kok) {
   const dagilim = kategoriDagilimi(hepsi);
   const gorunen = butceEkrani.suzgec ? hepsi.filter((k) => k.tur === butceEkrani.suzgec) : hepsi;
   const kutu = (deger, etiket, sinif = "") => '<div class="sayi-kutu ' + sinif + '"><b>' + deger + "</b><span>" + etiket + "</span></div>";
-  const para = (n) => (n < 0 ? "−" : "") + "₺" + Math.abs(n).toLocaleString("tr-TR");
+  const para = (n) => (n < 0 ? "−" : "") + "₺" + Math.abs(n).toLocaleString((globalThis.SEYIR_YEREL || "tr-TR"));
 
   kok.innerHTML =
     '<div class="arac-cubugu">' +

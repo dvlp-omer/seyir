@@ -13,8 +13,8 @@
 const TEMA_ANAHTARI = "takim-asistani:tema";
 const TEMA_SECENEKLERI = [
   { deger: "sistem", etiket: "Cihaza uy" },
-  { deger: "acik", etiket: "Açık" },
-  { deger: "koyu", etiket: "Koyu" },
+  { deger: "acik", etiket: "Açık tema" },
+  { deger: "koyu", etiket: "Koyu tema" },
 ];
 
 // Saf fonksiyon: tercih + cihazın durumu -> uygulanacak tema. (Testi var.)

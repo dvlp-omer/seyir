@@ -18,7 +18,7 @@ const AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl"
 // Satırların solundaki tarih kutusu: gün sayısı + ay kısaltması.
 function gunKutusuHtml(tarih) {
   const [, ay, gun] = tarih.split("-").map(Number);
-  return '<span class="gun-kutu" aria-hidden="true"><b>' + gun + "</b><span>" + (AY_KISA[ay - 1] || "") + "</span></span>";
+  return '<span class="gun-kutu" aria-hidden="true" data-ceviri-baglam="tarih"><b>' + gun + "</b><span>" + (AY_KISA[ay - 1] || "") + "</span></span>";
 }
 
 function toplantiFormu(toplanti, uyeler) {

@@ -159,7 +159,7 @@ export function Vitrin() {
       <div className={yatay ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-16" : "py-28"}>
         <div className={"mx-auto w-full max-w-6xl px-5 " + (yatay ? "mb-8" : "mb-12")}>
           <BolumBasligi etiket={t("Ekranlar", "Screens")} baslik={t("Sade. Hızlı. Karanlıkta da.", "Simple. Fast. In the dark, too.")} ortali={false}
-            aciklama={yatay ? t("Aşağı kaydırdıkça ekranlar akar.", "Scroll down and the screens glide by. (The interface is in Turkish.)") : undefined} />
+            aciklama={yatay ? t("Aşağı kaydırdıkça ekranlar akar.", "Scroll down and the screens glide by. (Screenshots show the Turkish interface; the app also comes in English.)") : undefined} />
         </div>
         {yatay
           ? <motion.div style={{ x }} className="flex gap-10 pl-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))]">{kartlar}</motion.div>
@@ -175,9 +175,9 @@ export function Vitrin() {
 
 /* ---------- Sayılar ---------- */
 const SAYILAR = [
-  { hedef: 361, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
-  { hedef: 25, sonek: "", metin: t("tablo, hepsi satır düzeyinde korumalı", "tables, all with row-level security") },
-  { hedef: 18, sonek: "", metin: t("ekran: görevden rapora", "screens, from tasks to reports") },
+  { hedef: 383, sonek: "", metin: t("otomatik test, her gönderimde", "automated tests on every push") },
+  { hedef: 28, sonek: "", metin: t("tablo, hepsi satır düzeyinde korumalı", "tables, all with row-level security") },
+  { hedef: 19, sonek: "", metin: t("ekran: görevden rapora", "screens, from tasks to reports") },
   { hedef: 0, sonek: t(" ₺", " $"), metin: t("aylık maliyet", "monthly cost") },
 ];
 

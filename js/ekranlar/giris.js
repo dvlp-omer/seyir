@@ -103,9 +103,13 @@ function girisEkraniCiz(kok) {
     "seni davet eden bir kurum varsa daveti girişten sonra görürsün. Kayıt davetle sınırlıysa önce bir yöneticinin " +
     "seni e-postanla davet etmesi gerekir.</p></form>" +
     // Uygulamayı ilk kez gören (ör. CV'deki bağlantıyla gelen) biri ne olduğunu öğrenebilsin
-    '<p class="giris-tanitim"><a href="/">Seyir nedir? Tanıtım sayfasına git →</a></p>';
+    '<p class="giris-tanitim"><a href="/">Seyir nedir? Tanıtım sayfasına git →</a></p>' +
+    // Dil: düğmede öbür dilin adı yazar; çevrilmez (data-cevirme)
+    '<p class="giris-tanitim" data-cevirme><button type="button" class="baglanti-dugme" data-dil-degistir lang="' +
+    (globalThis.SEYIR_DIL === "en" ? "tr" : "en") + '">' + (globalThis.SEYIR_DIL === "en" ? "Türkçe" : "English") + "</button></p>";
 
   const form = sec("#giris-formu");
+  kok.querySelector("[data-dil-degistir]").onclick = () => dilDegistir(globalThis.SEYIR_DIL === "en" ? "tr" : "en");
   const mesaj = form.querySelector(".form-hata");
   const goster = (metin) => { mesaj.textContent = metin; mesaj.hidden = false; };
 

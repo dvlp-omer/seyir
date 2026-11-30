@@ -58,10 +58,10 @@ function sablonFormu(sablon) {
 }
 
 async function hazirSablonlariEkle() {
-  for (const sablon of VARSAYILAN_SABLONLAR) {
+  for (const sablon of varsayilanSablonlar()) {
     await durum.depo.ekle("sablonlar", { ...sablon, takim_id: durum.takim.id });
   }
-  bildir(VARSAYILAN_SABLONLAR.length + " hazır şablon eklendi; dilediğin gibi düzenleyebilirsin");
+  bildir(varsayilanSablonlar().length + " hazır şablon eklendi; dilediğin gibi düzenleyebilirsin");
   await yenile();
 }
 

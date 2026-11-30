@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="css/stil.css">
   <!-- Tema, sayfa çizilmeden önce uygulanmalı; bu yüzden burada (bkz. js/tema.js) -->
   <script src="js/tema.js"></script>
+  <!-- Dil (Türkçe / English): ekranlar çizilmeden önce belirlenir (bkz. js/dil.js) -->
+  <script src="js/dil.js"></script>
 </head>
 <body>
   <!-- Sayfa iki parçadan oluşur: yan menü (.yan) ve içerik (.govde).
@@ -115,6 +117,9 @@
        (menüdeki sıra da bu sıradır), en son hepsini başlatan uygulama.js.
        Buraya dosya eklersen sw.js içindeki KABUK listesine de ekle
        (testler/pwa.test.js unutursan uyarır). -->
+  <!-- İngilizce seçiliyse ekrana çizilen metni çevirir; ekranlardan ÖNCE yüklenmeli -->
+  <script src="js/dil-en.js"></script>
+  <script src="js/ceviri.js"></script>
   <script src="js/veri.js"></script>
   <script src="js/oturum.js"></script>
   <script src="js/mantik.js"></script>

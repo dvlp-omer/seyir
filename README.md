@@ -57,6 +57,8 @@ yıldızı yönü, küre ve yörünge şeridi de takımın etrafında döndüğ�
 | **Yarım kalan form kaybolmaz** | Form yazılırken taslak tarayıcıya saklanır; sayfa yenilense de geri gelir. |
 | **Yedekleme** | Bütün veriyi JSON olarak indir, başka cihazda geri yükle. |
 | **Koyu / açık tema** | Cihaza uyar ya da elle seçilir. |
+| **Türkçe / English** | Arayüz İngilizce de kullanılabilir (Ayarlar → Görünüm → Dil ya da adreste `?dil=en`). Tarih ve sayılar dile göre biçimlenir; tutanak belgeleri ve hazırlanan mesajlar kurumun dilinde (Türkçe) kalır. |
+| **Herkese açık başvuru formu** | Bağlantıyı paylaş; giriş yapmadan başvurulur. Yönetici başvuruları süzer, not alır, kabul edilenin e-postasını tek tıkla davet listesine ekler. Spam koruması veritabanında (bot tuzağı, sıklık sınırı); IP tutulmaz. |
 | **Ana ekrana eklenebilir** | Telefonda uygulama gibi açılır; internet yokken de çalışır (PWA). |
 
 **Kişisel veri:** kadroda yalnızca ad ve rol; rehberde ayrıca telefon. Ortak
@@ -186,6 +188,8 @@ göster düğmesi var; şifre Ayarlar'dan da değiştirilebilir.
 - WhatsApp mesajları tek tek gönderilir (her kişi için bir tık); "gönderildi"
   işareti tıklamayla konur, gerçekten gönderildiğini doğrulamaz.
 - Yalnızca Türkiye cep numaraları kabul edilir.
+- İngilizce arayüz ekrana çizilen metni sözlükten çevirir; sözlükte olmayan yeni bir
+  metin Türkçe görünür (testler/dil.test.js en sık görünenleri denetler).
 
 ### ROTA İSAS ekibinde kullanıldı
 
@@ -235,6 +239,8 @@ Plain HTML, CSS and JavaScript — no framework, no build step, no dependencies.
 - **Drafts** — unsaved forms are kept in the browser and restored after a reload.
 - **Backup** — export / import all data as JSON.
 - **Light / dark theme**, **installable PWA** with offline support.
+- **English interface** — Settings → Appearance → Language, or `?dil=en` in the address. A small translation layer (`js/dil.js`, `js/ceviri.js`, dictionary in `js/dil-en.js`) translates what the screens render, including dates, numbers and confirmation dialogs; minutes documents and prepared messages stay in Turkish.
+- **Public application form** — share a link; people apply without an account. Admins filter, take notes and add accepted applicants to the invite list in one click. Spam protection lives in the database (honeypot, rate limits); no IP addresses are stored.
 
 Team roster: name and role only. The contact list also stores phone numbers;
 in shared (Supabase) mode sign-in is required, sign-up is **invite-only** (the
@@ -305,7 +311,9 @@ Security Policy (a test keeps them in sync).
 No automated UI tests; concurrent edits are detected with a per-row version
 number (the second writer is warned, no field-level merge); no per-role
 permissions inside a team (the admin role only manages the invite list);
-WhatsApp messages are opened one by one and "sent" is marked on click.
+WhatsApp messages are opened one by one and "sent" is marked on click; the
+English interface translates rendered text from a dictionary, so a newly added
+string shows in Turkish until it is added there.
 
 ### Used by the ROTA İSAS team
 

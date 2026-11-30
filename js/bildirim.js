@@ -58,7 +58,7 @@ function gecenSure(zaman, simdi = Date.now()) {
   const gun = Math.floor(sa / 24);
   if (gun === 1) return "dün";
   if (gun < 7) return gun + " gün önce";
-  return new Date(zaman).toLocaleDateString("tr-TR");
+  return new Date(zaman).toLocaleDateString((globalThis.SEYIR_YEREL || "tr-TR"));
 }
 
 function okunmamisSayisi(bildirimler) {

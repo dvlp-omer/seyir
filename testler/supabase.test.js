@@ -13,6 +13,7 @@ const { ornekVeriYukle } = require("../js/ornek-veri.js");
 // ornek-veri.js tarayıcıda gunEkle'yi globalden bulur; Node'da biz veriyoruz.
 global.gunEkle = require("../js/mantik.js").gunEkle;
 global.VARSAYILAN_SABLONLAR = require("../js/kisiler.js").VARSAYILAN_SABLONLAR;
+global.varsayilanSablonlar = require("../js/kisiler.js").varsayilanSablonlar;
 
 const ADRES = "https://ornek.supabase.co";
 const ANAHTAR = "test-anahtari";

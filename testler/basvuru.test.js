@@ -104,7 +104,7 @@ test("basvuru.html: dış kaynak ve satır içi betik yok; dizinlenmez; gerekli 
   assert.doesNotMatch(html, /<script>(?!\s*<\/script>)|<script(?![^>]*\bsrc=)[^>]*>/, "satır içi betik olmamalı (CSP)");
   assert.doesNotMatch(html, /(src|href)="(https?:)?\/\//, "dış kaynak yüklenmez");
   const betikler = [...html.matchAll(/<script src="([^"]+)"/g)].map((e) => e[1]);
-  assert.deepEqual(betikler, ["js/tema.js", "js/ayarlar.js", "js/kurum.js", "js/basvuru.js", "js/basvuru-sayfa.js"]);
+  assert.deepEqual(betikler, ["js/tema.js", "js/dil.js", "js/dil-en.js", "js/ceviri.js", "js/ayarlar.js", "js/kurum.js", "js/basvuru.js", "js/basvuru-sayfa.js"]);
   // Sayfa betiği yalnızca ziyaretçiye açık iki fonksiyonu çağırır
   const sayfa = fs.readFileSync(path.join(__dirname, "..", "js/basvuru-sayfa.js"), "utf8");
   assert.deepEqual([...new Set([...sayfa.matchAll(/rpc\("(\w+)"/g)].map((e) => e[1]))].sort(), ["basvuru_formu", "basvuru_gonder"]);

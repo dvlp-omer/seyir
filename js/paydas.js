@@ -43,7 +43,7 @@ function yaklasanAdimlar(kayitlar, bugun) {
 
 function tutarYaz(tutar) {
   const sayi = Number(tutar) || 0;
-  return sayi > 0 ? "₺" + sayi.toLocaleString("tr-TR") : "—";
+  return sayi > 0 ? "₺" + sayi.toLocaleString((globalThis.SEYIR_YEREL || "tr-TR")) : "—";
 }
 
 // Listede sıra: süreçteki (ilerlemiş olan üstte), sonra anlaşılan, en son olmayan; eşitse ada göre

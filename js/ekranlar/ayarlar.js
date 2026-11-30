@@ -77,7 +77,7 @@ async function erisimKartiniDoldur(kart) {
   icerik.innerHTML =
     "<p>Hesabın: <b>Kurulum yöneticisi</b>. Kimlerin hesap açabileceğini sen belirlersin; takımların içindeki yetkiler ise her kurumun kendi yöneticisindedir.</p>" +
     (platform
-      ? '<fieldset class="alan" style="margin-top:10px"><legend>Kayıt</legend><div class="secenekler" id="kayit-secimi">' +
+      ? '<fieldset class="alan" style="margin-top:10px"><legend>Hesap açma</legend><div class="secenekler" id="kayit-secimi">' +
         '<label><input type="radio" name="kayit" value="kapali"' + (kayitAcik ? "" : " checked") + "> Yalnızca davetle</label>" +
         '<label><input type="radio" name="kayit" value="acik"' + (kayitAcik ? " checked" : "") + "> Herkes hesap açıp kendi kurumunu kurabilsin</label>" +
         "</div><small>" + (kayitAcik
@@ -310,6 +310,11 @@ async function ayarlarEkraniCiz(kok) {
     '<section class="kart"><h3>Görünüm</h3>' +
     '<fieldset class="alan"><legend>Tema</legend><div class="secenekler" id="tema-secenekleri">' + temaSecenekleri + "</div></fieldset>" +
     '<p class="soluk kucuk-yazi">“Cihaza uy” seçiliyken telefonun ya da bilgisayarın gece modu açılınca uygulama da kararır.</p>' +
+    // Dil adları kendi dilinde yazar, çevrilmez (data-cevirme)
+    '<fieldset class="alan" style="margin-top:14px"><legend>Dil</legend><div class="secenekler" id="dil-secenekleri" data-cevirme>' +
+    DILLER.map((s) => '<label lang="' + s.deger + '"><input type="radio" name="dil" value="' + s.deger + '"' +
+      (s.deger === globalThis.SEYIR_DIL ? " checked" : "") + "> " + s.etiket + "</label>").join("") + "</div>" +
+    '<small>Yalnızca bu tarayıcıda geçerli. Tutanak belgeleri ve hazırlanan mesajlar Türkçe kalır.</small></fieldset>' +
     "</section>" +
 
     '<section class="kart"><h3>Yedekleme</h3>' +
@@ -351,6 +356,8 @@ async function ayarlarEkraniCiz(kok) {
   kurumKartiniBagla();
   if (sec("#yonetim-karti")) yonetimKartiniDoldur(sec("#yonetim-karti"));
   if (sec("#davet-karti")) davetKartiniDoldur(sec("#davet-karti"));
+
+  sec("#dil-secenekleri").onchange = (olay) => dilDegistir(olay.target.value);
 
   sec("#tema-secenekleri").onchange = (olay) => {
     temaSec(olay.target.value);

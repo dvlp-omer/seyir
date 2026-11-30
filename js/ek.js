@@ -66,7 +66,7 @@ function boyutYaz(bayt) {
   const b = Number(bayt) || 0;
   if (b < 1024) return b + " B";
   if (b < 1024 * 1024) return Math.round(b / 1024) + " KB";
-  return (b / (1024 * 1024)).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " MB";
+  return (b / (1024 * 1024)).toLocaleString((globalThis.SEYIR_YEREL || "tr-TR"), { maximumFractionDigits: 1 }) + " MB";
 }
 
 // Büyük fotoğraf küçültülsün mü? (GIF canlandırma kaybolmasın diye hariç)

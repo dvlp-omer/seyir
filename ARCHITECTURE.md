@@ -17,6 +17,7 @@ sıfır bağımlılık, derleme adımı yok.
 
 ```
 uygulama.html              Uygulamanın tek sayfası (/uygulama). Boş bir iskelet; içini JavaScript doldurur.
+basvuru.html               Herkese açık başvuru formu (/basvuru#anahtar); giriş gerektirmez (js/basvuru-sayfa.js)
 robots.txt, sitemap.xml    Arama motorları: ana sayfa (tanıtım) dizinlenir, uygulama dizinlenmez
 css/stil.css               Bütün görünüm: renk değişkenleri, açık/koyu tema, mobil, yazdırma
 manifest.webmanifest       "Ana ekrana ekle" için uygulama kimliği
@@ -31,6 +32,10 @@ js/
   yetki.js                 Roller ve yetkiler: Gizli / Görür / Düzenler, hazır roller (asıl denetim veritabanında)
   yedek.js                 Veri şeması + JSON dışa/içe aktarma
   tema.js                  Açık / koyu tema
+  dil.js                   Dil seçimi (Türkçe / English), tarih ve metin çeviri motoru (saf, testli)
+  dil-en.js                İngilizce sözlük ve kalıplar
+  ceviri.js                İngilizce seçiliyse ekrana çizilen metni çevirir (MutationObserver); Türkçede hiçbir şey yapmaz
+  basvuru.js               Başvuru formunun saf yardımcıları (denetim, bağlantı, süzme, CSV)
   kolaylik.js              Saf yardımcılar: taslak, sorumlu tahmini, .ics, arama, kısayollar
   arayuz.js                Ortak arayüz: form penceresi, arama, kısayollar, bildirim, tıklama eylemleri
   paylasim.js              Duyuruya fotoğraf / video ekleme ve Paylaş menüsü (kuralları: js/kisiler.js)
@@ -45,6 +50,7 @@ js/
     butce.js               Bütçe: gelir / gider, kalan, kategoriye göre dağılım (mantığı: js/butce.js)
     malzemeler.js          Malzeme (takım) / Envanter (şirket): sipariş → yolda → geldi, kimde, nerede (mantığı: js/malzeme.js)
     projeler.js            Projeler: durum, müşteri, teslim; ilerleme bağlı görevlerden (mantığı: js/proje.js)
+    basvurular.js          Başvurular (yalnızca yönetici): form ayarı, bağlantı, kabul / red, davet
     etkinlikler.js  duyuru.js  takim.js  ayarlar.js  giris.js
 
 supabase/schema.sql        Tablolar ve satır düzeyinde güvenlik kuralları
@@ -54,7 +60,7 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   302 test (Node'un kendi test aracı)
+testler/                   383 test (Node'un kendi test aracı)
 ```
 
 ## 2. Katmanlar

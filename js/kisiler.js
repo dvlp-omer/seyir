@@ -223,6 +223,25 @@ const VARSAYILAN_SABLONLAR = [
     metin: "Merhaba {ad}, kulübümüzden bir duyuru var: {link}" },
 ];
 
+// İngilizce arayüzde eklenen hazır şablonlar (js/dil.js). Değişken adları aynı kalır.
+const VARSAYILAN_SABLONLAR_EN = [
+  { ad: "Acceptance message", tur: "kabul",
+    metin: "Hi {ad}, you've been accepted to our training program, congratulations! 🎉\n\n" +
+      "Our welcome meeting: {tarih}, at {saat}. Place: {yer}. We'd love to see you there.\n\n" +
+      "Details: {link}" },
+  { ad: "Meeting invitation", tur: "davet",
+    metin: "Hi {ad}, you're invited to our meeting.\nDate: {tarih}, at {saat}\nPlace: {yer}\nCan you make it?" },
+  { ad: "Meeting reminder", tur: "hatirlatma",
+    metin: "Hi {ad}, a reminder: our next meeting is on {tarih}, at {saat}. Place: {yer}. See you there!" },
+  { ad: "General announcement", tur: "duyuru",
+    metin: "Hi {ad}, there's an announcement from our club: {link}" },
+];
+
+// Arayüz diline göre hazır şablonlar
+function varsayilanSablonlar() {
+  return globalThis.SEYIR_DIL === "en" ? VARSAYILAN_SABLONLAR_EN : VARSAYILAN_SABLONLAR;
+}
+
 // Şablondaki {değişken} yerlerini doldurur. Bilinmeyen {x} olduğu gibi kalır.
 // Değeri boş olan değişken de olduğu gibi kalır ki kullanıcı eksik olduğunu görsün.
 function sablonDoldur(metin, degerler = {}) {
@@ -419,7 +438,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     telefonNormallestir, telefonGoster, ilkAdTahmin, adSade,
     ayiriciBul, csvSatiriniBol, csvAyristir, htmlKisiDizisiOku, kisileriHazirla, kisileriCsvYap,
-    SABLON_DEGISKENLERI, SABLON_TURLERI, VARSAYILAN_SABLONLAR, sablonDoldur, eksikDegiskenler,
+    SABLON_DEGISKENLERI, SABLON_TURLERI, VARSAYILAN_SABLONLAR, VARSAYILAN_SABLONLAR_EN, varsayilanSablonlar, sablonDoldur, eksikDegiskenler,
     waLinki, waPaylasLinki, MEDYA_EN_FAZLA, MEDYA_EN_BUYUK_MB, baglantiDuzelt, baglantiyiEkle, medyaSuz, paylasimYolu, mobilCihazMi, paylasimIcerigi, panoyaGorselUygunMu,
     kampanyaHazirla, aliciMesaji, aliciIsaretle, kampanyaIlerleme,
     sonrakiToplantiCoz, tutanakKisileri, tutanaktanDegerler, etiketler, kisileriSuz,

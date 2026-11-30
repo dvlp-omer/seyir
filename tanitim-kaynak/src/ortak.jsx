@@ -1,11 +1,14 @@
 // Ortak küçük bileşenler: logo, kaydırınca belirme, ışıklı cam kart, sayaç, bölüm başlığı.
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, animate, useReducedMotion } from "framer-motion";
+import { DIL } from "./dil.js";
 
-// Adresler: tanıtım ana sayfada (/), uygulama /uygulama adresinde
-export const UYGULAMA = "/uygulama";
+// Adresler: tanıtım ana sayfada (/), uygulama /uygulama adresinde.
+// İngilizce sayfadan açılan uygulama da İngilizce açılır (?dil=en; js/dil.js tercihi saklar).
+const DIL_EKI = DIL === "en" ? "dil=en" : "";
+export const UYGULAMA = "/uygulama" + (DIL_EKI ? "?" + DIL_EKI : "");
 // Örnek mod: giriş yok, uydurma takım sekmede açılır (js/kolaylik.js > ornekModuMu)
-export const ORNEK = "/uygulama?ornek=1";
+export const ORNEK = "/uygulama?ornek=1" + (DIL_EKI ? "&" + DIL_EKI : "");
 export const KAYNAK_KOD = "https://github.com/dvlp-omer/seyir";
 export const LISANS = KAYNAK_KOD + "/blob/main/LICENSE.md";
 

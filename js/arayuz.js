@@ -167,7 +167,7 @@ function formHatasi(alanlar, degerler) {
     }
     // "en": alanın üst sınırı (ör. tutar alanında 1 milyar); verilmezse 100000
     if (alan.tur === "sayi" && (!Number.isInteger(deger) || deger < 0 || deger > (alan.en || 100000))) {
-      return '"' + alan.etiket + '" 0 ile ' + (alan.en || 100000).toLocaleString("tr-TR") + " arasında tam sayı olmalı.";
+      return '"' + alan.etiket + '" 0 ile ' + (alan.en || 100000).toLocaleString((globalThis.SEYIR_YEREL || "tr-TR")) + " arasında tam sayı olmalı.";
     }
   }
   return null;
@@ -185,7 +185,7 @@ function tarayiciDeposu() {
 
 function saatYaz(zaman) {
   const d = new Date(zaman);
-  const gun = d.toDateString() === new Date().toDateString() ? "bugün" : d.toLocaleDateString("tr-TR");
+  const gun = d.toDateString() === new Date().toDateString() ? "bugün" : d.toLocaleDateString((globalThis.SEYIR_YEREL || "tr-TR"));
   return gun + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
 

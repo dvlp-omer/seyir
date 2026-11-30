@@ -28,7 +28,7 @@ const SORULAR = [
     soru: t("Hesap açmadan deneyebilir miyim?", "Can I try it without an account?"),
     cevap: t(
       <>Evet. <a href={ORNEK}>Örnek takımla dene</a> düğmesi uydurma bir takımla dolu bir uygulama açar. Her şeyi kurcalayabilirsin; veriler yalnızca o sekmede durur, sekmeyi kapatınca silinir.</>,
-      <>Yes. <a href={ORNEK}>Try a sample team</a> opens the app filled with a made-up team. Click around freely; the data lives only in that tab and is deleted when you close it. Note that the app's interface is in Turkish for now.</>),
+      <>Yes. <a href={ORNEK}>Try a sample team</a> opens the app filled with a made-up team. Click around freely; the data lives only in that tab and is deleted when you close it. It opens in English; you can switch to Turkish under Settings → Appearance.</>),
   },
   {
     soru: t("Takımımızın verileri nerede duruyor, kim görebilir?", "Where is our team's data stored, and who can see it?"),

@@ -121,7 +121,7 @@ export function Hero() {
         </Belir>
         <Belir gecikme={0.3} as="p" className="mt-4 text-sm text-slate-500">
           {t("Hesap açmadan dene: uydurma bir takım açılır, sekmeyi kapatınca silinir.",
-            "No account needed: a made-up team opens and is deleted when you close the tab. The app itself is in Turkish for now.")}
+            "No account needed: a made-up team opens in English and is deleted when you close the tab.")}
         </Belir>
       </div>
 

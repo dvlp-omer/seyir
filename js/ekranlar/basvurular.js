@@ -66,7 +66,7 @@ function basvuruSatiriHtml(b) {
     '<div class="basvuru-bas"><h3>' + htmlKacis(ad) + "</h3>" +
     (b.alan ? '<span class="rozet">' + htmlKacis(b.alan) + "</span>" : "") +
     (b.durum !== "bekliyor" ? '<span class="rozet basvuru-durum-rozet">' + htmlKacis(basvuruDurumEtiketi(b.durum)) + "</span>" : "") +
-    '<span class="soluk kucuk-yazi basvuru-zaman" title="' + htmlKacis(new Date(b.olusturma).toLocaleString("tr-TR")) + '">' + htmlKacis(gecenSure(b.olusturma)) + "</span></div>" +
+    '<span class="soluk kucuk-yazi basvuru-zaman" title="' + htmlKacis(new Date(b.olusturma).toLocaleString((globalThis.SEYIR_YEREL || "tr-TR"))) + '">' + htmlKacis(gecenSure(b.olusturma)) + "</span></div>" +
     '<p class="basvuru-iletisim">' + iletisim + "</p>" +
     (b.mesaj ? '<p class="basvuru-mesaj">' + htmlKacis(b.mesaj) + "</p>" : "") +
     (b.yonetici_notu ? '<p class="basvuru-not"><b>Not:</b> ' + htmlKacis(b.yonetici_notu) + "</p>" : "") +
