@@ -22,6 +22,8 @@ const GECMIS_TABLO_ADLARI = {
   butce_kalemleri: "Bütçe kalemi",
   malzemeler: (s) => buyukHarfle(s("malzeme_kucuk")),
   projeler: "Proje",
+  talepler: "Talep",
+  proje_butceleri: "Proje bütçesi",
   takim_rolleri: "Rol",
 };
 
@@ -41,6 +43,7 @@ const GECMIS_ALAN_ADLARI = {
   kategori: "kategori", odeyen: "ödeyen", paydas_id: "sponsor / müşteri", malzeme_id: "malzeme", adet: "adet", birim_fiyat: "birim fiyat",
   tedarikci: "tedarikçi", konum: "konum", siparis_tarihi: "sipariş tarihi", beklenen_tarih: "beklenen tarih", baslangic: "başlangıç",
   bitis: "teslim tarihi", rol: "rol", yetkiler: "yetkiler", numara: "numara", katilimcilar: "katılımcılar", toplanti_tarihi: "toplantı tarihi",
+  gerekli_tarih: "gerekli tarih", karar_notu: "karar notu", karar_veren_ad: "karar veren", karar_zamani: "karar zamanı", butce_kalem_id: "bütçe kalemi",
 };
 
 function buyukHarfle(metin) {
@@ -122,6 +125,7 @@ const GECMIS_EKRANI = {
   uyeler: "takim", gorevler: "gorevler", son_tarihler: "tarihler", toplantilar: "toplantilar", etkinlikler: "etkinlikler",
   tutanaklar: "tutanaklar", kisiler: "kisiler", sablonlar: "mesajlar", kampanyalar: "mesajlar", paydaslar: "paydaslar",
   butce_kalemleri: "butce", malzemeler: "malzemeler", projeler: "projeler", takim_rolleri: "ayarlar",
+  talepler: "talepler", proje_butceleri: "butce",
 };
 
 if (typeof module !== "undefined") {

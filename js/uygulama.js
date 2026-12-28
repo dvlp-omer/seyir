@@ -120,7 +120,7 @@ const MENU_GRUPLARI = [
   { baslik: "Planlama", ekranlar: ["gorevler", "projeler", "tarihler", "takvim"] },
   { baslik: "Toplantı ve etkinlik", ekranlar: ["toplantilar", "tutanaklar", "etkinlikler"] },
   { baslik: "İletişim", ekranlar: ["kisiler", "mesajlar", "duyuru"] },
-  { baslik: "Kaynaklar", ekranlar: ["paydaslar", "butce", "malzemeler"] },
+  { baslik: "Kaynaklar", ekranlar: ["paydaslar", "butce", "talepler", "malzemeler"] },
   { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "basvurular", "gecmis", "ayarlar"] },
 ];
 const ALT_CUBUK = ["ozet", "gorevler", "takvim", "tutanaklar"];
@@ -290,7 +290,7 @@ async function ekraniCiz() {
   try {
     await EKRANLAR[ad].ciz(kok);
     // Bu sekmede yalnızca görme yetkisi varsa üstte not (kaydetmeyi veritabanı zaten reddeder)
-    if (durum.yetki && durum.yetki.sekmeler[ad] === "gorur" && YETKI_SEKMELERI.includes(ad)) {
+    if (durum.yetki && durum.yetki.sekmeler[ad] === "gorur" && ad !== "talepler" && YETKI_SEKMELERI.includes(ad)) {
       kok.insertAdjacentHTML("afterbegin", '<p class="bilgi-kutusu salt-okunur-not" role="note"><b>Yalnızca görme yetkin var.</b> ' +
         "Bu sekmedeki kayıtları görebilirsin ama değişiklikler kaydedilmez. Yetki için takım yöneticine yaz.</p>");
     }

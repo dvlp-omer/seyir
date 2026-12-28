@@ -6,6 +6,7 @@
      duzenler : okunur ve değiştirilir
    Takımda bir "temel" rol vardır (Üye / Çalışan): herkes onu alır. Kişiye
    atanan roller bunun üstüne eklenir; bir sekme için EN GENİŞ yetki geçerlidir.
+   Talepler sekmesinde "gorur" talep açabilir ve yalnızca kendininkileri görür; "duzenler" karar verir.
    Yönetici (takımı kuran, kurulum yöneticisi ya da yönetici yapılan) her şeyi düzenler.
    Takımda roller henüz kurulmadıysa herkes her şeyi düzenler (eski davranış).
 
@@ -20,7 +21,7 @@ const YETKI_ETIKETLERI = { gizli: "Gizli", gorur: "Görür", duzenler: "Düzenle
 
 // Yetkiye bağlı sekmeler (Özet ve Ayarlar hep açık: herkes görür, kendi içinde ayrıca denetlenir)
 const YETKI_SEKMELERI = ["gorevler", "projeler", "tarihler", "takvim", "toplantilar", "tutanaklar", "etkinlikler",
-  "kisiler", "paydaslar", "butce", "malzemeler", "mesajlar", "duyuru", "takim"];
+  "kisiler", "paydaslar", "butce", "talepler", "malzemeler", "mesajlar", "duyuru", "takim"];
 const HEP_ACIK = ["ozet", "ayarlar"];
 
 // Veritabanı tablosu -> o tabloyu yöneten sekme (SQL'deki eşlemeyle aynı; testli).
@@ -29,6 +30,7 @@ const TABLO_SEKMESI = {
   uyeler: "takim", gorevler: "gorevler", son_tarihler: "tarihler", toplantilar: "toplantilar",
   etkinlikler: "etkinlikler", tutanaklar: "tutanaklar", kisiler: "kisiler", sablonlar: "mesajlar", kampanyalar: "mesajlar",
   paydaslar: "paydaslar", butce_kalemleri: "butce", malzemeler: "malzemeler", projeler: "projeler",
+  talepler: "talepler", proje_butceleri: "butce",
 };
 
 function yetkileriTemizle(yetkiler) {
@@ -100,7 +102,7 @@ function hazirRoller(tur) {
     { ad: sirket ? "İletişim sorumlusu" : "İletişim sorumlusu", temel: false,
       yetkiler: { kisiler: "duzenler", mesajlar: "duzenler", duyuru: "duzenler", paydaslar: "duzenler" } },
     { ad: sirket ? "Finans sorumlusu" : "Sayman", temel: false,
-      yetkiler: { butce: "duzenler", paydaslar: "gorur" } },
+      yetkiler: { butce: "duzenler", talepler: "duzenler", paydaslar: "gorur" } },
   ];
 }
 

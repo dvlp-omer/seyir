@@ -51,6 +51,7 @@ js/
     yonetim.js             Ayarlar > Roller ve yetkiler: rol × sekme tablosu, kişilere rol (mantığı: js/yetki.js)
     paydaslar.js           Sponsorlar (takım) / Müşteriler (şirket): aşama, tutar, sonraki adım (mantığı: js/paydas.js)
     butce.js               Bütçe: gelir / gider, kalan, kategoriye göre dağılım (mantığı: js/butce.js)
+    talepler.js            Talepler: harcama / satın alma onayı (mantığı: js/talep.js; kurallar: schema.sql > 19. bölüm)
     malzemeler.js          Malzeme (takım) / Envanter (şirket): sipariş → yolda → geldi, kimde, nerede (mantığı: js/malzeme.js)
     projeler.js            Projeler: durum, müşteri, teslim; ilerleme bağlı görevlerden (mantığı: js/proje.js)
     basvurular.js          Başvurular (yalnızca yönetici): form ayarı, bağlantı, kabul / red, davet
@@ -63,8 +64,8 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   396 test (Node'un kendi test aracı)
-arayuz-testleri/           40 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
+testler/                   404 test (Node'un kendi test aracı)
+arayuz-testleri/           45 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
 ```
 
 ## 2. Katmanlar

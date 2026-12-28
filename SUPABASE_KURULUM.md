@@ -111,6 +111,9 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >
 > Kaydı herkese açacaksan bu bölümün altındaki "Confirm email" ayarı **açık** olmalı: yoksa biri
 > başkasının e-postasıyla hesap açıp ona gelen daveti alabilir.
+>
+> - [supabase/guncelleme-talepler.sql](supabase/guncelleme-talepler.sql): talepler ve onay, planlanan proje bütçesi. Uygulamanın bu sürümünden ÖNCE çalıştır.
+>   Başvuru dosyasından sonra çalıştır. Onay yetkisini Ayarlar → Roller'de “Talepler: Düzenler” ile verirsin.
 
 Dosya tekrar çalıştırılabilir; var olan veriyi silmez.
 

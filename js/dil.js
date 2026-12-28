@@ -126,7 +126,7 @@ function metniCevir(metin, sozluk, kaliplar = [], korunan = null) {
    sözlükte geçse de çevrilmez. Seçenek değerleri (kategori, tür, durum, aşama, etiket) BİLEREK yok:
    onlar uygulamanın kendi sözcükleridir ve çevrilmelidir. */
 const KULLANICI_ALANLARI = ["ad", "baslik", "aciklama", "notlar", "metin", "yer", "ilk_ad", "tedarikci", "konum", "odeyen",
-  "sonraki_adim", "ilgili", "iletisim", "gundem", "kararlar", "numara", "kurum", "alt_baslik", "mesaj", "yonetici_notu", "okul", "alan"];
+  "sonraki_adim", "ilgili", "iletisim", "gundem", "kararlar", "numara", "kurum", "alt_baslik", "mesaj", "yonetici_notu", "karar_notu", "talep_eden_ad", "karar_veren_ad", "okul", "alan"];
 
 function kullaniciMetinleri(kayitlar) {
   const sonuc = [];

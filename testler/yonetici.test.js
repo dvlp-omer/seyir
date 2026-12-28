@@ -80,6 +80,13 @@ test("örnek şirket: hangi gün açılırsa açılsın dolu ve tutarlı", async
     }
     for (const p of projeler) assert.ok(!p.paydas_id || idler(musteriler).has(p.paydas_id), p.ad);
     for (const k of butce) assert.ok(kategoriler("sirket").includes(k.kategori), k.kategori);
+    // Talepler: onaylananın gideri bütçede; planlardan biri aşılmış
+    const talepler = await oku("talepler");
+    assert.deepEqual(talepler.map((t) => t.durum).sort(), ["bekliyor", "bekliyor", "onaylandi", "reddedildi"]);
+    const onayli = talepler.find((t) => t.durum === "onaylandi");
+    assert.equal(butce.find((k) => k.id === onayli.butce_kalem_id).tutar, onayli.tutar);
+    const planlar = projeButceleri(projeler, await oku("proje_butceleri"), butce);
+    assert.deepEqual(planlar.map((b) => b.asildi), [true, false, false]);
     for (const k of await oku("kisiler")) assert.match(k.telefon, /^9050000000\d\d$/);
   }
 });

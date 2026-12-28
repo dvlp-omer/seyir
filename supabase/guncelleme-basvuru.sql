@@ -67,7 +67,7 @@ insert into basvuru_gizli (id) values (true) on conflict (id) do nothing;
 
 -- Bildirim türlerine "basvuru" (yöneticiye: yeni başvuru geldi) eklenir
 alter table bildirimler drop constraint if exists bildirimler_tur_check;
-alter table bildirimler add constraint bildirimler_tur_check check (tur in ('gorev', 'davet', 'rol', 'bahsetme', 'yorum', 'basvuru'));
+alter table bildirimler add constraint bildirimler_tur_check check (tur in ('gorev', 'davet', 'rol', 'bahsetme', 'yorum', 'basvuru', 'talep'));
 
 -- ---- Herkese açık iki fonksiyon (giriş gerekmez) ----
 -- Formun gösterilecek bilgisi. Kapalıysa ya da anahtar yanlışsa boş döner (ikisi ayırt edilmez).

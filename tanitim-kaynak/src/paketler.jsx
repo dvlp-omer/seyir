@@ -30,6 +30,7 @@ const PAKETLER = [
       t("Ekip, çalışan, yönetici", "Team, employee, manager"),
       t("Müşteriler: aday → görüşme → anlaşıldı", "Customers: lead → meeting → closed"),
       t("Yönetici özeti: para, riskli projeler, sıradaki adımlar", "Executive summary: money, projects at risk, next steps"),
+      t("Harcama onayı: talep → onay → bütçe", "Expense approval: request → approve → budget"),
       t("Projeler: teslim tarihi, görevlerden ilerleme", "Projects: due dates, progress from tasks"),
       t("Envanter: kimde, nerede, ne zaman gelecek", "Inventory: who has it, where, when it arrives"),
       t("Bütçe ve finans sorumlusu rolü", "Budget and a finance role"),

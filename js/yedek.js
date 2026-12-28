@@ -80,7 +80,7 @@ const YEDEK_SEMASI = {
   // Bütçe (js/butce.js)
   butce_kalemleri: {
     takim_id: "metin!", tur: ["gider", "gelir"], baslik: "metin!", tutar: "sayi", kategori: "metin",
-    tarih: "tarih", odeyen: "metin", aciklama: "metin", paydas_id: "metin", malzeme_id: "metin?",
+    tarih: "tarih", odeyen: "metin", aciklama: "metin", paydas_id: "metin", malzeme_id: "metin?", proje_id: "metin?",
   },
   // Projeler (js/proje.js)
   projeler: {
@@ -93,6 +93,14 @@ const YEDEK_SEMASI = {
     durum: ["lazim", "siparis", "yolda", "geldi", "kullanimda", "arizali"], tedarikci: "metin", sorumlu_id: "metin",
     konum: "metin", siparis_tarihi: "tarih", beklenen_tarih: "tarih", aciklama: "metin",
   },
+  // Talepler (js/talep.js). Buluta geri YÜKLENMEZ (aşağıda yedekYukle)
+  talepler: {
+    takim_id: "metin!", tur: ["harcama", "satin_alma"], baslik: "metin!", tutar: "sayi", kategori: "metin", proje_id: "metin",
+    gerekli_tarih: "tarih", aciklama: "metin", durum: ["bekliyor", "onaylandi", "reddedildi", "geri_cekildi"],
+    talep_eden_id: "metin", talep_eden_ad: "metin", karar_veren_ad: "metin", karar_notu: "metin", karar_zamani: "metin", butce_kalem_id: "metin",
+  },
+  // Projelerin planlanan bütçesi (js/butce.js > projeButceleri)
+  proje_butceleri: { takim_id: "metin!", proje_id: "metin!", tutar: "sayi" },
 };
 
 const metinMi = (deger) => typeof deger === "string" && deger.length <= YEDEK_METIN_SINIRI;
@@ -251,11 +259,18 @@ async function yedekOlustur(depo) {
    - Kayıtlar KENDİ kimlikleriyle eklenir; aralarındaki bağlar korunur.
    - Depoda aynı kimlikle kayıt varsa DOKUNULMAZ (atlanır). Yani içe aktarma
      hiçbir şeyin üzerine yazmaz ve aynı dosyayı iki kez yüklemek zararsızdır.
-   - KOLEKSIYONLAR listesi "takimlar" ile başlar; önce takımlar eklenir. */
+   - KOLEKSIYONLAR listesi "takimlar" ile başlar; önce takımlar eklenir.
+   - Talepler buluta yüklenmez: veritabanı her yeni talebi "bekliyor" açar; onaylanmış eski bir
+     talep yeniden onaya düşer, onaylanınca gider ikinci kez yazılırdı. Sayısı "alinmayan"da döner. */
 async function yedekYukle(depo, veriler) {
   let eklenen = 0;
   let atlanan = 0;
+  let alinmayan = 0;
   for (const koleksiyon of KOLEKSIYONLAR) {
+    if (koleksiyon === "talepler" && depo.tur === "supabase") {
+      alinmayan += veriler[koleksiyon].length;
+      continue;
+    }
     for (const kayit of veriler[koleksiyon]) {
       if (await depo.oku(koleksiyon, kayit.id)) {
         atlanan++;
@@ -265,7 +280,7 @@ async function yedekYukle(depo, veriler) {
       }
     }
   }
-  return { eklenen: eklenen, atlanan: atlanan };
+  return { eklenen: eklenen, atlanan: atlanan, alinmayan: alinmayan };
 }
 
 if (typeof module !== "undefined") {

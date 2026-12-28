@@ -139,6 +139,39 @@ async function ornekSirketYukle(depo, bugunTarihi) {
     });
   }
 
+  // Projeye bağlı giderler ve planlanan bütçeler: biri planını aşmış, biri rahat (toplamı değiştirmez)
+  const butce = await depo.listele("butce_kalemleri", ortak);
+  const bagla = async (kategori, fark, projeId) => {
+    const kalem = butce.find((k) => k.kategori === kategori && k.tarih === gun(fark));
+    await depo.guncelle("butce_kalemleri", kalem.id, { proje_id: projeId });
+    return kalem;
+  };
+  await bagla("Personel", -10, proje.lojistik);
+  await bagla("Personel", -41, proje.lojistik);
+  await bagla("Personel", -72, proje.klinik);
+  const reklam = await bagla("Pazarlama", -13, proje.mobilya);
+  for (const [projeId, tutar] of [[proje.lojistik, 120000], [proje.klinik, 30000], [proje.mobilya, 60000]]) {
+    await depo.ekle("proje_butceleri", { ...ortak, proje_id: projeId, tutar });
+  }
+
+  // Talepler: ikisi onay bekliyor; biri onaylanmış (gideri bütçede), biri reddedilmiş
+  const an = (fark) => gun(fark) + "T09:00:00.000Z";
+  for (const [tur, baslik, tutar, kategori, projeId, kimden, acildi, gerekli, aciklama, sonuc] of [
+    ["satin_alma", O("Test telefonu (2 adet)", "Test phones (2 pcs)"), 18000, "Donanım", proje.lojistik, "Onur Tekin", -2, 3,
+      O("Portalın kabul testinde iki farklı ekran boyutu gerekiyor.", "The portal acceptance test needs two different screen sizes."), null],
+    ["harcama", O("Kullanılabilirlik testi katılımcıları", "Usability test participants"), 6500, "Diğer", proje.mobilya, "Buse Yalın", -1, 9, "", null],
+    ["harcama", O("Reklam kampanyası", "Ad campaign"), 7500, "Pazarlama", proje.mobilya, "Derya Ateş", -15, null, "",
+      { durum: "onaylandi", karar_notu: "", karar_zamani: an(-13), butce_kalem_id: reklam.id }],
+    ["satin_alma", O("İkinci toplantı ekranı", "Second meeting room screen"), 27000, "Donanım", "", "Kerem Doğan", -21, null, "",
+      { durum: "reddedildi", karar_notu: O("Bu çeyrekte gerekli değil, yılbaşından sonra bakalım.", "Not needed this quarter, let's revisit next year."), karar_zamani: an(-20), butce_kalem_id: "" }],
+  ]) {
+    await depo.ekle("talepler", {
+      ...ortak, tur, baslik, tutar, kategori, proje_id: projeId, talep_eden_id: "", talep_eden_ad: kimden, olusturma: an(acildi),
+      gerekli_tarih: gerekli === null ? "" : gun(gerekli), aciklama,
+      ...(sonuc ? { ...sonuc, karar_veren_ad: "Selin Acar" } : { durum: "bekliyor", karar_veren_ad: "", karar_notu: "", karar_zamani: "", butce_kalem_id: "" }),
+    });
+  }
+
   // Envanter
   for (const [ad, adet, fiyat, durumu, sorumlu, konum, beklenen] of [
     [O("Dizüstü bilgisayar", "Laptop"), 5, 34000, "kullanimda", kim.onur, O("Ofis", "Office"), null],

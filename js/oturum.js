@@ -74,6 +74,10 @@ OTURUM_HATALARI["EK_YOLU_GECERSIZ"] = "Dosya bu kayda bağlanamadı.";
 // Başvuru formu (schema.sql > 18. bölüm)
 OTURUM_HATALARI["FORM_YOK"] = "Önce başvuru formunu kaydet.";
 OTURUM_HATALARI["BASVURU_KARAR"] = "Geçersiz karar.";
+OTURUM_HATALARI["KENDI_TALEBIN"] = "Kendi talebine karar veremezsin.";
+OTURUM_HATALARI["TALEP_KAPANDI"] = "Bu talep zaten sonuçlanmış. Pencereyi kapatıp listeye yeniden bak.";
+OTURUM_HATALARI["TALEP_DEGISTI"] = "Talep, sen baktıktan sonra değiştirildi. Pencereyi kapatıp güncel hâline yeniden bak.";
+OTURUM_HATALARI["NEDEN_GEREKLI"] = "Reddederken neden yazmalısın.";
 
 // Storage'ın hata mesajları (yükleme / indirme / silme)
 function depoHatasiCevir(ham, durumKodu) {
@@ -553,6 +557,17 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
 
     async basvuruSil(id) {
       await gonder("/rest/v1/basvurular?id=eq." + Number(id), null, await this.jeton(), "DELETE");
+    },
+
+    /* ---- Talepler (schema.sql > 19. bölüm) ----
+       Karar yalnızca bu fonksiyonla verilir. gorulenSurum: ekranda görülen hâl; o arada değiştiyse TALEP_DEGISTI. */
+    async talepKarari(id, karar, not, gorulenSurum) {
+      await gonder("/rest/v1/rpc/talep_karari",
+        { talep_kimligi: id, karar, karar_aciklamasi: not || "", beklenen_surum: gorulenSurum }, await this.jeton());
+    },
+
+    async talepGeriCek(id) {
+      await gonder("/rest/v1/rpc/talep_geri_cek", { talep_kimligi: id }, await this.jeton());
     },
 
     /* ---- Roller ve yetkiler (schema.sql > 8. bölüm) ----

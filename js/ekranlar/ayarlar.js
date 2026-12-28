@@ -41,10 +41,11 @@ async function yedektenYukle(dosya) {
     "İçe aktarılsın mı? Var olan kayıtların hiçbiri değiştirilmez ya da silinmez; yalnızca eksik olanlar eklenir.");
   if (!onay) return;
 
-  const { eklenen, atlanan } = await yedekYukle(durum.depo, sonuc.veriler);
+  const { eklenen, atlanan, alinmayan } = await yedekYukle(durum.depo, sonuc.veriler);
   await takimlariYukle();
   await yenile();
-  bildir(eklenen + " kayıt eklendi" + (atlanan ? ", " + atlanan + " kayıt zaten vardı" : ""));
+  bildir(eklenen + " kayıt eklendi" + (atlanan ? ", " + atlanan + " kayıt zaten vardı" : "") +
+    (alinmayan ? ", " + alinmayan + " talep alınmadı" : ""));
 }
 
 /* ---------- Erişim (yalnızca Supabase) ----------

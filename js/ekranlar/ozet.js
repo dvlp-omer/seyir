@@ -15,10 +15,11 @@ const OZET_GUN_SAYISI = 7;
 async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
   if (kurumAyarlari(durum.takim).tur !== "sirket") return "";
   const oku = (koleksiyon, ekran) => (rapordaMi(ekran) ? takimKayitlari(koleksiyon).catch(() => []) : Promise.resolve([]));
-  const [projeler, musteriler, butce] = await Promise.all([
+  const [projeler, musteriler, butce, talepler, planlar] = await Promise.all([
     oku("projeler", "projeler"), oku("paydaslar", "paydaslar"), oku("butce_kalemleri", "butce"),
+    oku("talepler", "talepler"), oku("proje_butceleri", "butce"),
   ]);
-  if (!projeler.length && !musteriler.length && !butce.length) return "";
+  if (!projeler.length && !musteriler.length && !butce.length && !talepler.length) return "";
 
   const kutu = (ekran, baslik, deger, alt, uyari) =>
     '<button type="button" class="yonetici-kutu' + (uyari ? " uyari" : "") + '" data-eylem="git" data-id="' + ekran + '">' +
@@ -32,7 +33,16 @@ async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
   const musteri = paydasOzeti(musteriler);
   const surecteki = SURECTEKI.reduce((toplam, asama) => toplam + musteri.sayilar[asama], 0);
 
+  const bekleyen = talepOzeti(talepler).bekleyen;
+  const butceler = projeButceleri(projeler, planlar, butce);
+  const butceNotu = (p) => {
+    const b = butceler.find((x) => x.proje.id === p.id);
+    return b && b.plan ? '<small' + (b.asildi ? ' class="gecikti-yazi"' : "") + ">Bütçe: %" + b.yuzde + " harcandı" + (b.asildi ? ", aşıldı" : "") + "</small>" : "";
+  };
+
   const kutular = [
+    // Onay yetkisi olmayan kendi bekleyen taleplerini Talepler ekranında görür
+    bekleyen.sayi && talepOnaylayabilirMi() ? kutu("talepler", "Onay bekleyen", bekleyen.sayi, "Toplam " + lira(bekleyen.tutar), true) : "",
     rapordaMi("butce") ? kutu("butce", "Son 30 günde kalan", lira(para.simdi.kalan), "Önceki 30 gün: " + lira(para.onceki.kalan), para.simdi.kalan < 0) : "",
     rapordaMi("projeler") ? kutu("projeler", "Açık proje", saglik.length, sorunlu ? sorunlu + " tanesi riskli ya da gecikmiş" : "Hepsi zamanında", sorunlu) : "",
     rapordaMi("gorevler") ? kutu("gorevler", "Geciken iş", geciken, geciken ? "Görevler ve son tarihler" : "Geciken yok", geciken) : "",
@@ -47,7 +57,7 @@ async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
           '<span class="saglik-ad"><b>' + htmlKacis(s.proje.ad) + "</b><small>" + htmlKacis(musteriAdi(s.proje.paydas_id)) + "</small></span>" +
           '<span class="saglik-ilerleme"><span class="yuk-cubuk" aria-hidden="true"><span style="width:' + s.yuzde + '%"></span></span><small>%' + s.yuzde + "</small></span>" +
           '<span class="saglik-durum"><span class="rozet ' + bilgi.rozet + '">' + bilgi.etiket + "</span><small>" +
-          (s.neden || (s.proje.bitis ? tarihYaz(s.proje.bitis, false) : "")) + "</small></span></button></li>";
+          (s.neden || (s.proje.bitis ? tarihYaz(s.proje.bitis, false) : "")) + "</small>" + butceNotu(s.proje) + "</span></button></li>";
       }).join("") + "</ul></div>"
     : "";
   const adimlar = yaklasanAdimlar(musteriler, bugunTarihi).slice(0, 5);

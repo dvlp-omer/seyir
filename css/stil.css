@@ -1178,7 +1178,7 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .qr-baglanti { text-align: center; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 /* ---------- Yönetici özeti (şirket paketi; js/ekranlar/ozet.js) ---------- */
-.yonetici-kutular { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.yonetici-kutular { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
 .yonetici-kutu { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--cizgi); border-radius: var(--kose); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .yonetici-kutu:hover { background: var(--sutun); }
 .yonetici-kutu span, .yonetici-kutu small { font-size: 13px; color: var(--soluk); }
@@ -1202,4 +1202,18 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
   .yonetici-kutu b { font-size: 20px; }
   .saglik { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .saglik-durum { grid-column: 1 / -1; }
+}
+
+/* Talepler (js/ekranlar/talepler.js) ve proje bütçesi */
+.talep-satir { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 14px; border: 1px solid var(--cizgi); border-radius: var(--kose); background: var(--kart); }
+.talep-satir p { overflow-wrap: anywhere; }
+.talep-aciklama { white-space: pre-line; }
+.talep-yan { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.oran.asildi .oran-cubuk > span { background: var(--gecikti-y); }
+.saglik small.gecikti-yazi { color: var(--gecikti-y); font-weight: 600; }
+.proje-butce { margin-top: 16px; }
+@media (max-width: 700px) {
+  .paydas-ozet.talep-ozet { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .talep-ozet .sayi-kutu { padding: 10px 4px; }
+  .talep-ozet .sayi-kutu b { font-size: 17px; }
 }

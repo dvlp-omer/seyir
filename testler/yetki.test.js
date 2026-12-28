@@ -69,6 +69,8 @@ test("yetki sekmeleri kurum sekmeleriyle uyumlu; tablo eşlemesi veritabanıyla 
   for (const [tablo, sekme] of Object.entries(y.TABLO_SEKMESI)) {
     const dongude = sql.includes("('" + tablo + "', '" + sekme + "')");
     const kendiKurali = sql.replace(/\s+/g, " ").includes("on " + tablo + " for select to authenticated using (yetki_seviyesi(takim_id, '" + sekme + "') >= 1)");
+    // Talepler: "görür" yalnızca kendi talebini okur (ayrı kural; guvenlik.test.js'te denetlenir)
+    if (tablo === "talepler") { assert.match(sql, /create policy talepler_oku on talepler for select to authenticated\s+using \(yetki_seviyesi\(takim_id, 'talepler'\)/); continue; }
     assert.ok(dongude || kendiKurali, "SQL eşlemesinde yok: " + tablo + " -> " + sekme);
   }
 });

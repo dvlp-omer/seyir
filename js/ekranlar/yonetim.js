@@ -179,6 +179,7 @@ async function yonetimKartiniDoldur(kart) {
     '<div class="arac-cubugu" style="margin:12px 0 0"><button type="button" class="dugme ana" data-yonetim="kaydet">Yetkileri kaydet</button>' +
     '<button type="button" class="dugme" data-yonetim="rol-ekle">+ Rol ekle</button>' +
     '<span class="bosluk"></span><button type="button" class="dugme tehlike" data-yonetim="kaldir">Rolleri kaldır</button></div>' +
+    (sekmeler.includes("talepler") ? '<p class="soluk kucuk-yazi">Talepler sekmesinde “Görür” talep açabilir ve yalnızca kendininkileri görür; “Düzenler” hepsini görür ve karar verir.</p>' : "") +
     '<p class="form-hata" id="yonetim-hata" role="alert" hidden></p>' +
 
     '<h3 style="margin-top:22px">Kişiler ve roller</h3>' +

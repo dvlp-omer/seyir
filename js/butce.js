@@ -63,6 +63,17 @@ function kalemleriSirala(kalemler) {
     String(b.tarih || "").localeCompare(String(a.tarih || "")) || String(b.olusturma || "").localeCompare(String(a.olusturma || "")));
 }
 
+/* Projelerin planlanan bütçesi ile harcanan. Yalnızca planı ya da gideri olan projeler;
+   bütçesini aşan üstte, sonra kullanım yüzdesi yüksek olan. yuzde: plan yoksa null. */
+function projeButceleri(projeler, planlar, kalemler) {
+  return projeler.map((proje) => {
+    const plan = Number((planlar.find((b) => b.proje_id === proje.id) || {}).tutar) || 0;
+    const harcanan = butceOzeti(kalemler.filter((k) => k.proje_id === proje.id)).gider;
+    return { proje, plan, harcanan, fark: plan - harcanan, yuzde: plan ? Math.round((harcanan / plan) * 100) : null, asildi: plan > 0 && harcanan > plan };
+  }).filter((b) => b.plan || b.harcanan)
+    .sort((a, b) => (b.yuzde ?? -1) - (a.yuzde ?? -1) || a.proje.ad.localeCompare(b.proje.ad, "tr"));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { BUTCE_TURLERI, kategoriler, butceOzeti, kategoriDagilimi, sponsordanGelir, butcedeMi, kalemleriSirala };
+  module.exports = { BUTCE_TURLERI, kategoriler, butceOzeti, kategoriDagilimi, sponsordanGelir, butcedeMi, kalemleriSirala, projeButceleri };
 }

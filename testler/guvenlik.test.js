@@ -86,7 +86,7 @@ test("şema: takıma bağlı her tablo sekme yetkisine bağlı (okumak görür, 
   for (const { ad, govde } of tablolar) {
     // takim_uyelikleri: "yalnızca kendi üyeliğim"; takim_rolleri: okumak üye, yazmak yönetici (ayrı kurallar)
     // takim_davetleri: yalnızca takım yöneticisi (13. bölüm, aşağıdaki testte)
-    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar" || ad === "ekler" || ad === "basvurular" || ad === "basvuru_izleri") continue;
+    if (ad === "takim_uyelikleri" || ad === "takim_rolleri" || ad === "takim_davetleri" || ad === "islem_gecmisi" || ad === "canli_sinyal" || ad === "bildirimler" || ad === "yorumlar" || ad === "ekler" || ad === "basvurular" || ad === "basvuru_izleri" || ad === "talepler" || ad === "proje_butceleri") continue;
     if (!/^\s*takim_id\s+text not null/m.test(govde)) continue;
     // Ya 8. bölümdeki döngüde ya da kendi bloğunda açık kurallarla (ör. paydaslar, 9. bölüm)
     if (new RegExp("\\('" + ad + "', '\\w+'\\)").test(dongu)) continue;
@@ -371,10 +371,12 @@ test("şema: işlem geçmişi — her takım tablosunda tetikleyici, sekme eşle
   const basla = sema.indexOf("execute function islem_kaydet(%L)");
   const dongu = sema.slice(sema.lastIndexOf("select * from (values", basla), basla);
   const esleme = Object.fromEntries([...dongu.matchAll(/\('(\w+)', '(\w+)'\)/g)].map((e) => [e[1], e[2]]));
-  assert.deepEqual(esleme, { ...TABLO_SEKMESI, takim_rolleri: "yonetim" });
+  // 19. bölümün tabloları tetikleyicilerini kendi bloğunda kurar (aşağıdaki talepler testinde)
+  const { talepler, proje_butceleri, ...dongudekiler } = TABLO_SEKMESI;
+  assert.deepEqual(esleme, { ...dongudekiler, takim_rolleri: "yonetim" });
   // takim_id taşıyan her tablo (geçmişin kendisi ve üyelik/davet tabloları hariç) geçmişe yazılır
   for (const { ad, govde } of tablolar) {
-    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar", "ekler", "basvurular", "basvuru_izleri"].includes(ad)) continue;
+    if (!/^\s*takim_id\s+text not null/m.test(govde) || ["islem_gecmisi", "takim_uyelikleri", "takim_davetleri", "canli_sinyal", "bildirimler", "yorumlar", "ekler", "basvurular", "basvuru_izleri", "talepler", "proje_butceleri"].includes(ad)) continue;
     assert.ok(esleme[ad], ad + ": işlem geçmişine yazılmıyor");
   }
   assert.match(sema, /revoke all on islem_gecmisi from authenticated/);
@@ -508,4 +510,30 @@ test("şema: başvuru formu — ziyaretçi yalnızca formu okur ve gönderir; ki
   // Kabulde yalnızca bu takımın temel olmayan rolleri
   assert.match(fonk("basvuru_karari"), /where r\.takim_id = b\.takim_id and not r\.temel and r\.id = any/);
   assert.match(sema, /revoke all on function basvuru_istek_izi\(\) from public, anon, authenticated/);
+});
+
+test("veritabanı: talepler bloğu schema.sql ile guncelleme-talepler.sql'de aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-talepler.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- TALEPLER-BLOGU-BASI") + "-- TALEPLER-BLOGU-BASI".length, ham.indexOf("-- TALEPLER-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
+});
+
+test("şema: talepler — karar yalnızca fonksiyonla; kendi talebine karar yok; başlık geçmişten sızmaz; plan bütçe yetkisine bağlı", () => {
+  const karar = sema.match(/function talep_karari\([\s\S]*?\$\$;/)[0];
+  for (const kural of ["for update", "yetki_seviyesi(t.takim_id, 'talepler') < 2", "KENDI_TALEBIN", "TALEP_KAPANDI", "TALEP_DEGISTI", "NEDEN_GEREKLI"]) {
+    assert.ok(karar.includes(kural), kural);
+    assert.ok(karar.indexOf(kural) < karar.indexOf("insert into butce_kalemleri"), kural + " giderden önce denetlenmeli");
+  }
+  // İstemci durum / karar sütunlarını yazamaz, silemez
+  const yazilir = /grant update \(([^)]+)\) on talepler to authenticated/.exec(sema)[1].split(",").map((s) => s.trim());
+  assert.deepEqual(yazilir, ["tur", "baslik", "tutar", "kategori", "proje_id", "gerekli_tarih", "aciklama"]);
+  assert.doesNotMatch(sema, /grant [^;(]*delete[^;]* on (talepler|proje_butceleri)/);
+  assert.match(sema, /revoke all on talepler, proje_butceleri from authenticated/);
+  assert.match(sema, /on talepler for select to authenticated\s+using \(yetki_seviyesi\(takim_id, 'talepler'\) >= case when talep_eden_id = auth\.uid\(\) then 1 else 2 end\)/);
+  assert.match(sema, /create trigger islem_gecmisi after insert or update or delete on talepler for each row execute function islem_kaydet\('yonetim'\)/);
+  assert.match(sema, /create trigger canli_sinyal after insert or update or delete on talepler for each row execute function canli_sinyal_ver\('talepler'\)/);
+  for (const f of ["islem_kaydet", "canli_sinyal_ver"]) assert.match(sema, new RegExp("on proje_butceleri for each row execute function " + f + "\\('butce'\\)"));
+  assert.match(sema, /on proje_butceleri for select to authenticated\s+using \(yetki_seviyesi\(takim_id, 'butce'\) >= 1\)/);
+  assert.match(sema, /on proje_butceleri for insert to authenticated\s+with check \(yetki_seviyesi\(takim_id, 'butce'\) >= 2\)/);
 });

@@ -161,7 +161,7 @@ test("yedekYukle: aynı dosya ikinci kez yüklenince hiçbir şey eklenmez ya da
   await depo.guncelle("gorevler", "g1", { baslik: "Değişti" });
 
   const ikinci = await yedekYukle(depo, veriler);
-  assert.deepEqual(ikinci, { eklenen: 0, atlanan: 6 });
+  assert.deepEqual(ikinci, { eklenen: 0, atlanan: 6, alinmayan: 0 });
   assert.equal((await depo.oku("gorevler", "g1")).baslik, "Değişti"); // üzerine yazılmadı
 });
 
