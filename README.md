@@ -50,6 +50,7 @@ yıldızı yönü, küre ve yörünge şeridi de takımın etrafında döndüğ�
 | **WhatsApp mesajları** | Kaydedilebilir şablonlar (`{ad}`, `{tarih}`, `{saat}`, `{yer}`, `{link}`); kişileri süzüp seç, her biri için mesajı hazır açan **WhatsApp'ta aç** düğmesi, gönderildi işareti ve sayaç (12/72); her gönderim ayrı kayıt. Gruba duyuru: kopyala ya da WhatsApp'ta paylaş; bağlantı ve fotoğraf / video eklenebilir (telefonun Paylaş menüsüyle gider, dosyalar kaydedilmez). Resmî tutanaktan tek tıkla toplantı hatırlatması. Otomatik toplu gönderim **yok** (WhatsApp resmî olarak desteklemez). |
 | **Projeler** | Proje kartları: durum, müşteri / sponsor, teslim tarihi ve geri sayım; ilerleme projeye bağlı görevlerden kendiliğinden hesaplanır. Görev panosu projeye göre süzülür. |
 | **Sponsorlar / Müşteriler** | Kurumlarla ilişkiyi aşama aşama takip (Aday → İletişimde → Görüşme → Anlaşıldı / Olmadı), tutar, sonraki adım ve tarihi; geciken adımlar işaretli. Şirket paketinde “Müşteriler” adıyla görünür. |
+| **Yönetici özeti** | Şirket paketinde Özet ekranının üstünde: son 30 günde kalan para, geciken işler, görüşülen müşteri tutarı, projelerin sağlığı (gecikti / riskli / yolunda, nedeniyle) ve müşterilerde sıradaki adımlar. Yalnızca hesabın görebildiği sekmelerden hesaplanır. |
 | **Bütçe** | Gelir ve gider kalemleri, kalan bütçe, giderlerin kategoriye göre dağılımı, “ödeyen / fiş kimde” notu. Anlaşılan sponsor tek tıkla bütçeye gelir olarak eklenir. |
 | **Malzeme / Envanter** | Parçanın yolculuğu (İhtiyaç → Sipariş → Yolda → Geldi → Kullanımda / Arızalı), adet ve fiyat, tedarikçi, kimde ve nerede olduğu, geciken teslimler; tek tıkla sonraki duruma geçir, alınanı bütçeye gider olarak ekle. Şirket paketinde “Envanter” adıyla görünür. |
 | **Duyuru şablonu** | Toplantı daveti, özeti ya da hatırlatma için WhatsApp'a yapıştırılmaya hazır metin (yapay zekâ yok, düz şablon). Bağlantı ve fotoğraf / video eklenebilir. |
@@ -99,7 +100,7 @@ python -m http.server 8765
 Sonra tarayıcıda `http://localhost:8765/uygulama.html`.
 
 İlk açılışta **Örnek veriyle dene** düğmesi hayali bir takım yükler. Adresin
-sonuna `?ornek=1` eklersen (ör. `uygulama.html?ornek=1`) örnek takım kendiliğinden
+sonuna `?ornek=1` eklersen (şirket örneği için `?ornek=sirket`; ör. `uygulama.html?ornek=1`) örnek takım kendiliğinden
 yüklenir; demo bağlantısı olarak paylaşmak için kullanışlıdır.
 
 Veriler varsayılan olarak **tarayıcının localStorage alanında** durur: yalnızca
@@ -111,7 +112,7 @@ o tarayıcıda görünür. Arada bir **Ayarlar → Yedeği indir** ile yedek al.
 npm test
 ```
 
-390 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
+396 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
 yoklama, rapor, duyuru şablonları, iki veri deposu (aynı sözleşme testleri),
 giriş ve davetli kayıt, yedekleme, resmî tutanak (numara, atıf, not
 ayrıştırma, Word okuma/yazma), kişiler (telefon biçimi, CSV, HTML içe
@@ -264,7 +265,7 @@ Double-click `uygulama.html`, or serve the folder (needed for install / offline)
 python -m http.server 8765
 ```
 
-Data lives in the browser's **localStorage** by default. Append `?ornek=1` to
+Data lives in the browser's **localStorage** by default. Append `?ornek=1` (or `?ornek=sirket` for a sample company) to
 the URL to load a fictional demo team automatically.
 
 ### Tests
@@ -273,7 +274,7 @@ the URL to load a fictional demo team automatically.
 npm test
 ```
 
-390 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
+396 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
 including a static check of `schema.sql` (RLS enabled, a policy and no
 anonymous access on every table) and a scan for personal data in the repo.
 `npm run test:pdf` renders a fictional sample of the official minutes to PDF

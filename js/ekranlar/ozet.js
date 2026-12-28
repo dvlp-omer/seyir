@@ -5,9 +5,61 @@
      2) Görevler ne durumda?
      3) Önümüzdeki 7 günde (ve gecikmiş olarak) ne var?
    Yeni veri tutmaz; görevler ve son tarihlerden hesaplar.
+   Şirket paketinde en üstte "Yönetici özeti" gelir (js/yonetici.js): para, projelerin
+   sağlığı ve müşterilerde sıradaki adımlar. O zaman geri sayım kutusu gösterilmez.
    ========================================================================== */
 
 const OZET_GUN_SAYISI = 7;
+
+/* Yönetici özeti: yalnızca hesabın görebildiği sekmelerden. Hiç kayıt yoksa "" döner. */
+async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
+  if (kurumAyarlari(durum.takim).tur !== "sirket") return "";
+  const oku = (koleksiyon, ekran) => (rapordaMi(ekran) ? takimKayitlari(koleksiyon).catch(() => []) : Promise.resolve([]));
+  const [projeler, musteriler, butce] = await Promise.all([
+    oku("projeler", "projeler"), oku("paydaslar", "paydaslar"), oku("butce_kalemleri", "butce"),
+  ]);
+  if (!projeler.length && !musteriler.length && !butce.length) return "";
+
+  const kutu = (ekran, baslik, deger, alt, uyari) =>
+    '<button type="button" class="yonetici-kutu' + (uyari ? " uyari" : "") + '" data-eylem="git" data-id="' + ekran + '">' +
+    "<span>" + baslik + "</span><b>" + deger + "</b><small>" + alt + "</small></button>";
+  const lira = (sayi) => (sayi < 0 ? "−" : "") + (sayi ? tutarYaz(Math.abs(sayi)) : "₺0");
+
+  const saglik = projeSaglikListesi(projeler, gorevler, bugunTarihi);
+  const sorunlu = saglik.filter((s) => s.seviye === "gecikti" || s.seviye === "riskli").length;
+  const geciken = gorevSayilari(gorevler, bugunTarihi).geciken + sonTarihler.filter((t) => !t.tamamlandi && t.tarih < bugunTarihi).length;
+  const para = son30Gun(butce, bugunTarihi);
+  const musteri = paydasOzeti(musteriler);
+  const surecteki = SURECTEKI.reduce((toplam, asama) => toplam + musteri.sayilar[asama], 0);
+
+  const kutular = [
+    rapordaMi("butce") ? kutu("butce", "Son 30 günde kalan", lira(para.simdi.kalan), "Önceki 30 gün: " + lira(para.onceki.kalan), para.simdi.kalan < 0) : "",
+    rapordaMi("projeler") ? kutu("projeler", "Açık proje", saglik.length, sorunlu ? sorunlu + " tanesi riskli ya da gecikmiş" : "Hepsi zamanında", sorunlu) : "",
+    rapordaMi("gorevler") ? kutu("gorevler", "Geciken iş", geciken, geciken ? "Görevler ve son tarihler" : "Geciken yok", geciken) : "",
+    rapordaMi("paydaslar") ? kutu("paydaslar", "Görüşülen işler", lira(musteri.surecte), surecteki + " müşteriyle görüşülüyor") : "",
+  ].join("");
+
+  const musteriAdi = (id) => (musteriler.find((m) => m.id === id) || {}).ad || "";
+  const projeListesi = saglik.length
+    ? '<div><h4>Projelerin durumu</h4><ul class="saglik-liste">' + saglik.slice(0, 6).map((s) => {
+        const bilgi = PROJE_SAGLIGI[s.seviye];
+        return '<li><button type="button" class="saglik" data-eylem="git" data-id="projeler">' +
+          '<span class="saglik-ad"><b>' + htmlKacis(s.proje.ad) + "</b><small>" + htmlKacis(musteriAdi(s.proje.paydas_id)) + "</small></span>" +
+          '<span class="saglik-ilerleme"><span class="yuk-cubuk" aria-hidden="true"><span style="width:' + s.yuzde + '%"></span></span><small>%' + s.yuzde + "</small></span>" +
+          '<span class="saglik-durum"><span class="rozet ' + bilgi.rozet + '">' + bilgi.etiket + "</span><small>" +
+          (s.neden || (s.proje.bitis ? tarihYaz(s.proje.bitis, false) : "")) + "</small></span></button></li>";
+      }).join("") + "</ul></div>"
+    : "";
+  const adimlar = yaklasanAdimlar(musteriler, bugunTarihi).slice(0, 5);
+  const adimListesi = adimlar.length
+    ? '<div><h4>Müşterilerde sıradaki adım</h4><ul class="akis">' + adimlar.map((m) =>
+        "<li>" + kalanRozet(m.sonraki_tarih) + '<span class="ne">' + htmlKacis(m.sonraki_adim || m.ad) +
+        "<small>" + htmlKacis(m.ad) + (m.tutar ? " · " + tutarYaz(m.tutar) : "") + "</small></span></li>").join("") + "</ul></div>"
+    : "";
+
+  return '<section class="kart genis yonetici-ozeti"><h3>Yönetici özeti</h3><div class="yonetici-kutular">' + kutular + "</div>" +
+    (projeListesi || adimListesi ? '<div class="yonetici-alt">' + projeListesi + adimListesi + "</div>" : "") + "</section>";
+}
 
 async function ozetEkraniCiz(kok) {
   const [gorevler, sonTarihler, uyeler, toplantilar, etkinlikler] = await Promise.all([
@@ -109,7 +161,8 @@ async function ozetEkraniCiz(kok) {
       '<button class="dugme kucuk" data-eylem="git" data-id="tarihler">Son tarih ekle</button></div>'
     : "";
 
-  kok.innerHTML = '<div class="ozet-izgara">' + baslarken + oneCikan +
+  const yonetici = await yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi);
+  kok.innerHTML = '<div class="ozet-izgara">' + baslarken + (yonetici || oneCikan) +
     '<div class="ozet-sutun">' + gorevKarti + yukKarti + "</div>" +
     '<div class="ozet-sutun">' + akisKarti + bulusmaKarti + "</div></div>";
 

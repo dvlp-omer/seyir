@@ -1,13 +1,15 @@
 // "Takımlar ve şirketler için" bölümü: iki kurulum paketi (öğrenci takımı / şirket ekibi),
 // kurumun kendine uyarlaması (logo, renk, tutanak, sekmeler) ve rol × sekme yetkileri.
 // Uygulamadaki karşılıkları: js/kurum.js (paketler, sözcükler), js/yetki.js (roller).
-import { GraduationCap, Building2, Palette, ShieldCheck, Check } from "lucide-react";
-import { Belir, BolumBasligi, IsikliKart } from "./ortak.jsx";
+import { GraduationCap, Building2, Palette, ShieldCheck, Check, Play } from "lucide-react";
+import { Belir, BolumBasligi, IsikliKart, ORNEK, ORNEK_SIRKET } from "./ortak.jsx";
 import { t } from "./dil.js";
 
 const PAKETLER = [
   {
     ikon: GraduationCap,
+    demo: ORNEK,
+    demoYazi: t("Örnek takımla dene", "Try a sample team"),
     ad: t("Öğrenci takımı / kulüp", "Student team / club"),
     ozet: t("Teknofest ve yarışma takımları, öğrenci kulüpleri için.", "For competition teams and student clubs."),
     maddeler: [
@@ -20,11 +22,14 @@ const PAKETLER = [
   },
   {
     ikon: Building2,
+    demo: ORNEK_SIRKET,
+    demoYazi: t("Örnek şirketle dene", "Try a sample company"),
     ad: t("Şirket / ekip", "Company / team"),
     ozet: t("Küçük şirketler, ajanslar ve proje ekipleri için.", "For small companies, agencies and project teams."),
     maddeler: [
       t("Ekip, çalışan, yönetici", "Team, employee, manager"),
       t("Müşteriler: aday → görüşme → anlaşıldı", "Customers: lead → meeting → closed"),
+      t("Yönetici özeti: para, riskli projeler, sıradaki adımlar", "Executive summary: money, projects at risk, next steps"),
       t("Projeler: teslim tarihi, görevlerden ilerleme", "Projects: due dates, progress from tasks"),
       t("Envanter: kimde, nerede, ne zaman gelecek", "Inventory: who has it, where, when it arrives"),
       t("Bütçe ve finans sorumlusu rolü", "Budget and a finance role"),
@@ -70,6 +75,7 @@ export function Paketler() {
                 </li>
               ))}
             </ul>
+            <a href={p.demo} className="ikincil-dugme mt-7"><Play size={16} aria-hidden="true" /> {p.demoYazi}</a>
           </IsikliKart>
         ))}
       </div>

@@ -295,11 +295,19 @@ const ORNEK_ONEKI = "seyir-ornek:";
 function ornekModuMu(arama) {
   return new URLSearchParams(arama || "").has("ornek");
 }
+// ?ornek=sirket -> uydurma şirket (js/ornek-sirket.js); diğer her değer -> uydurma öğrenci takımı
+function ornekTuru(arama) {
+  return new URLSearchParams(arama || "").get("ornek") === "sirket" ? "sirket" : "takim";
+}
+// İki örnek aynı sekmede birbirine karışmasın diye ayrı ön ek
+function ornekOneki(arama) {
+  return ornekTuru(arama) === "sirket" ? "seyir-ornek-sirket:" : ORNEK_ONEKI;
+}
 
 if (typeof module !== "undefined") {
   module.exports = {
     sadelestir,
-    ORNEK_ONEKI, ornekModuMu,
+    ORNEK_ONEKI, ornekModuMu, ornekTuru, ornekOneki,
     TASLAK_ONEKI, TASLAK_OMRU_GUN, taslakAnahtari, taslakKaydet, taslakOku, taslakSil,
     sorumluBul,
     icsOlustur, takvimOlaylari, saatCoz,

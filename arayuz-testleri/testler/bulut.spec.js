@@ -112,6 +112,19 @@ test.describe("sınırlı yetki", () => {
     await expect(page.locator('#menu [data-ekran="ozet"]')).toHaveAttribute("aria-current", "page");
   });
 
+  test("yönetici özeti gizli sekmenin sayısını göstermez, verisini istemez", async ({ page, context }) => {
+    const sirket = { ...TAKIM, ayarlar: { tur: "sirket" } };
+    const rol = [{ ...roller[0], yetkiler: { gorevler: "gorur", projeler: "gorur" } }];
+    const bulut = await bulutKur(context, {
+      tablolar: { takimlar: [sirket], gorevler: [{ ...GOREV }], takim_rolleri: rol, projeler: [{ id: "p1", takim_id: "t1", ad: "Portal", durum: "devam", baslangic: "", bitis: "", paydas_id: "" }] },
+      rpc: { yetkilerim },
+    });
+    await girisYap(page);
+    await expect(page.locator(".yonetici-ozeti")).toContainText("Portal");
+    await expect(page.locator(".yonetici-kutu")).toHaveCount(2);
+    expect(bulut.istekler.filter((i) => /butce_kalemleri|paydaslar/.test(i.yol))).toEqual([]);
+  });
+
   test("yalnızca görme yetkisi varken değişiklik kaydolmaz ve nedeni yazılır", async ({ page, context }) => {
     const bulut = await bulutKur(context, { tablolar: { ...tablolar(), takim_rolleri: roller }, rpc: { yetkilerim }, yazmaRed: ["gorevler"] });
     await girisYap(page);

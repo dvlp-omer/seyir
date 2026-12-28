@@ -1,0 +1,166 @@
+/* ==========================================================================
+   ÖRNEK ŞİRKET (demo: /uygulama?ornek=sirket)
+   js/ornek-veri.js'in şirket paketi için olanı: uydurma bir dijital ajans.
+   Müşterileri, projeleri, ekibi, bütçesi ve envanteriyle dolu gelir.
+   Şirket, kişi ve müşteri adlarının HEPSİ uydurmadır; telefonlar bilerek
+   kullanılmayan "0500 000 00 xx" aralığındandır.
+   Tarihler bugüne göre hesaplanır. Projeler yönetici özetindeki dört durumu da
+   gösterecek biçimde kuruldu: gecikti, riskli, yolunda, beklemede (js/yonetici.js).
+   ========================================================================== */
+
+async function ornekSirketYukle(depo, bugunTarihi) {
+  const O = (tr, en) => (globalThis.SEYIR_DIL === "en" ? en : tr);
+  const gun = (fark) => gunEkle(bugunTarihi, fark);
+  const takim = await depo.ekle("takimlar", {
+    ad: O("Örnek Dijital Ajans", "Sample Digital Agency"),
+    ayarlar: kurumAyarlariniBirlestir(paketVarsayilani("sirket"), { renk: "#1d4f91" }),
+  });
+  const ortak = { takim_id: takim.id };
+
+  // Çalışanlar
+  const kim = {};
+  for (const [kisa, ad, rol] of [
+    ["selin", "Selin Acar", "kaptan"], ["kerem", "Kerem Doğan", "uye"], ["buse", "Buse Yalın", "uye"],
+    ["onur", "Onur Tekin", "uye"], ["derya", "Derya Ateş", "uye"],
+  ]) kim[kisa] = (await depo.ekle("uyeler", { ...ortak, ad, rol })).id;
+
+  // Müşteriler
+  const musteri = {};
+  for (const [kisa, ad, asama, tutar, adim, adimGunu] of [
+    ["lojistik", O("Örnek Lojistik", "Sample Logistics"), "anlasildi", 240000, "", 0],
+    ["klinik", O("Örnek Diş Kliniği", "Sample Dental Clinic"), "anlasildi", 95000, "", 0],
+    ["mobilya", O("Örnek Mobilya", "Sample Furniture"), "anlasildi", 130000, "", 0],
+    ["otel", O("Örnek Otel", "Sample Hotel"), "gorusme", 180000, O("Güncel teklifi gönder", "Send the revised quote"), -2],
+    ["kafe", O("Örnek Kafe Zinciri", "Sample Cafe Chain"), "gorusme", 75000, O("Tanışma toplantısı yap", "Hold the intro meeting"), 2],
+    ["kurs", O("Örnek Dil Kursu", "Sample Language School"), "iletisimde", 60000, O("Örnek işleri paylaş", "Share the portfolio"), 5],
+    ["yapi", O("Örnek Yapı", "Sample Construction"), "olmadi", 110000, "", 0],
+  ]) {
+    musteri[kisa] = (await depo.ekle("paydaslar", {
+      ...ortak, ad, ilgili: "", iletisim: "", asama, tutar,
+      sonraki_adim: adim, sonraki_tarih: adim ? gun(adimGunu) : "", notlar: "",
+    })).id;
+  }
+
+  // Projeler
+  const proje = {};
+  for (const [kisa, ad, musteriId, projeDurumu, bas, bit, aciklama] of [
+    ["klinik", O("Randevu sayfası", "Booking page"), musteri.klinik, "devam", -50, -4, O("Kliniğin web sitesine çevrim içi randevu.", "Online booking for the clinic's website.")],
+    ["lojistik", O("Müşteri portalı", "Customer portal"), musteri.lojistik, "devam", -45, 15, O("Gönderi takibi ve faturalar tek ekranda.", "Shipment tracking and invoices on one screen.")],
+    ["mobilya", O("Çevrim içi mağaza", "Online store"), musteri.mobilya, "devam", -20, 40, O("Katalog, sepet ve ödeme.", "Catalog, cart and checkout.")],
+    ["marka", O("Kurumsal kimlik yenileme", "Brand refresh"), "", "beklemede", -30, 60, O("Yeni logo seçimi bekleniyor.", "Waiting for the new logo decision.")],
+    ["blog", O("Şirket blogu", "Company blog"), "", "tamamlandi", -90, -25, ""],
+  ]) {
+    proje[kisa] = (await depo.ekle("projeler", {
+      ...ortak, ad, paydas_id: musteriId, durum: projeDurumu, baslangic: gun(bas), bitis: gun(bit), aciklama,
+    })).id;
+  }
+
+  // Toplantılar
+  const toplanti = await depo.ekle("toplantilar", {
+    ...ortak, baslik: O("Haftalık proje toplantısı", "Weekly project meeting"), tarih: gun(-3), saat: "10:00",
+    yer: O("Toplantı odası", "Meeting room"), katilimci_idler: [kim.selin, kim.kerem, kim.buse, kim.derya], yazan_id: kim.derya,
+    gundem: [O("Müşteri portalı takvimi", "Customer portal schedule"), O("Yeni teklifler", "New quotes")], kararlar: [], notlar: "",
+  });
+  await depo.ekle("toplantilar", {
+    ...ortak, baslik: O("Müşteri sunumu: Örnek Otel", "Client pitch: Sample Hotel"), tarih: gun(4), saat: "14:30",
+    yer: O("Çevrim içi", "Online"), katilimci_idler: [], yazan_id: "", gundem: [O("Teklif ve takvim", "Quote and schedule")], kararlar: [], notlar: "",
+  });
+
+  // Görevler: [başlık, proje, durum, sorumlu, bitiş]
+  const gorevler = [
+    [O("Randevu takvimini canlıya al", "Release the booking calendar"), proje.klinik, "yapiliyor", kim.kerem, -4],
+    [O("SMS hatırlatmasını dene", "Test the SMS reminder"), proje.klinik, "yapilacak", kim.onur, 1],
+    [O("Randevu formu tasarımı", "Booking form design"), proje.klinik, "bitti", kim.buse, -20],
+    [O("Hekim takvimi bağlantısı", "Doctor calendar integration"), proje.klinik, "bitti", kim.kerem, -12],
+    [O("Klinik içeriklerini gir", "Enter the clinic content"), proje.klinik, "bitti", kim.derya, -9],
+
+    [O("Gönderi takip ekranı", "Shipment tracking screen"), proje.lojistik, "yapiliyor", kim.kerem, 3],
+    [O("Fatura listesini bağla", "Connect the invoice list"), proje.lojistik, "yapilacak", kim.onur, -1],
+    [O("Kullanıcı yetkilerini kur", "Set up user permissions"), proje.lojistik, "yapilacak", kim.kerem, 8],
+    [O("Portal kabul testi", "Portal acceptance test"), proje.lojistik, "yapilacak", kim.derya, 13],
+    [O("Portal ekran tasarımları", "Portal screen designs"), proje.lojistik, "bitti", kim.buse, -18],
+    [O("Sunucu kurulumu", "Server setup"), proje.lojistik, "bitti", kim.onur, -30],
+
+    [O("Ürün kataloğu tasarımı", "Product catalog design"), proje.mobilya, "bitti", kim.buse, -6],
+    [O("Ürün fotoğraflarını düzenle", "Edit the product photos"), proje.mobilya, "bitti", kim.derya, -3],
+    [O("Sepet ve ödeme akışı", "Cart and checkout flow"), proje.mobilya, "yapiliyor", kim.buse, 10],
+    [O("Kargo ücreti kuralları", "Shipping fee rules"), proje.mobilya, "yapilacak", kim.onur, 18],
+
+    [O("Logo seçeneklerini sun", "Present the logo options"), proje.marka, "bitti", kim.buse, -14],
+    [O("Kartvizit ve antetli kâğıt", "Business cards and letterhead"), proje.marka, "yapilacak", "", 45],
+  ];
+  const kayitlar = [];
+  for (const [baslik, projeId, gorevDurumu, sorumlu, bitis] of gorevler) {
+    kayitlar.push(await depo.ekle("gorevler", {
+      ...ortak, baslik, aciklama: "", durum: gorevDurumu, sorumlu_id: sorumlu, bitis_tarihi: gun(bitis), toplanti_id: "", proje_id: projeId,
+    }));
+  }
+  const teklifGorevi = await depo.ekle("gorevler", {
+    ...ortak, baslik: O("Otel teklifini güncelle", "Update the hotel quote"), aciklama: "", durum: "yapiliyor",
+    sorumlu_id: kim.selin, bitis_tarihi: gun(1), toplanti_id: toplanti.id, proje_id: "",
+  });
+  await depo.guncelle("toplantilar", toplanti.id, {
+    kararlar: [
+      { metin: O("Otel teklifi yeni kapsama göre güncellenecek", "The hotel quote will be updated for the new scope"), gorev_id: teklifGorevi.id },
+      { metin: O("Fatura listesi portal testinden önce bitecek", "The invoice list will be finished before the portal test"), gorev_id: kayitlar[6].id },
+      { metin: O("Yeni logo kararı ay sonunda verilecek", "The new logo will be decided at the end of the month"), gorev_id: null },
+    ],
+  });
+
+  // Son tarihler
+  for (const [baslik, tur, fark, aciklama] of [
+    [O("Müşteri portalı ara teslimi", "Customer portal milestone"), "rapor", 6, O("Takip ekranı ve faturalar gösterilecek.", "Tracking screen and invoices will be shown.")],
+    [O("Alan adı yenileme", "Domain renewal"), "diger", 11, ""],
+    [O("Yıllık yazılım lisansları", "Annual software licenses"), "diger", 24, ""],
+  ]) await depo.ekle("son_tarihler", { ...ortak, baslik, tur, tarih: gun(fark), aciklama, tamamlandi: false });
+
+  // Bütçe: dört aya yayılır ki aylık grafik dolu görünsün
+  const kalemler = [
+    ["gelir", O("Örnek Lojistik — ilk ödeme", "Sample Logistics — first payment"), 120000, "Satış", -40, musteri.lojistik],
+    ["gelir", O("Örnek Mobilya — ön ödeme", "Sample Furniture — deposit"), 65000, "Satış", -15, musteri.mobilya],
+    ["gelir", O("Örnek Diş Kliniği — ikinci ödeme", "Sample Dental Clinic — second payment"), 47500, "Satış", -7, musteri.klinik],
+    ["gelir", O("Örnek Diş Kliniği — ön ödeme", "Sample Dental Clinic — deposit"), 47500, "Satış", -48, musteri.klinik],
+    ["gelir", O("Bakım sözleşmeleri", "Maintenance contracts"), 58000, "Satış", -75, ""],
+    ["gelir", O("Bakım sözleşmeleri", "Maintenance contracts"), 62000, "Satış", -105, ""],
+    ["gider", O("Serbest çalışan ödemesi", "Freelancer payment"), 42000, "Personel", -10, ""],
+    ["gider", O("Serbest çalışan ödemesi", "Freelancer payment"), 38000, "Personel", -41, ""],
+    ["gider", O("Serbest çalışan ödemesi", "Freelancer payment"), 36000, "Personel", -72, ""],
+    ["gider", O("Tasarım ve bulut abonelikleri", "Design and cloud subscriptions"), 9800, "Yazılım / abonelik", -8, ""],
+    ["gider", O("Tasarım ve bulut abonelikleri", "Design and cloud subscriptions"), 9400, "Yazılım / abonelik", -38, ""],
+    ["gider", O("Ofis kirası", "Office rent"), 18000, "Ofis", -20, ""],
+    ["gider", O("Ofis kirası", "Office rent"), 18000, "Ofis", -50, ""],
+    ["gider", O("Ofis kirası", "Office rent"), 18000, "Ofis", -80, ""],
+    ["gider", O("Dizüstü bilgisayar", "Laptop"), 34000, "Donanım", -100, ""],
+    ["gider", O("Reklam kampanyası", "Ad campaign"), 7500, "Pazarlama", -13, ""],
+  ];
+  for (const [tur, baslik, tutar, kategori, fark, paydasId] of kalemler) {
+    await depo.ekle("butce_kalemleri", {
+      ...ortak, tur, baslik, tutar, kategori, tarih: gun(fark), odeyen: "", aciklama: "", paydas_id: paydasId, malzeme_id: "",
+    });
+  }
+
+  // Envanter
+  for (const [ad, adet, fiyat, durumu, sorumlu, konum, beklenen] of [
+    [O("Dizüstü bilgisayar", "Laptop"), 5, 34000, "kullanimda", kim.onur, O("Ofis", "Office"), null],
+    [O("Tasarım monitörü", "Design monitor"), 2, 12500, "yolda", kim.buse, "", 3],
+    [O("Test telefonu", "Test phone"), 3, 9000, "geldi", kim.derya, O("Dolap 1", "Cabinet 1"), null],
+    [O("Toplantı odası kamerası", "Meeting room camera"), 1, 6400, "lazim", "", "", null],
+  ]) {
+    await depo.ekle("malzemeler", {
+      ...ortak, ad, adet, birim_fiyat: fiyat, durum: durumu, tedarikci: O("Örnek Bilişim", "Sample IT Supply"), sorumlu_id: sorumlu, konum,
+      siparis_tarihi: durumu === "lazim" ? "" : gun(-9), beklenen_tarih: beklenen === null ? "" : gun(beklenen), aciklama: "",
+    });
+  }
+
+  // Kişi rehberi
+  for (const [ad, ilkAd, telefon] of [
+    ["Pelin Örnek", "Pelin", "905000000021"], ["Tolga Örnek", "Tolga", "905000000022"], ["Aslı Örnek", "Aslı", "905000000023"],
+  ]) await depo.ekle("kisiler", { ...ortak, ad, ilk_ad: ilkAd, telefon, etiket: O("müşteri", "customer"), aciklama: "" });
+  for (const sablon of varsayilanSablonlar()) await depo.ekle("sablonlar", { ...ortak, ...sablon });
+
+  return takim;
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { ornekSirketYukle };
+}

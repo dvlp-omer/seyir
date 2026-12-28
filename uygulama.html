@@ -82,7 +82,8 @@
       <!-- Örnek mod şeridi: adreste ?ornek varsa görünür (js/uygulama.js > baslat).
            "?" bağlantısı adresteki ?ornek'i siler: gerçek uygulama açılır. -->
       <div id="ornek-bant" class="ornek-bant" role="status" hidden>
-        <span><b>Örnek mod.</b> Uydurma bir takımla deniyorsun. Değişiklikler yalnızca bu sekmede kalır, sekmeyi kapatınca silinir.</span>
+        <span><b>Örnek mod.</b> <span id="ornek-aciklama">Uydurma bir takımla deniyorsun. Değişiklikler yalnızca bu sekmede kalır, sekmeyi kapatınca silinir.</span></span>
+        <a id="ornek-degistir" href="?ornek=sirket">Şirket örneğine geç</a>
         <a href="?">Gerçek uygulamaya geç →</a>
       </div>
       <header class="ust">
@@ -133,6 +134,7 @@
   <script src="js/butce.js"></script>
   <script src="js/malzeme.js"></script>
   <script src="js/proje.js"></script>
+  <script src="js/yonetici.js"></script>
   <script src="js/gecmis.js"></script>
   <script src="js/rapor.js"></script>
   <script src="js/grafik.js"></script>
@@ -147,6 +149,7 @@
   <script src="js/arayuz.js"></script>
   <script src="js/paylasim.js"></script>
   <script src="js/ornek-veri.js"></script>
+  <script src="js/ornek-sirket.js"></script>
   <script src="js/ekranlar/ozet.js"></script>
   <script src="js/ekranlar/raporlar.js"></script>
   <script src="js/ekranlar/gorevler.js"></script>

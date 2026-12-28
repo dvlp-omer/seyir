@@ -46,6 +46,24 @@ const EN_SOZLUK = {
   "Örnek mod: veriler bu sekmede": "Demo mode: data stays in this tab",
   "Seyir nedir? Tanıtım sayfası ↗": "What is Seyir? Product page ↗",
   "Örnek mod.": "Demo mode.",
+  "Uydurma bir şirketle deniyorsun. Değişiklikler yalnızca bu sekmede kalır, sekmeyi kapatınca silinir.":
+    "You're trying a made-up company. Changes stay in this tab and are deleted when you close it.",
+  "Şirket örneğine geç": "Try the company demo",
+  "Takım örneğine geç": "Try the team demo",
+  "Yönetici özeti": "Executive summary",
+  "Son 30 günde kalan": "Net, last 30 days",
+  "Açık proje": "Open projects",
+  "Hepsi zamanında": "All on time",
+  "Geciken iş": "Overdue items",
+  "Görevler ve son tarihler": "Tasks and deadlines",
+  "Geciken yok": "Nothing overdue",
+  "Görüşülen işler": "Deals in progress",
+  "Projelerin durumu": "Project health",
+  "Müşterilerde sıradaki adım": "Next steps with customers",
+  "Gecikti": "Late",
+  "Riskli": "At risk",
+  "Belirsiz": "Unknown",
+  "Yolunda": "On track",
   "Uydurma bir takımla deniyorsun. Değişiklikler yalnızca bu sekmede kalır, sekmeyi kapatınca silinir.":
     "You're trying it with a made-up team. Changes stay in this tab only and are deleted when you close it.",
   "Gerçek uygulamaya geç →": "Switch to the real app →",
@@ -1363,6 +1381,13 @@ const EN_SOZLUK = {
 };
 
 const EN_KALIPLAR = [
+  // Yönetici özeti (js/yonetici.js, js/ekranlar/ozet.js)
+  [/^Teslim tarihi (\d+) gün geçti$/, (e) => "Due date passed " + e[1] + (e[1] === "1" ? " day ago" : " days ago")],
+  [/^(\d+) görevi gecikmiş$/, (e) => e[1] + (e[1] === "1" ? " overdue task" : " overdue tasks")],
+  [/^Süre %(\d+), iş %(\d+)$/, "Time $1%, work $2%"],
+  [/^(\d+) tanesi riskli ya da gecikmiş$/, "$1 at risk or late"],
+  [/^(\d+) müşteriyle görüşülüyor$/, (e) => "In talks with " + e[1] + (e[1] === "1" ? " customer" : " customers")],
+  [/^Önceki 30 gün: (.+)$/, "Previous 30 days: $1"],
   // Süreler
   [/^(\d+) gün kaldı$/, (e) => e[1] + (e[1] === "1" ? " day left" : " days left")],
   [/^(\d+) gün gecikti$/, (e) => e[1] + (e[1] === "1" ? " day overdue" : " days overdue")],

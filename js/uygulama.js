@@ -37,7 +37,7 @@ function aktifTakimDeposu() {
   return durum.demo ? window.sessionStorage : window.localStorage;
 }
 function aktifTakimAnahtari() {
-  return durum.demo ? ORNEK_ONEKI + "aktif-takim" : AKTIF_TAKIM_ANAHTARI;
+  return durum.demo ? ornekOneki(location.search) + "aktif-takim" : AKTIF_TAKIM_ANAHTARI;
 }
 
 async function takimlariYukle() {
@@ -363,7 +363,7 @@ async function baslat() {
   try {
     if (durum.demo) {
       // Örnek mod: ayar dosyası ne derse desin yerel, sekmeye ait depo (js/kolaylik.js > ornekModuMu)
-      durum.depo = yerelDepoOlustur(window.sessionStorage, ORNEK_ONEKI);
+      durum.depo = yerelDepoOlustur(window.sessionStorage, ornekOneki(location.search));
     } else {
       // Supabase seçildiyse giriş yönetimini kur; depo her istekte jetonu oradan alır.
       if (veriKatmaniTuru(ayarlar) === "supabase") {
@@ -383,6 +383,11 @@ async function baslat() {
   sec("#depo-rozet").textContent = durum.demo ? "Örnek mod: veriler bu sekmede"
     : durum.depo.tur === "supabase" ? "Supabase'e bağlı" : "Veriler bu tarayıcıda saklanıyor";
   sec("#ornek-bant").hidden = !durum.demo;
+  if (durum.demo && ornekTuru(location.search) === "sirket") {
+    sec("#ornek-aciklama").textContent = "Uydurma bir şirketle deniyorsun. Değişiklikler yalnızca bu sekmede kalır, sekmeyi kapatınca silinir.";
+    sec("#ornek-degistir").textContent = "Takım örneğine geç";
+    sec("#ornek-degistir").href = "?ornek=1";
+  }
 
   menuCiz();
   sec("#menu").onclick = (olay) => {
@@ -444,7 +449,8 @@ async function baslat() {
 async function demoBaglantisiniIsle() {
   const istendi = new URLSearchParams(location.search).has("ornek");
   if (!istendi || durum.depo.tur !== "yerel" || durum.takimlar.length > 0) return;
-  const takim = await ornekVeriYukle(durum.depo, bugun());
+  const yukle = ornekTuru(location.search) === "sirket" ? ornekSirketYukle : ornekVeriYukle;
+  const takim = await yukle(durum.depo, bugun());
   await takimSec(takim.id);
 }
 

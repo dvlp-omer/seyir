@@ -2,11 +2,16 @@
 const { test, expect, ekranaGit, pencere, takimKur, gorevEkle } = require("../yardimci/temel.js");
 
 const menudekiler = (page) => page.locator("#menu [data-ekran]").evaluateAll((d) => d.map((e) => e.dataset.ekran));
+// İki demo: öğrenci takımı ve şirket
+const ORNEKLER = [
+  { tur: "takım", adres: "1", ad: "Örnek Su Altı Takımı", adEn: "Sample Underwater Team" },
+  { tur: "şirket", adres: "sirket", ad: "Örnek Dijital Ajans", adEn: "Sample Digital Agency" },
+];
 const tasma = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test("örnek takımda bütün ekranlar hatasız açılır", async ({ page }) => {
-  await page.goto("/uygulama?ornek=1");
-  await expect(page.locator("#takim-sec")).toContainText("Örnek Su Altı Takımı");
+for (const o of ORNEKLER) test("örnek " + o.tur + ": bütün ekranlar hatasız açılır", async ({ page }) => {
+  await page.goto("/uygulama?ornek=" + o.adres);
+  await expect(page.locator("#takim-sec")).toContainText(o.ad);
   const ekranlar = await menudekiler(page);
   expect(ekranlar.length).toBeGreaterThan(15);
   for (const ad of ekranlar) {
@@ -26,9 +31,9 @@ test("örnek mod gerçek kayıtlara dokunmaz", async ({ page }) => {
 test.describe("telefon", () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true });
 
-  test("bütün ekranlar \"Daha fazla\"dan açılır ve yana taşmaz", async ({ page }) => {
-    await page.goto("/uygulama?ornek=1");
-    await expect(page.locator("#takim-sec")).toContainText("Örnek");
+  for (const o of ORNEKLER) test("örnek " + o.tur + ": bütün ekranlar \"Daha fazla\"dan açılır ve yana taşmaz", async ({ page }) => {
+    await page.goto("/uygulama?ornek=" + o.adres);
+    await expect(page.locator("#takim-sec")).toContainText(o.ad);
     for (const ad of await menudekiler(page)) {
       await page.locator("[data-daha-fazla]").tap();
       await pencere(page).locator('[data-ekran="' + ad + '"]').tap();
@@ -51,14 +56,14 @@ test.describe("İngilizce", () => {
     await expect(page.locator("#takim-sec")).toContainText("Kargo");
   });
 
-  test("hiçbir ekranda çevrilmemiş Türkçe yazı kalmaz", async ({ page }) => {
-    await page.goto("/uygulama?dil=en&ornek=1");
-    await expect(page.locator("#takim-sec")).toContainText("Sample Underwater Team");
+  for (const o of ORNEKLER) test("örnek " + o.tur + ": hiçbir ekranda çevrilmemiş Türkçe yazı kalmaz", async ({ page }) => {
+    await page.goto("/uygulama?dil=en&ornek=" + o.adres);
+    await expect(page.locator("#takim-sec")).toContainText(o.adEn);
     const kalan = [];
     for (const ad of await menudekiler(page)) {
       await ekranaGit(page, ad);
       kalan.push(...await page.evaluate((ekran) => {
-        const cevrilmez = /Elif Aydın|Mert Şahin|MŞ|Zeynep Arslan|Baran Koç|Can Öztürk|İpek Yıldız|Atatürk|Türkçe/g; // özel adlar, dil adı
+        const cevrilmez = /Elif Aydın|Mert Şahin|MŞ|Zeynep Arslan|Baran Koç|Can Öztürk|İpek Yıldız|Atatürk|Buse Yalın|Kerem Doğan|Derya Ateş|(Aslı|Pelin|Tolga) Örnek|Aslı|Türkçe/g; // özel adlar, dil adı
         const gezgin = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         const bulunan = [];
         for (let d = gezgin.nextNode(); d; d = gezgin.nextNode()) {
@@ -101,4 +106,19 @@ test.describe("çevrimdışı", () => {
     await page.reload();
     await expect(page.locator("#takim-sec")).toContainText("Deneme Takımı");
   });
+});
+
+test("yönetici özeti: şirket demosunda doğru sayılar, projeye götürür; takımda görünmez", async ({ page }) => {
+  await page.goto("/uygulama?ornek=sirket");
+  const ozet = page.locator(".yonetici-ozeti");
+  await expect(ozet.locator('[data-id="butce"] b')).toHaveText("₺35.200");
+  await expect(ozet.locator(".yonetici-kutu", { hasText: "Açık proje" })).toContainText("2 tanesi riskli ya da gecikmiş");
+  await expect(ozet.locator(".saglik .rozet")).toHaveText(["Gecikti", "Riskli", "Beklemede", "Yolunda"]);
+  await ozet.locator(".saglik").first().click();
+  await expect(page.locator('#menu [data-ekran="projeler"]')).toHaveAttribute("aria-current", "page");
+
+  await page.locator("#ornek-degistir").click(); // öteki demoya geç: veriler karışmaz
+  await expect(page.locator("#takim-sec")).toHaveText("Örnek Su Altı Takımı");
+  await expect(page.locator(".one-cikan")).toBeVisible();
+  await expect(ozet).toHaveCount(0);
 });

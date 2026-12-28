@@ -1176,3 +1176,30 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .qr-kutu { width: min(300px, 100%); margin: 6px auto 10px; padding: 0; border-radius: 8px; background: #ffffff; border: 1px solid var(--cizgi); }
 .qr-kutu svg { display: block; width: 100%; height: auto; }
 .qr-baglanti { text-align: center; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* ---------- Yönetici özeti (şirket paketi; js/ekranlar/ozet.js) ---------- */
+.yonetici-kutular { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.yonetici-kutu { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--cizgi); border-radius: var(--kose); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.yonetici-kutu:hover { background: var(--sutun); }
+.yonetici-kutu span, .yonetici-kutu small { font-size: 13px; color: var(--soluk); }
+.yonetici-kutu b { font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.yonetici-kutu.uyari small { color: var(--gecikti-y); font-weight: 600; }
+.yonetici-alt { display: grid; grid-template-columns: 3fr 2fr; gap: 8px 32px; margin-top: 20px; }
+.yonetici-alt > div { min-width: 0; }
+.yonetici-alt h4 { margin: 0 0 4px; }
+.saglik-liste { list-style: none; margin: 0; padding: 0; }
+.saglik-liste li + li { border-top: 1px solid var(--cizgi); }
+.saglik { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: center; width: 100%; padding: 10px 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.saglik:hover { background: var(--sutun); }
+.saglik small { font-size: 13px; color: var(--soluk); }
+.saglik-ad b, .saglik-ad small { display: block; overflow-wrap: anywhere; }
+.saglik-ilerleme { display: flex; align-items: center; gap: 8px; }
+.saglik-durum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+@media (max-width: 1000px) { .yonetici-alt { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .yonetici-kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yonetici-kutu { padding: 12px; }
+  .yonetici-kutu b { font-size: 20px; }
+  .saglik { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .saglik-durum { grid-column: 1 / -1; }
+}

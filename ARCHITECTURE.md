@@ -41,6 +41,8 @@ js/
   arayuz.js                Ortak arayüz: form penceresi, arama, kısayollar, bildirim, tıklama eylemleri
   paylasim.js              Duyuruya fotoğraf / video ekleme ve Paylaş menüsü (kuralları: js/kisiler.js)
   ornek-veri.js            "Örnek veriyle dene" için hayali takım
+  ornek-sirket.js          ?ornek=sirket için hayali şirket
+  yonetici.js              Yönetici özeti hesapları (proje sağlığı, son 30 gün)
   uygulama.js              Başlatma, ekran geçişi, odak yönetimi
   ekranlar/                Her ekran bir dosya
     ozet.js  gorevler.js  sontarihler.js  takvim.js  toplantilar.js
@@ -61,8 +63,8 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   390 test (Node'un kendi test aracı)
-arayuz-testleri/           35 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
+testler/                   396 test (Node'un kendi test aracı)
+arayuz-testleri/           40 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
 ```
 
 ## 2. Katmanlar

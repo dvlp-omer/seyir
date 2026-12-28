@@ -9,6 +9,8 @@ const DIL_EKI = DIL === "en" ? "dil=en" : "";
 export const UYGULAMA = "/uygulama" + (DIL_EKI ? "?" + DIL_EKI : "");
 // Örnek mod: giriş yok, uydurma takım sekmede açılır (js/kolaylik.js > ornekModuMu)
 export const ORNEK = "/uygulama?ornek=1" + (DIL_EKI ? "&" + DIL_EKI : "");
+// Uydurma şirket (js/ornek-sirket.js)
+export const ORNEK_SIRKET = ORNEK.replace("ornek=1", "ornek=sirket");
 export const KAYNAK_KOD = "https://github.com/dvlp-omer/seyir";
 export const LISANS = KAYNAK_KOD + "/blob/main/LICENSE.md";
 
