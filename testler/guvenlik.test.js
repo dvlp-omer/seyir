@@ -520,7 +520,27 @@ test("veritabanı: iki adım bloğu schema.sql ile guncelleme-iki-adim.sql'de ay
   const blok = ham.slice(ham.indexOf("-- IKI-ADIM-BLOGU-BASI") + "-- IKI-ADIM-BLOGU-BASI".length, ham.indexOf("-- IKI-ADIM-BLOGU-SONU")).trim();
   assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
   // Kısıtlayıcı kural o ana kadarki tablolara eklenir: sonradan gelen tablo dışarıda kalmasın
-  assert.ok(ham.trim().endsWith("-- IKI-ADIM-BLOGU-SONU"), "iki adım bölümü şemanın sonunda olmalı");
+  assert.doesNotMatch(ham.slice(ham.indexOf("-- IKI-ADIM-BLOGU-SONU")), /create table/i, "tablolar iki adım bölümünden önce kurulmalı");
+});
+
+test("veritabanı: hesap bloğu schema.sql ile guncelleme-hesap.sql'de aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-hesap.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- HESAP-BLOGU-BASI") + "-- HESAP-BLOGU-BASI".length, ham.indexOf("-- HESAP-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Yardımcılar ----")).trim());
+});
+
+test("gizlilik sayfası: betik ve dış kaynak yok; saklama süreleri veritabanındakilerle aynı; doldurulmamışken taslak uyarısı ve noindex durur", () => {
+  const html = fs.readFileSync(path.join(KOK, "gizlilik.html"), "utf8");
+  assert.doesNotMatch(html.replace('<script src="js/tema.js"></script>', ""), /<script|(src)="(https?:)?\/\//);
+  assert.match(sema, /delete from islem_gecmisi where takim_id = takim and zaman < now\(\) - interval '180 days'/);
+  assert.match(sema, /delete from bildirimler where kullanici_id = b_alici and zaman < now\(\) - interval '60 days'/);
+  assert.match(sema, /delete from basvurular where durum <> 'bekliyor' and karar_zamani < now\(\) - interval '180 days'/);
+  for (const m of ["180 gün", "60 gün", "180 days", "60 days", "İrlanda", "Ireland"]) assert.ok(html.includes(m), m);
+  if (/\[[A-ZÇĞİÖŞÜ ]{6,}\]/.test(html)) {
+    assert.match(html, /noindex/);
+    assert.match(html, /class="taslak-serit"/);
+  }
 });
 
 test("veritabanı: talepler bloğu schema.sql ile guncelleme-talepler.sql'de aynı", () => {

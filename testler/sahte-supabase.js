@@ -16,8 +16,10 @@ function sahteSupabase({ surumsuz = false } = {}) {
     const tablo = url.pathname.replace("/rest/v1/", "");
     const satirlar = (tablolar[tablo] = tablolar[tablo] || []);
 
-    // select ve order dışındaki parametreler süzgeçtir: id=eq.abc
-    const suzgecler = [...url.searchParams].filter(([ad]) => ad !== "select" && ad !== "order");
+    // select, order, limit ve offset dışındaki parametreler süzgeçtir: id=eq.abc
+    const suzgecler = [...url.searchParams].filter(([ad]) => !["select", "order", "limit", "offset"].includes(ad));
+    const bas = Number(url.searchParams.get("offset")) || 0;
+    const adet = Number(url.searchParams.get("limit")) || Infinity;
     const uyar = (satir) => suzgecler.every(([ad, deger]) => String(satir[ad]) === deger.replace(/^eq\./, ""));
 
     const cevap = (durum, govde) => ({
@@ -25,7 +27,7 @@ function sahteSupabase({ surumsuz = false } = {}) {
       json: async () => govde, text: async () => JSON.stringify(govde),
     });
 
-    if (secenekler.method === "GET") return cevap(200, satirlar.filter(uyar));
+    if (secenekler.method === "GET") return cevap(200, satirlar.filter(uyar).slice(bas, bas + adet));
     if (secenekler.method === "POST") {
       const satir = JSON.parse(secenekler.body);
       if (!surumsuz) satir.surum = 1;

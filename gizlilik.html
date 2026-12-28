@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gizlilik ve kişisel veriler · Seyir</title>
+  <!-- TASLAK. Yayına hazır saymadan önce: köşeli parantezli yerler doldurulmalı, metni bir hukukçu
+       incelemeli, sonra taslak şeridi ve noindex kaldırılmalı (testler/guvenlik.test.js denetler).
+       Veritabanında yeni kişisel veri ya da saklama süresi değişirse bu sayfa da değişmeli. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2231">
+  <link rel="icon" href="ikonlar/ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/stil.css">
+  <script src="js/tema.js"></script>
+</head>
+<body class="basvuru-sayfa">
+  <main class="basvuru-kap gizlilik-kap">
+    <p class="taslak-serit" role="note"><b>Taslak.</b> Bu metin henüz bir hukukçu tarafından incelenmedi. <span lang="en"><b>Draft.</b> Not yet reviewed by a lawyer.</span></p>
+    <p><a href="#english" lang="en">English</a></p>
+
+    <article class="kart gizlilik">
+      <h1>Gizlilik ve kişisel veriler</h1>
+      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma metni. Seyir'in hangi kişisel veriyi, neden ve ne kadar süre tuttuğunu anlatır.</p>
+
+      <h2>Kim sorumlu?</h2>
+      <ul>
+        <li><b>Hesap bilgilerin</b> (e-posta, giriş) için veri sorumlusu Seyir'i işleten kişidir: [VERİ SORUMLUSUNUN ADI], [İLETİŞİM ADRESİ].</li>
+        <li><b>Bir ekibin içine girilen veriler</b> (kadro, görev, tutanak, başvuru, izin talebi) için veri sorumlusu o takım ya da şirkettir. Seyir bu veriyi onun adına saklar. Bu verilerle ilgili isteğini önce ekibinin yöneticisine ilet.</li>
+      </ul>
+
+      <h2>Hangi veriler, neden?</h2>
+      <div class="tablo-sarici"><table>
+        <thead><tr><th scope="col">Veri</th><th scope="col">Amaç</th><th scope="col">Hukuki sebep (KVKK m. 5)</th></tr></thead>
+        <tbody>
+          <tr><td>E-posta ve şifre (şifrenin kendisi değil, geri çevrilemeyen özeti)</td><td>Hesap açmak, giriş, şifre yenileme</td><td>Sözleşmenin kurulması ve yürütülmesi</td></tr>
+          <tr><td>İki adımlı giriş anahtarı ve kurtarma kodlarının özeti (yalnızca açarsan)</td><td>Hesap güvenliği</td><td>Meşru menfaat</td></tr>
+          <tr><td>Ekip kayıtları: ad, rol, görevler, yorumlar, toplantı ve tutanaklar, dosyalar, talepler</td><td>Ekibin işini yürütmesi</td><td>Ekibin belirlediği sebep</td></tr>
+          <tr><td>İletişim listesi: ad, telefon, etiket (ekibin eklediği kişiler)</td><td>Ekibin duyuru yapması</td><td>Ekibin belirlediği sebep</td></tr>
+          <tr><td>Başvuru formu: ad, e-posta, telefon, okul, alan, mesaj</td><td>Başvurunun değerlendirilmesi</td><td>Açık rıza (formdaki onay)</td></tr>
+          <tr><td>İzin talebi: tarih, izin türü, açıklama</td><td>İzin onayı</td><td>Ekibin belirlediği sebep</td></tr>
+          <tr><td>İşlem geçmişi: kim, neyi, ne zaman değiştirdi</td><td>Güvenlik ve yanlış silineni geri getirme</td><td>Meşru menfaat</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Sağlık verisi:</b> "Rapor" türündeki izin sağlık durumunu düşündürebilir. Türü ve açıklamayı yalnızca talebi açan ve karar verenler görür; ekip takvimde yalnızca adı ve günleri görür. Açıklamaya hastalık adı yazma.</p>
+
+      <h2>Nerede duruyor, kim görüyor?</h2>
+      <ul>
+        <li>Veriler <b>Supabase</b> altyapısında, Avrupa Birliği'ndeki (İrlanda) sunucularda saklanır. Uygulamanın dosyalarını <b>Vercel</b> sunar. Bu iki hizmet sağlayıcı bağlantı sırasında IP adresi gibi teknik kayıtlar tutabilir.</li>
+        <li>Bu, KVKK m. 9 anlamında yurt dışına aktarımdır. Dayanağı: [AKTARIM DAYANAĞI].</li>
+        <li>Bir ekibin verisini yalnızca o ekibin üyeleri, rollerinin izin verdiği kadar görür. Seyir'i işleten kişi, veritabanının yöneticisi olarak teknik olarak erişebilir; bunu yalnızca bakım ve destek için yapar.</li>
+        <li>Veriler satılmaz, reklam için kullanılmaz. Seyir'de reklam ve ziyaretçi izleme aracı yoktur.</li>
+      </ul>
+
+      <h2>Ne kadar süre?</h2>
+      <ul>
+        <li>Hesap bilgileri: hesabını silene kadar.</li>
+        <li>Ekip kayıtları: ekip silene kadar.</li>
+        <li>İşlem geçmişi: 180 gün. Bildirimler: 60 gün. Eski kayıtlar, yenileri eklendikçe silinir.</li>
+        <li>Başvurular: karar verildikten 180 gün sonra silinir. Karar verilmeyen başvuru, ekip karar verene ya da silene kadar durur.</li>
+      </ul>
+
+      <h2>Tarayıcında ne saklanıyor?</h2>
+      <p>Oturumun, tema ve dil seçimin, son açtığın ekip ve yarım kalan formlar tarayıcının yerel deposunda durur. "Beni hatırla" açıksa e-postan da hatırlanır. Reklam ya da izleme çerezi yoktur.</p>
+
+      <h2>Hakların</h2>
+      <p>KVKK m. 11 uyarınca verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, aktarıldığı kişileri bilme, otomatik analizle çıkan aleyhine sonuca itiraz ve zararının giderilmesini isteme hakkın var.</p>
+      <ul>
+        <li><b>Kendin yapabilirsin:</b> Ayarlar → Hesabım ve verilerim: "Verilerimi indir" ve "Hesabımı sil".</li>
+        <li><b>Diğer istekler:</b> [İLETİŞİM ADRESİ]. En geç 30 gün içinde yanıtlanır. Yanıt yetersizse Kişisel Verileri Koruma Kurulu'na şikâyet edebilirsin.</li>
+      </ul>
+      <p>Hesabını silince giriş bilgilerin, üyeliklerin ve bildirimlerin silinir. Tek üyesi olduğun ekip de silinir. Başka ekiplerde kalan kayıtlar (adın, yorumların, taleplerin) o ekibe aittir; silinmesini ekibin yöneticisinden istemelisin.</p>
+      <p class="soluk">Son güncelleme: 28 Aralık 2026 (taslak)</p>
+    </article>
+
+    <article class="kart gizlilik" id="english" lang="en">
+      <h1>Privacy and personal data</h1>
+      <p>What personal data Seyir keeps, why, and for how long. This is a translation; the Turkish text above, written under the Turkish data protection law (KVKK, no. 6698), prevails.</p>
+      <h2>Who is responsible?</h2>
+      <ul>
+        <li><b>Your account</b> (email, sign-in): the person who runs Seyir: [VERİ SORUMLUSUNUN ADI], [İLETİŞİM ADRESİ].</li>
+        <li><b>Data entered in a team</b> (roster, tasks, minutes, applications, leave requests): that team or company. Seyir stores it on their behalf, so contact your team's admin first.</li>
+      </ul>
+      <h2>What and why?</h2>
+      <ul>
+        <li>Email and password (only an irreversible hash of the password): to open your account and sign you in.</li>
+        <li>Two-step sign-in key and hashes of your recovery codes, only if you turn it on: account security.</li>
+        <li>Team records, contact lists, files, requests and comments: so the team can do its work.</li>
+        <li>Application form (name, email, phone, school, area, message): to assess your application, with your consent.</li>
+        <li>Activity history (who changed what, when): security and restoring deleted records.</li>
+        <li>A "sick leave" request can hint at your health. Only you and those who decide on it see its type and note; the team sees only your name and the days.</li>
+      </ul>
+      <h2>Where is it, and who sees it?</h2>
+      <ul>
+        <li>Data is stored with <b>Supabase</b> on servers in the European Union (Ireland). <b>Vercel</b> serves the app's files. Both may keep technical logs such as IP addresses.</li>
+        <li>Under KVKK this is a transfer abroad. Basis: [AKTARIM DAYANAĞI].</li>
+        <li>Team data is visible only to that team's members, as far as their roles allow. The person who runs Seyir can technically access the database and does so only for maintenance and support.</li>
+        <li>Data isn't sold or used for advertising. Seyir has no ads or visitor tracking.</li>
+      </ul>
+      <h2>How long?</h2>
+      <ul>
+        <li>Account: until you delete it. Team records: until the team deletes them.</li>
+        <li>Activity history: 180 days. Notifications: 60 days. Old entries are removed as new ones are added.</li>
+        <li>Applications: deleted 180 days after a decision. Undecided ones stay until the team decides or deletes them.</li>
+      </ul>
+      <h2>In your browser</h2>
+      <p>Your session, theme, language, last team and unfinished forms are kept in your browser's local storage, plus your email if "Remember me" is on. There are no advertising or tracking cookies.</p>
+      <h2>Your rights</h2>
+      <p>You can ask whether your data is processed, get information, and have it corrected or deleted. Go to Settings → My account and data to download your data or delete your account. For anything else: [İLETİŞİM ADRESİ]. You'll get an answer within 30 days, and you can complain to the Turkish Personal Data Protection Board.</p>
+    </article>
+    <p class="basvuru-alt"><a href="uygulama">Seyir'e dön</a></p>
+  </main>
+</body>
+</html>

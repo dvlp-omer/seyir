@@ -61,8 +61,12 @@ async function takimSil() {
   const takim = durum.takim;
   if (!confirm('"' + takim.ad + '" ' + S("takimi") + " ve ona ait BÜTÜN " + S("uyeler_kucuk") + ", görevler, son tarihler, tutanaklar ve etkinlikler silinsin mi?\nBu işlem geri alınamaz.")) return;
 
-  // "takimlar" dışındaki bütün koleksiyonlar (yeni koleksiyon eklenince burası kendiliğinden kapsar)
-  for (const koleksiyon of KOLEKSIYONLAR.filter((k) => k !== "takimlar")) {
+  if (durum.depo.tur === "supabase") {
+    // Bulutta içindekiler veritabanınca takımla birlikte, tek adımda silinir. Tek tek silmek yarıda
+    // kalabilirdi (talepler istemciden silinemez). Dosyaları önce uygulama siler (js/ekranlar/hesap.js).
+    if (eklerKullanilirMi()) await takimDosyalariniSil(takim.id);
+  // Yerelde: "takimlar" dışındaki bütün koleksiyonlar (yeni koleksiyon eklenince burası kendiliğinden kapsar)
+  } else for (const koleksiyon of KOLEKSIYONLAR.filter((k) => k !== "takimlar")) {
     const kayitlar = await durum.depo.listele(koleksiyon, { takim_id: takim.id });
     for (const kayit of kayitlar) {
       await durum.depo.sil(koleksiyon, kayit.id);

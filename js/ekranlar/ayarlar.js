@@ -345,6 +345,8 @@ async function ayarlarEkraniCiz(kok) {
       ? '<section class="kart" id="iki-adim-karti"><h3>İki adımlı giriş</h3><div class="iki-adim-icerik"><p class="soluk">Yükleniyor…</p></div></section>'
       : "") +
 
+    (supabase && kullanici ? hesapKartiHtml() : "") + // js/ekranlar/hesap.js
+
     (supabase && kullanici
       ? '<section class="kart" id="erisim-karti"><h3>Erişim</h3><div class="erisim-icerik"><p class="soluk">Yükleniyor…</p></div></section>'
       : "") +
@@ -386,6 +388,8 @@ async function ayarlarEkraniCiz(kok) {
   eylemleriBagla(kok, {
     "disa-aktar": yedekIndir,
     "ice-aktar": () => dosyaSecici.click(),
+    verilerim: verilerimiIndir, // js/ekranlar/hesap.js
+    "hesap-sil": hesapSilPenceresi,
     "sifre-degistir": sifreDegistirPenceresi, // js/ekranlar/giris.js
     cikis: async () => {
       canliyiKapat(); // anlık bağlantıyı kapat (js/ekranlar/bildirimler.js)

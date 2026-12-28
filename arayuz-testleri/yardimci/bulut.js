@@ -76,7 +76,9 @@ async function bulutKur(context, { tablolar = {}, rpc = {}, yazmaRed = [], fakto
     let durum, cevap;
     const rpcAdi = (yol.match(/^\/rest\/v1\/rpc\/(\w+)/) || [])[1];
     const herkeseAcik = rpcAdi === "basvuru_formu" || rpcAdi === "basvuru_gonder";
-    if (yol.startsWith("/auth/")) {
+    if (yol.startsWith("/storage/v1/object/")) {
+      [durum, cevap] = [200, {}]; // dosya var sayılır; istekler kayit.istekler'den denetlenir
+    } else if (yol.startsWith("/auth/")) {
       [durum, cevap] = yetki(yol, govde, istek.method(), jeton);
     } else if (!herkeseAcik && !kayit.jetonlar.has(jeton)) {
       [durum, cevap] = [401, { message: "JWT expired" }];

@@ -59,6 +59,11 @@ OTURUM_HATALARI["IKINCI_ADIM"] = "Bu hesapta iki adımlı giriş açık. Devam e
 OTURUM_HATALARI["Invalid TOTP code entered"] = "Kod hatalı ya da süresi geçti. Uygulamada o an görünen kodu yaz.";
 OTURUM_HATALARI["MFA enroll is disabled for TOTP"] = "İki adımlı giriş bu kurulumda kapalı (Supabase > Authentication > Multi-Factor).";
 OTURUM_HATALARI["AAL2 session is required to update email or password when MFA is enabled."] = OTURUM_HATALARI["IKINCI_ADIM"];
+// Hesabımı sil (schema.sql > 21. bölüm)
+OTURUM_HATALARI["TAZE_GIRIS"] = "Güvenlik için şifreni yeniden yazman gerekiyor.";
+OTURUM_HATALARI["TEK_YONETICI"] = "Bir ekibin tek yöneticisi sensin. Önce birini yönetici yap ya da ekibi sil.";
+OTURUM_HATALARI["TEK_KURULUM_YONETICISI"] = "Bu kurulumun tek yöneticisi sensin; hesabın silinemez.";
+OTURUM_HATALARI["TAKIMLAR_DEGISTI"] = "Ekiplerin bu sırada değişti. Pencereyi kapatıp yeniden aç.";
 // İşlem geçmişi (schema.sql > 14. bölüm)
 OTURUM_HATALARI["GERI_ALINAMAZ"] = "Bu işlem geri alınamaz (yalnızca silinen kayıtlar geri getirilir).";
 OTURUM_HATALARI["ZATEN_GERI_ALINDI"] = "Bu kayıt zaten geri getirilmiş.";
@@ -364,6 +369,45 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
       if (sonuc === "cok_deneme") throw new Error("Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.");
       if (sonuc !== "tamam") throw new Error("Kurtarma kodu hatalı ya da daha önce kullanılmış.");
       faktorYaz(null);
+    },
+
+    /* ---- Hesabım (schema.sql > 21. bölüm; ekran: js/ekranlar/hesap.js) ---- */
+
+    ikiAdimAcik() {
+      return Boolean(oturum && oturum.faktor);
+    },
+
+    async verilerim() {
+      return gonder("/rest/v1/rpc/verilerim", {}, await this.jeton());
+    },
+
+    async hesapSilmeOzeti() {
+      return gonder("/rest/v1/rpc/hesap_silme_ozeti", {}, await this.jeton());
+    },
+
+    // Şifreyi (iki adım açıksa kodu da) yeniden sorar; oturum aynı depoda kalır. Yanlışsa eski oturum durur.
+    async yenidenGir(sifre, kod) {
+      const cevap = await gonder("/auth/v1/token?grant_type=password", { email: oturum.email, password: sifre });
+      sakla(cevap);
+      if (this.ikinciAdimGerekli()) await this.koduDogrula(kod);
+    },
+
+    // onaylanan: kullanıcıya "silinecek" diye gösterilen takımlar
+    async hesabimiSil(onaylanan) {
+      await gonder("/rest/v1/rpc/hesabimi_sil", { silinecek_takimlar: onaylanan }, await this.jeton());
+      temizle();
+      depolama.removeItem(EPOSTA_ANAHTARI);
+    },
+
+    // Takımın buluttaki bütün dosyalarının yolu (sayfa sayfa)
+    async takimDosyalari(takimId) {
+      const yollar = [];
+      for (let bas = 0; ; bas += 1000) {
+        const sayfa = await gonder("/rest/v1/ekler?select=yol&takim_id=eq." + encodeURIComponent(takimId) +
+          "&order=id.asc&limit=1000&offset=" + bas, null, await this.jeton(), "GET") || [];
+        yollar.push(...sayfa.map((e) => e.yol));
+        if (sayfa.length < 1000) return yollar;
+      }
     },
 
     async cikisYap() {

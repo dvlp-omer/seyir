@@ -1269,3 +1269,18 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 
 .iki-adim-icerik p, .kurtarma-kodlari { margin-bottom: 10px; }
 .form > .kurtarma-kodlari { margin-top: 10px; }
+
+/* Hesabım ve verilerim (js/ekranlar/hesap.js) ve gizlilik.html */
+.hesap-takimlar { margin: 0 0 12px; padding-left: 20px; list-style: disc; }
+.gizlilik-kap { max-width: 760px; }
+.gizlilik { padding: 28px; margin-bottom: 20px; }
+.gizlilik h1 { font-size: 26px; margin-bottom: 10px; }
+.gizlilik h2 { margin: 24px 0 8px; font-size: 18px; }
+.gizlilik p { margin-bottom: 10px; }
+.gizlilik ul { margin: 0 0 10px; padding-left: 20px; list-style: disc; }
+.gizlilik .tablo-sarici { margin-bottom: 12px; }
+.gizlilik li { margin-bottom: 6px; }
+.gizlilik table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+.gizlilik th, .gizlilik td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cizgi); }
+.taslak-serit { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--yaklasiyor-z); color: var(--yaklasiyor-y); }
+@media (max-width: 560px) { .gizlilik { padding: 20px 16px; } }

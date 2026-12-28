@@ -18,6 +18,7 @@ sıfır bağımlılık, derleme adımı yok.
 ```
 uygulama.html              Uygulamanın tek sayfası (/uygulama). Boş bir iskelet; içini JavaScript doldurur.
 basvuru.html               Herkese açık başvuru formu (/basvuru#anahtar); giriş gerektirmez (js/basvuru-sayfa.js)
+gizlilik.html              Aydınlatma metni TASLAĞI; saklanan veri ya da süre değişirse güncellenmeli
 robots.txt, sitemap.xml    Arama motorları: ana sayfa (tanıtım) dizinlenir, uygulama dizinlenmez
 css/stil.css               Bütün görünüm: renk değişkenleri, açık/koyu tema, mobil, yazdırma
 manifest.webmanifest       "Ana ekrana ekle" için uygulama kimliği
@@ -53,6 +54,7 @@ js/
     butce.js               Bütçe: gelir / gider, kalan, kategoriye göre dağılım (mantığı: js/butce.js)
     talepler.js            Talepler: harcama / satın alma / izin onayı (mantığı: js/talep.js; kurallar: schema.sql > 19. bölüm)
     iki-adim.js            İki adımlı giriş: kod ekranı, Ayarlar kartı, kurtarma kodları (kurallar: schema.sql > 20. bölüm)
+    hesap.js               Hesabım: verilerimi indir, hesabımı sil (kurallar: schema.sql > 21. bölüm)
     gorev-tablosu.js       Görevler > Tablo görünümü: sıralama, toplu değiştirme, Excel (mantığı: js/gorev-tablo.js)
     malzemeler.js          Malzeme (takım) / Envanter (şirket): sipariş → yolda → geldi, kimde, nerede (mantığı: js/malzeme.js)
     projeler.js            Projeler: durum, müşteri, teslim; ilerleme bağlı görevlerden (mantığı: js/proje.js)

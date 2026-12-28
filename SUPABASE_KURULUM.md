@@ -120,6 +120,10 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >   İki adımlı girişi açan hesabın kodu girilmemiş oturumu hiçbir tabloya, dosyaya, fonksiyona ulaşamaz. Kod doğrulama
 >   Authentication → Multi-Factor'da (TOTP) açık olmalı; Supabase'de varsayılan olarak açıktır. Telefonunu da kurtarma
 >   kodlarını da kaybeden biri için son çare dosyanın başında yazar.
+>
+> - [supabase/guncelleme-hesap.sql](supabase/guncelleme-hesap.sql): "Verilerimi indir" ve "Hesabımı sil" (Ayarlar). Yalnızca
+>   fonksiyon ekler. Talepler ve iki adımlı girişten sonra çalıştır. Kendi kopyanı kuruyorsan gizlilik.html'i kendi
+>   bilgilerinle doldur ve bir hukukçuya incelet; oradaki metin taslaktır.
 
 Dosya tekrar çalıştırılabilir; var olan veriyi silmez.
 
