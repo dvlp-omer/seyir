@@ -270,7 +270,10 @@ Seyir kapalıyken de bildirim gelmesi için. Kurulmazsa uygulamanın geri kalan�
 3. Fonksiyon adı tam olarak **`bildirim-gonder`** olmalı (veritabanı bu adla çağırır).
 4. Düzenleyicideki örneği sil, [supabase/functions/bildirim-gonder/index.ts](supabase/functions/bildirim-gonder/index.ts)
    dosyasının tamamını yapıştır → **Deploy function**. Anahtar girmek gerekmez; fonksiyon ilk çalıştığında kendisi üretir.
-5. Telefonda Seyir → **Ayarlar → Telefona bildirim → Bu cihazda aç**, sonra **Deneme gönder**.
+5. Fonksiyonun **Settings** sekmesinde **Verify JWT with legacy secret** ayarını KAPAT → **Save changes**.
+   Açık kalırsa veritabanının çağrısı 401 alır ve hiçbir bildirim gitmez. Fonksiyon kendi denetimini yapar:
+   gönderim yalnızca veritabanındaki gizli değeri bilen çağrıya açıktır.
+6. Telefonda Seyir → **Ayarlar → Telefona bildirim → Bu cihazda aç**, sonra **Deneme gönder**.
    iPhone'da önce Safari'den ana ekrana ekle ve oradan aç (iOS 16.4 ve üstü).
 
 Gelmezse: Edge Functions → bildirim-gonder → **Logs**. Hiç kayıt yoksa veritabanı çağıramıyordur; SQL Editor'da
