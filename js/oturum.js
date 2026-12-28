@@ -565,6 +565,30 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
         null, await this.jeton(), "GET")) || [];
     },
 
+    /* ---- Telefona bildirim (schema.sql > 19b. bölüm) ---- */
+
+    async pushAnahtari() {
+      return (await gonder("/functions/v1/bildirim-gonder", null, await this.jeton(), "GET")).anahtar;
+    },
+
+    async pushAboneOl(uc, anahtarlar, dil, gunluk) {
+      await gonder("/rest/v1/rpc/push_abone_ol", { p_uc: uc, p_p256dh: anahtarlar.p256dh, p_auth: anahtarlar.auth, p_dil: dil, p_gunluk: gunluk }, await this.jeton());
+    },
+
+    async pushAboneSil(uc) {
+      await gonder("/rest/v1/rpc/push_abone_sil", { p_uc: uc }, await this.jeton());
+    },
+
+    // { gunluk } ya da null (bu cihaz kayıtlı değil)
+    async pushDurumu(uc) {
+      return await gonder("/rest/v1/rpc/push_durumu", { p_uc: uc }, await this.jeton());
+    },
+
+    // Kaç cihaza gitti; -1: çok sık denendi
+    async pushDeneme() {
+      return await gonder("/rest/v1/rpc/push_deneme", {}, await this.jeton());
+    },
+
     /* ---- Yorumlar (schema.sql > 16. bölüm) ----
        Yazan, sekme ve geçerli bahsetmeleri veritabanı doldurur; burada gönderilenler yalnızca öneridir. */
 

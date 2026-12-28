@@ -133,6 +133,28 @@ const EN_SOZLUK = {
   "Görünen görevlerin hepsini seç": "Select all visible tasks",
   "Toplu değiştir": "Change selected",
 
+  // Telefona bildirim (js/ekranlar/telefon-bildirim.js, sw.js)
+  "Telefona bildirim": "Phone notifications",
+  "Bu cihazda aç": "Turn on for this device",
+  "Bu cihazda kapat": "Turn off for this device",
+  "Deneme gönder": "Send a test",
+  "Bu cihaza, Seyir kapalıyken de bildirim gelir.": "This device gets notifications even when Seyir is closed.",
+  "Her sabah 08.00'de günün özeti": "A summary of the day every morning at 08:00 (Turkey time)",
+  "Sana görev verilince, onay bekleyen talep olunca ya da biri senden bahsedince Seyir kapalıyken de haber gelir. Her cihazda ayrı açılır.": "Get told when you're given a task, a request needs your approval or someone mentions you, even when Seyir is closed. Turn it on separately on each device.",
+  "Bildirimde görev adı gibi kısa bir yazı görünür; kilit ekranında da okunabilir.": "Notifications show a short text such as the task name, which may be readable on the lock screen.",
+  "iPhone'da önce Seyir'i ana ekrana ekle: Safari'de Paylaş düğmesi, sonra “Ana Ekrana Ekle”. Seyir'i oradan açıp bu karta dön.": "On iPhone, add Seyir to the Home Screen first: the Share button in Safari, then “Add to Home Screen”. Open Seyir from there and come back to this card.",
+  "Bu tarayıcı uygulama kapalıyken bildirim gösteremiyor.": "This browser can't show notifications while the app is closed.",
+  "Tarayıcı bildirim iznini vermedi. Telefonunun ya da tarayıcının ayarlarından Seyir için bildirimlere izin ver.": "The browser didn't allow notifications. Allow them for Seyir in your phone or browser settings.",
+  "Telefona bildirim açıldı": "Phone notifications turned on",
+  "Bu cihazda kapatıldı": "Turned off on this device",
+  "Deneme gönderilemedi. Bildirimi bu cihazda kapatıp yeniden aç.": "The test couldn't be sent. Turn notifications off and on again on this device.",
+  "Biraz bekleyip yeniden dene": "Wait a moment and try again",
+  "Deneme yola çıktı, birkaç saniye içinde gelmeli": "Test sent; it should arrive in a few seconds",
+  "Telefona bildirim henüz kurulmamış. Kurulum: SUPABASE_KURULUM.md": "Phone notifications aren't set up yet. Setup: SUPABASE_KURULUM.md",
+  "Deneme bildirimi: telefonun hazır.": "Test notification: your phone is ready.",
+  "Bugünün özeti": "Today's summary",
+  "Yeni bildirimin var": "You have a new notification",
+
   // Öncelik, kontrol listesi, tekrar (js/gorev.js)
   "Öncelik": "Priority",
   "Yüksek": "High",
@@ -1596,6 +1618,9 @@ const EN_SOZLUK = {
 };
 
 const EN_KALIPLAR = [
+  // Telefondaki sabah özeti (schema.sql > push_gunluk)
+  [/^(\d+) gecikmiş görev$/, (e) => e[1] + " overdue task" + (e[1] === "1" ? "" : "s")],
+  [/^bugün (\d+) (görev teslimi|toplantı|son tarih)$/, (e) => e[1] + " " + ({ "görev teslimi": "task", "toplantı": "meeting", "son tarih": "deadline" })[e[2]] + (e[1] === "1" ? "" : "s") + ({ "görev teslimi": " due today", "toplantı": " today", "son tarih": " today" })[e[2]]],
   [/^Görev bitti\. Sıradaki açıldı: (.+)$/, (e, c) => "Task done. Next one opened: " + (c ? c(e[1]) : e[1])],
   [/^Kontrol listesi: (\d+) \/ (\d+)$/, "Checklist: $1 of $2"],
   [/^En çok (\d+) madde eklenebilir\.$/, "You can add up to $1 items."],

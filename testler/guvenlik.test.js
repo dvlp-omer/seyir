@@ -537,6 +537,15 @@ test("veritabanı: görev bloğu schema.sql ile guncelleme-gorevler.sql'de aynı
   assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Görev alanları ----")).trim());
 });
 
+test("veritabanı: telefona bildirim bloğu iki dosyada aynı; tablolara ve gönderime istemci erişemez", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-telefon.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- PUSH-BLOGU-BASI") + "-- PUSH-BLOGU-BASI".length, ham.indexOf("-- PUSH-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
+  assert.doesNotMatch(blok, /grant [^;]* on push_/);
+  for (const ad of ["push_gonder", "push_kur", "push_olu_sil", "push_gunluk"]) assert.doesNotMatch(blok, new RegExp("grant execute on function " + ad + "[^;]* to [^;]*(anon|authenticated)"), ad);
+});
+
 test("yayın kapısı: Vercel'in beklediği GitHub işleri adıyla duruyor", () => {
   const klasor = path.join(KOK, ".github/workflows");
   const akis = fs.readdirSync(klasor).map((d) => fs.readFileSync(path.join(klasor, d), "utf8").replace(/\r\n/g, "\n")).find((m) => /^name: Testler$/m.test(m));

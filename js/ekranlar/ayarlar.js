@@ -345,6 +345,8 @@ async function ayarlarEkraniCiz(kok) {
       ? '<section class="kart" id="iki-adim-karti"><h3>İki adımlı giriş</h3><div class="iki-adim-icerik"><p class="soluk">Yükleniyor…</p></div></section>'
       : "") +
 
+    (supabase && kullanici ? pushKartiHtml() : "") + // js/ekranlar/telefon-bildirim.js
+
     (supabase && kullanici ? hesapKartiHtml() : "") + // js/ekranlar/hesap.js
 
     (supabase && kullanici
@@ -360,6 +362,7 @@ async function ayarlarEkraniCiz(kok) {
     "</div>";
 
   if (sec("#iki-adim-karti")) ikiAdimKartiniDoldur(sec("#iki-adim-karti")); // js/ekranlar/iki-adim.js
+  if (sec("#push-karti")) pushKartiniDoldur(sec("#push-karti"));
   if (sec("#erisim-karti")) erisimKartiniDoldur(sec("#erisim-karti"));
   kurumKartiniBagla();
   if (sec("#yonetim-karti")) yonetimKartiniDoldur(sec("#yonetim-karti"));
@@ -392,6 +395,7 @@ async function ayarlarEkraniCiz(kok) {
     "hesap-sil": hesapSilPenceresi,
     "sifre-degistir": sifreDegistirPenceresi, // js/ekranlar/giris.js
     cikis: async () => {
+      await pushKapat().catch((hata) => console.warn("Telefona bildirim kapatılamadı:", hata)); // bu cihaza artık gelmesin
       canliyiKapat(); // anlık bağlantıyı kapat (js/ekranlar/bildirimler.js)
       await durum.oturum.cikisYap();
       durum.takimlar = [];

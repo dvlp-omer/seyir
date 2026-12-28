@@ -51,6 +51,7 @@ async function canliyiGuncelle() {
     if (canliDurumu.benimId) degisiklikler.push({ tablo: "bildirimler", olay: "INSERT", suzgec: "kullanici_id=eq." + canliDurumu.benimId });
     canliDurumu.birak = canliDurumu.canli.abone("seyir-" + takimId, degisiklikler, canliOlayi);
   }
+  pushTazele(); // beklenmez (js/ekranlar/telefon-bildirim.js)
   await Promise.all([sayaclariOku(), bildirimleriYukle(), uyeligimiOku()]);
 }
 
@@ -174,11 +175,24 @@ function masaustuAcikMi() {
 }
 
 function masaustuneGoster(metin) {
-  if (!document.hidden || !masaustuAcikMi()) return;
+  if (!document.hidden || !masaustuAcikMi() || pushAcikMi()) return; // telefona bildirim açıksa aynısı sw.js'ten gelir
   try {
     const n = new Notification("Seyir", { body: metin, icon: "ikonlar/ikon-192.png", tag: "seyir-bildirim" });
     n.onclick = () => { window.focus(); n.close(); };
   } catch (hata) { /* bazı tarayıcılar yalnızca service worker'dan izin verir */ }
+}
+
+// Bildirimi okundu sayar, gerekiyorsa takımı değiştirir, ilgili ekranı açar
+async function bildirimeGit(b) {
+  if (!b.okundu) {
+    await durum.oturum.bildirimleriOkundu([b.id]);
+    b.okundu = true;
+    zilCiz();
+  }
+  if (b.takim_id && durum.takimlar.some((t) => t.id === b.takim_id) && (!durum.takim || durum.takim.id !== b.takim_id)) await takimSec(b.takim_id);
+  ekranaGit(b.tur === "davet" ? "takim" : (EKRANLAR[b.ekran] ? b.ekran : "ozet"));
+  // Bahsetme ya da yorum: ekran çizilince ilgili kaydın yorumları açılır
+  if ((b.tur === "bahsetme" || b.tur === "yorum") && b.kayit_id) { await yenile(); return bildirimdenYorumAc(b.ekran, b.kayit_id); }
 }
 
 /* ---------- Panel ---------- */
@@ -269,17 +283,8 @@ async function bildirimPaneliAc() {
       if (oge) {
         const b = canliDurumu.bildirimler.find((x) => String(x.id) === oge.dataset.bildirim);
         if (!b) return;
-        if (!b.okundu) {
-          await durum.oturum.bildirimleriOkundu([b.id]);
-          b.okundu = true;
-          zilCiz();
-        }
         pencere.close();
-        if (b.takim_id && durum.takimlar.some((t) => t.id === b.takim_id) && (!durum.takim || durum.takim.id !== b.takim_id)) await takimSec(b.takim_id);
-        ekranaGit(b.tur === "davet" ? "takim" : (EKRANLAR[b.ekran] ? b.ekran : "ozet"));
-        // Bahsetme ya da yorum: ekran çizilince ilgili kaydın yorumları açılır
-        if ((b.tur === "bahsetme" || b.tur === "yorum") && b.kayit_id) { await yenile(); return bildirimdenYorumAc(b.ekran, b.kayit_id); }
-        return;
+        return await bildirimeGit(b);
       }
     } catch (hata) {
       console.error(hata);

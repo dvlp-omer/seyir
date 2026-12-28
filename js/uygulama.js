@@ -474,6 +474,7 @@ async function baslat() {
     }
   }
   await yenile();
+  await adrestekiBildirimeGit().catch(hataGoster); // telefondaki bildirimden gelindiyse (js/ekranlar/telefon-bildirim.js)
 }
 
 // Demo bağlantısı: adresin sonuna ?ornek=1 eklenirse ve henüz hiç takım yoksa

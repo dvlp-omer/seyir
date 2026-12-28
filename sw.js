@@ -2,8 +2,8 @@
    SERVICE WORKER — çevrimdışı açılma ve "ana ekrana ekle" desteği
    --------------------------------------------------------------------------
    Service worker, sayfadan ayrı çalışan ve ağ isteklerinin arasına girebilen
-   küçük bir betiktir. Burada tek işi var: uygulamanın kendi dosyalarını
-   önbelleğe almak, internet yokken oradan vermek.
+   küçük bir betiktir. İki işi var: uygulamanın kendi dosyalarını önbelleğe
+   alıp internet yokken oradan vermek ve telefona gelen bildirimi göstermek.
 
    Strateji: "ÖNCE AĞ, olmazsa önbellek".
      - İnternet varsa her zaman en güncel dosya gelir (eski sürümde takılıp
@@ -15,7 +15,7 @@
 
 // Dosya listesi değişince bu adı da değiştir; eski önbellek silinir.
 // (v7: uygulama /uygulama adresine taşındı, ana sayfa tanıtım oldu)
-const ONBELLEK = "seyir-v48";
+const ONBELLEK = "seyir-v49";
 
 // Uygulamanın açılması için gereken dosyalar ("kabuk").
 // uygulama.html'e yeni bir betik eklersen buraya da ekle (testler/pwa.test.js denetler).
@@ -89,6 +89,7 @@ const KABUK = [
   "js/ekranlar/iki-adim.js",
   "js/ekranlar/hesap.js",
   "js/ekranlar/bildirimler.js",
+  "js/ekranlar/telefon-bildirim.js",
   "js/ekranlar/yorumlar.js",
   "js/ekranlar/ekler.js",
   "js/uygulama.js",
@@ -139,4 +140,42 @@ self.addEventListener("fetch", (olay) => {
         return Response.error();
       })
   );
+});
+
+/* ---------- Telefona bildirim (gönderen: supabase/functions/bildirim-gonder) ---------- */
+
+// Bildirim metinleri veritabanında Türkçe yazılır; cihazın dili İngilizceyse burada çevrilir
+importScripts("js/dil.js", "js/dil-en.js");
+const EN_HARITASI = new Map(Object.entries(EN_SOZLUK));
+
+// Görev adı gibi kullanıcı yazıları çevrilmez: kalıbın dışındaki her parça korunur. Günlük özet tümüyle bizim metnimiz.
+function bildirimMetni(metin, veri) {
+  if (veri.dil !== "en") return metin;
+  return metniCevir(metin, EN_HARITASI, EN_KALIPLAR, veri.gunluk ? null : (parca) => parca !== metin);
+}
+
+self.addEventListener("push", (olay) => {
+  let veri = {};
+  try { veri = olay.data.json(); } catch (hata) { /* boş ya da bozuk mesaj: yine de bir bildirim göstermek zorunlu */ }
+  olay.waitUntil(self.registration.showNotification(veri.gunluk ? bildirimMetni(veri.baslik, veri) : veri.baslik || "Seyir", {
+    body: bildirimMetni(veri.govde || "Yeni bildirimin var", veri),
+    icon: "ikonlar/ikon-192.png",
+    tag: veri.bildirim_id ? "seyir-" + veri.bildirim_id : "seyir-" + (veri.gunluk ? "gunluk" : "genel"),
+    data: { bildirim_id: veri.bildirim_id || null, ekran: veri.ekran || "ozet" },
+  }));
+});
+
+self.addEventListener("notificationclick", (olay) => {
+  olay.notification.close();
+  const veri = olay.notification.data || {};
+  olay.waitUntil((async () => {
+    const pencereler = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    // Örnek (demo) sekmesine değil, gerçek uygulamaya git
+    const acik = pencereler.find((p) => /^\/uygulama(\.html)?$/.test(new URL(p.url).pathname) && !new URL(p.url).searchParams.has("ornek"));
+    if (acik) {
+      acik.postMessage({ tur: "seyir-bildirim", ...veri });
+      return acik.focus();
+    }
+    return self.clients.openWindow("/uygulama" + (veri.bildirim_id ? "?bildirim=" + encodeURIComponent(veri.bildirim_id) : "#" + veri.ekran));
+  })());
 });

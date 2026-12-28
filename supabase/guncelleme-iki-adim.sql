@@ -185,6 +185,13 @@ grant execute on function kurtarma_kodu_sayisi() to authenticated;
 grant execute on function kurtarma_kodu_kullan(text) to authenticated;
 -- Kapı her istekte çalışır; ziyaretçinin (başvuru formu) isteğinde de çağrılabilmeli. Veri döndürmez.
 grant execute on function istek_kapisi() to anon, authenticated;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function istek_kapisi() to service_role; -- gönderim fonksiyonu (19b. bölüm)
+  end if;
+end;
+$$;
 
 -- Kapıyı REST'e bağla (Supabase'in "pre-request" ayarı)
 do $$

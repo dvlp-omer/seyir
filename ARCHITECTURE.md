@@ -43,6 +43,7 @@ js/
   paylasim.js              Duyuruya fotoğraf / video ekleme ve Paylaş menüsü (kuralları: js/kisiler.js)
   ornek-veri.js            "Örnek veriyle dene" için hayali takım
   ornek-sirket.js          ?ornek=sirket için hayali şirket
+  gorev.js                 Öncelik, kontrol listesi, tekrar; görevin durumu yalnızca gorevGuncelle ile değişir
   yonetici.js              Yönetici özeti hesapları (proje sağlığı, son 30 gün)
   uygulama.js              Başlatma, ekran geçişi, odak yönetimi
   ekranlar/                Her ekran bir dosya
@@ -54,6 +55,7 @@ js/
     butce.js               Bütçe: gelir / gider, kalan, kategoriye göre dağılım (mantığı: js/butce.js)
     talepler.js            Talepler: harcama / satın alma / izin onayı (mantığı: js/talep.js; kurallar: schema.sql > 19. bölüm)
     iki-adim.js            İki adımlı giriş: kod ekranı, Ayarlar kartı, kurtarma kodları (kurallar: schema.sql > 20. bölüm)
+    telefon-bildirim.js    Uygulama kapalıyken bildirim: cihaz kaydı, Ayarlar kartı, bildirime dokunma
     hesap.js               Hesabım: verilerimi indir, hesabımı sil (kurallar: schema.sql > 21. bölüm)
     gorev-tablosu.js       Görevler > Tablo görünümü: sıralama, toplu değiştirme, Excel (mantığı: js/gorev-tablo.js)
     malzemeler.js          Malzeme (takım) / Envanter (şirket): sipariş → yolda → geldi, kimde, nerede (mantığı: js/malzeme.js)
@@ -62,6 +64,7 @@ js/
     etkinlikler.js  duyuru.js  takim.js  ayarlar.js  giris.js
 
 supabase/schema.sql        Tablolar ve satır düzeyinde güvenlik kuralları
+supabase/functions/bildirim-gonder  Telefona bildirimi şifreleyip gönderir (Edge Function)
 araclar/env-aktar.js       Ortam değişkenlerini js/ayarlar.js'e yazar
 araclar/ikon-uret.js       PNG ikonları ikonlar/ikon.svg'den üretir (Chrome ile)
 netlify.toml               Yayın ayarları ve güvenlik başlıkları

@@ -260,6 +260,24 @@ Bkz. [YAYIN.md](YAYIN.md). Özet: aynı üç değişkeni Netlify paneline yazars
 
 Hata mesajının tamamı tarayıcıda **F12 → Console** sekmesinde görünür.
 
+## Telefona bildirim (isteğe bağlı, ücretsiz)
+
+Seyir kapalıyken de bildirim gelmesi için. Kurulmazsa uygulamanın geri kalanı aynen çalışır.
+
+1. Var olan kurulumda [supabase/guncelleme-telefon.sql](supabase/guncelleme-telefon.sql) dosyasını SQL Editor'da
+   çalıştır (yeni kurulumda gerekmez).
+2. Supabase paneli → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+3. Fonksiyon adı tam olarak **`bildirim-gonder`** olmalı (veritabanı bu adla çağırır).
+4. Düzenleyicideki örneği sil, [supabase/functions/bildirim-gonder/index.ts](supabase/functions/bildirim-gonder/index.ts)
+   dosyasının tamamını yapıştır → **Deploy function**. Anahtar girmek gerekmez; fonksiyon ilk çalıştığında kendisi üretir.
+5. Telefonda Seyir → **Ayarlar → Telefona bildirim → Bu cihazda aç**, sonra **Deneme gönder**.
+   iPhone'da önce Safari'den ana ekrana ekle ve oradan aç (iOS 16.4 ve üstü).
+
+Gelmezse: Edge Functions → bildirim-gonder → **Logs**. Hiç kayıt yoksa veritabanı çağıramıyordur; SQL Editor'da
+`select status_code, error_msg from net._http_response order by created desc limit 5;` nedenini gösterir.
+Sabah özeti 08.00'de (Türkiye) gider: Integrations → Cron → `seyir-gunluk-hatirlatma`.
+`push_ayar` tablosundaki anahtarları silme: bütün cihazların yeniden açması gerekir.
+
 ## Bilinen sınırlar
 
 - Takımın her üyesi o takımda her şeyi yapabilir (silme dahil). "Kaptan"
