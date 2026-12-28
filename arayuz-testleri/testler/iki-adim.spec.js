@@ -87,7 +87,7 @@ test("iki adım başka cihazda açılınca bu oturum da kod ister", async ({ pag
   await girisYap(page);
   await expect(page.locator("#takim-sec")).toContainText("Mavi Takım");
   bulut.faktorler = FAKTOR();
-  await ekranaGit(page, "gorevler").catch(() => {});
+  await page.evaluate(() => { location.hash = "gorevler"; }); // menüye tıklamadan: arka plan isteği kod ekranını önce açmış olabilir
   await expect(kodForm(page)).toBeVisible();
   await kodGir(kodForm(page), "123456", "Doğrula");
   await expect(page.locator("#takim-sec")).toContainText("Mavi Takım");
@@ -99,7 +99,7 @@ test("başka cihazda açılınca Supabase bu oturumu kapattıysa giriş ekranın
   await expect(page.locator("#takim-sec")).toContainText("Mavi Takım");
   bulut.faktorler = FAKTOR();
   bulut.oturumKapandi = true;
-  await page.reload();
+  await page.evaluate(() => { location.hash = "gorevler"; }); // menüye tıklamadan: arka plan isteği kod ekranını önce açmış olabilir
   await expect(page.locator("#giris-formu .form-hata")).toContainText("bu cihazdaki oturum kapandı");
 });
 

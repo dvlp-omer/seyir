@@ -276,7 +276,8 @@ function girisEkraninaDon(kok) {
   durum.ekran = null;
   sec("#ekran-baslik").textContent = "Seyir";
   document.title = "Giriş · Seyir";
-  girisEkraniCiz(kok);
+  // Form zaten açıksa yeniden çizme: yazılanlar ve uyarı silinmesin (yeni bir uyarı varsa çizilir)
+  if (!kok.querySelector("#giris-formu") || girisNotu) girisEkraniCiz(kok);
 }
 
 async function ekraniCiz() {
