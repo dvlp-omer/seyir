@@ -210,7 +210,7 @@ function karsilamaCiz(kok) {
     '<form id="ilk-takim">' +
     '<fieldset class="alan"><legend>Ne kuruyorsun?</legend><div class="secenekler">' +
     KURUM_TURLERI.map((t, i) => '<label><input type="radio" name="ilk-tur" value="' + t.deger + '"' + (i === 0 ? " checked" : "") + "> " + t.etiket + "</label>").join("") +
-    "</div><small>Sözcükleri (Takım / Ekip, Üye / Çalışan) ve açık sekmeleri belirler; sonra Ayarlar'dan değiştirebilirsin.</small></fieldset>" +
+    "</div><small>Sözcükleri (Takım / Ekip, Üye / Çalışan) ve açık bölümleri belirler; sonra Ayarlar'dan değiştirebilirsin.</small></fieldset>" +
     '<div class="satir-form">' +
     '<label class="gizli" for="ilk-takim-ad">Kurum adı</label>' +
     '<input id="ilk-takim-ad" type="text" placeholder="Ad (ör. Deniz Kurdu Takımı)" maxlength="80" required>' +

@@ -108,9 +108,15 @@ test("kapsam: menü, ekran başlıkları, durum ve tür adları, kurum sözcükl
     assert.ok(sozluk.has(tr) || sozluk.has("menu|" + tr), e[1] + ": " + tr);
   }
   const uygulama = fs.readFileSync(path.join(KOK, "js/uygulama.js"), "utf8");
-  for (const e of uygulama.slice(uygulama.indexOf("const MENU_GRUPLARI"), uygulama.indexOf("const ALT_CUBUK")).matchAll(/baslik: "([^"]+)"/g)) {
+  for (const e of uygulama.slice(uygulama.indexOf("const MENU_GRUPLARI"), uygulama.indexOf("let altCubuktakiler")).matchAll(/baslik: "([^"]+)"/g)) {
     assert.ok(sozluk.has(e[1]), "menü grubu: " + e[1]);
   }
+  // Ayarlar > Menüdeki bölümler: kapatılabilen her bölümün açıklaması var ve çevrili
+  const { BILINEN_SEKMELER, KAPATILAMAZ } = require("../js/kurum.js");
+  const blok = kaynaklar.slice(kaynaklar.indexOf("const BOLUM_ACIKLAMALARI"), kaynaklar.indexOf("function bolumlerKartiHtml"));
+  const aciklamalar = new Map([...blok.matchAll(/^  (\w+): "([^"]+)",$/gm)].map((e) => [e[1], e[2]]));
+  assert.deepEqual([...aciklamalar.keys()].sort(), BILINEN_SEKMELER.filter((ad) => !KAPATILAMAZ.includes(ad)).sort());
+  for (const [ad, yazi] of aciklamalar) assert.ok(sozluk.has(yazi), "bölüm açıklaması: " + ad);
   // Seçenek listeleri (durumlar, türler, kategoriler, aşamalar, yetki düzeyleri)
   const kur = require("../js/kurum.js");
   for (const tur of Object.values(kur.SOZLUKLER)) {

@@ -58,7 +58,7 @@ function sonTarihSatiriHtml(kayit) {
     "</div>" +
     '<div class="satir-dugmeler">' +
     kayitDugmesi("tamam", kayit.id, kayit.tamamlandi ? "Geri al" : "Tamamlandı", kayit.baslik) +
-    (kayit.tamamlandi ? "" : kayitDugmesi("duyuru", kayit.id, "Duyuru", kayit.baslik)) +
+    (kayit.tamamlandi || !rapordaMi("duyuru") ? "" : kayitDugmesi("duyuru", kayit.id, "Duyuru", kayit.baslik)) +
     kayitDugmesi("duzenle", kayit.id, "Düzenle", kayit.baslik) +
     kayitDugmesi("sil", kayit.id, "Sil", kayit.baslik, "tehlike") +
     "</div></li>";

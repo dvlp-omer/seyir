@@ -58,10 +58,30 @@ test("soz: kurum türüne göre sözcük (takım ↔ ekip, üye ↔ çalışan)"
   assert.equal(k.soz(takim, "olmayan-anahtar"), "olmayan-anahtar");
 });
 
-test("paket varsayılanı: şirket paketinde Etkinlik kapalı başlar, takımda hepsi açık", () => {
+test("paket varsayılanı: şirket sade başlar, takımda hepsi açık", () => {
   assert.deepEqual(k.paketVarsayilani("takim").kapali_sekmeler, []);
-  assert.deepEqual(k.paketVarsayilani("sirket").kapali_sekmeler, ["etkinlikler"]);
+  const acik = k.acikSekmeler(k.paketVarsayilani("sirket"), k.BILINEN_SEKMELER);
+  assert.deepEqual(acik, ["ozet", "gorevler", "projeler", "takvim", "toplantilar", "paydaslar", "butce", "talepler", "takim", "ayarlar"]);
   assert.equal(k.paketVarsayilani("sirket").tur, "sirket");
+});
+
+test("kayıtlı kurumun menüsü değişmez: sade başlangıç yalnızca yeni kurulana uygulanır", () => {
+  assert.deepEqual(k.kurumAyarlari({ ayarlar: { tur: "sirket" } }).kapali_sekmeler, []);
+  const eski = { tur: "sirket", kapali_sekmeler: ["etkinlikler"] };
+  assert.deepEqual(k.kurumAyarlariniBirlestir(eski, { tur: "sirket", renk: "#1f4e79" }).kapali_sekmeler, ["etkinlikler"], "Kurum formu kaydedilince de");
+});
+
+test("sade menü listelerinde bilinmeyen ya da kapatılamaz bölüm yok", () => {
+  for (const liste of Object.values(k.SADE_KAPALI_SEKMELER)) {
+    assert.equal(new Set(liste).size, liste.length);
+    for (const ad of liste) assert.ok(k.BILINEN_SEKMELER.includes(ad) && !k.KAPATILAMAZ.includes(ad), ad);
+  }
+});
+
+test("altCubuk: takımda bugünkü dörtlü; kapalı bölümün yeri boş kalmaz", () => {
+  assert.deepEqual(k.altCubuk(k.BILINEN_SEKMELER), ["ozet", "gorevler", "takvim", "tutanaklar"]);
+  assert.deepEqual(k.altCubuk(k.acikSekmeler(k.paketVarsayilani("sirket"), k.BILINEN_SEKMELER)), ["ozet", "gorevler", "takvim", "projeler"]);
+  assert.deepEqual(k.altCubuk(k.KAPATILAMAZ), ["ozet", "takim"]);
 });
 
 test("sekmeAcikMi: kapalı sekme menüden düşer; Özet, Takım ve Ayarlar her zaman açık", () => {
@@ -124,7 +144,7 @@ test("kurumAyarlariniBirlestir: yalnızca değişen alanlar güncellenir, tutana
 
 test("kurumAyarlariniBirlestir: tür değişince sekmeler yeni paketin varsayılanına döner", () => {
   const eski = k.kurumAyarlari({ ayarlar: { tur: "takim", kapali_sekmeler: ["duyuru"] } });
-  assert.deepEqual(k.kurumAyarlariniBirlestir(eski, { tur: "sirket" }).kapali_sekmeler, ["etkinlikler"]);
+  assert.deepEqual(k.kurumAyarlariniBirlestir(eski, { tur: "sirket" }).kapali_sekmeler, k.paketVarsayilani("sirket").kapali_sekmeler);
   assert.deepEqual(k.kurumAyarlariniBirlestir(eski, { tur: "takim" }).kapali_sekmeler, ["duyuru"], "tür aynıysa dokunma");
   assert.deepEqual(k.kurumAyarlariniBirlestir(eski, { tur: "sirket", kapali_sekmeler: [] }).kapali_sekmeler, [], "açıkça verildiyse o geçerli");
 });

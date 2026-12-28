@@ -187,7 +187,7 @@ function tutanakGoruntuleCiz(kok, tutanak, tutanaklar, gorevler = [], uyeler = [
     '<span class="bosluk"></span>' +
     '<button class="dugme" data-eylem="duzenle">Düzenle</button>' +
     '<button class="dugme" data-eylem="kopyala">Kopyala</button>' +
-    '<button class="dugme" data-eylem="mesaj" title="Sonraki toplantı bilgisi ve tutanaktaki kişilerle WhatsApp hatırlatması">Hatırlatma mesajı</button>' +
+    (rapordaMi("mesajlar") ? '<button class="dugme" data-eylem="mesaj" title="Sonraki toplantı bilgisi ve tutanaktaki kişilerle WhatsApp hatırlatması">Hatırlatma mesajı</button>' : "") +
     '<button class="dugme" data-eylem="word">Word (.docx) indir</button>' +
     '<button class="dugme ana" data-eylem="pdf">PDF indir</button>' +
     '<button class="dugme tehlike" data-eylem="sil">Sil</button>' +

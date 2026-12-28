@@ -20,6 +20,12 @@ const TAKVIM_TURLERI = {
 const GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const GUN_TAM = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 
+// Kapalı bölümün kayıtları takvimde de görünmez ("Aç" boşa gitmesin). İzinleri herkes görür: yetkiye bakılmaz.
+function takvimTurleri() {
+  return Object.keys(TAKVIM_TURLERI).filter((tur) =>
+    TAKVIM_TURLERI[tur].ekran ? rapordaMi(TAKVIM_TURLERI[tur].ekran) : sekmeAcikMi(kurumAyarlari(durum.takim), "talepler"));
+}
+
 function takvimiBuguneGetir() {
   const [yil, ay] = bugun().split("-").map(Number);
   takvimDurumu.yil = yil;
@@ -75,8 +81,10 @@ function gunAyrintisiHtml(tarih, ogeler) {
 async function takvimEkraniCiz(kok) {
   if (!takvimDurumu.yil) takvimiBuguneGetir();
 
+  const turler = takvimTurleri();
+  const oku = (koleksiyon, tur) => (turler.includes(tur) ? takimKayitlari(koleksiyon) : []);
   const [sonTarihler, toplantilar, etkinlikler, izinler] = await Promise.all([
-    takimKayitlari("son_tarihler"), takimKayitlari("toplantilar"), takimKayitlari("etkinlikler"), takimKayitlari("izin_gunleri"),
+    oku("son_tarihler", "son_tarih"), oku("toplantilar", "toplanti"), oku("etkinlikler", "etkinlik"), oku("izin_gunleri", "izin"),
   ]);
   const gunler = takvimOgeleri(sonTarihler, toplantilar, etkinlikler, izinler);
   const haftalar = ayIzgarasi(takvimDurumu.yil, takvimDurumu.ay);
@@ -104,7 +112,7 @@ async function takvimEkraniCiz(kok) {
     "<tbody>" + govde + "</tbody></table>" +
 
     '<div class="aciklama-satiri">' +
-    Object.keys(TAKVIM_TURLERI).map((tur) => "<span>" + noktaHtml(tur) + TAKVIM_TURLERI[tur].etiket + "</span>").join("") +
+    turler.map((tur) => "<span>" + noktaHtml(tur) + TAKVIM_TURLERI[tur].etiket + "</span>").join("") +
     "</div>" +
 
     gunAyrintisiHtml(takvimDurumu.secili, seciliOgeler);
@@ -126,7 +134,7 @@ async function takvimEkraniCiz(kok) {
     // İçe aktar; telefonda dosyaya dokunmak yeterli. Aynı dosya ikinci kez
     // aktarılırsa olaylar çoğalmaz (her olayın sabit bir UID'si var).
     ics: async () => {
-      const gorevler = await takimKayitlari("gorevler");
+      const gorevler = rapordaMi("gorevler") ? await takimKayitlari("gorevler") : [];
       const olaylar = takvimOlaylari({ sonTarihler, toplantilar, etkinlikler, gorevler }, bugun());
       if (!olaylar.length) return bildir("Bugünden sonra takvime aktarılacak bir şey yok");
       dosyaIndir("seyir-takvim-" + bugun() + ".ics",

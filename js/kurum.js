@@ -25,7 +25,7 @@ const LOGO_EN_BUYUK = 80 * 1024;
 
 // Uygulamadaki sekmeler (ekranlar). Kapatılabilecekler bu listeden seçilir.
 const BILINEN_SEKMELER = ["ozet", "raporlar", "gorevler", "projeler", "tarihler", "takvim", "toplantilar", "tutanaklar", "etkinlikler",
-  "kisiler", "paydaslar", "butce", "talepler", "malzemeler", "mesajlar", "duyuru", "takim", "ayarlar"];
+  "kisiler", "paydaslar", "butce", "talepler", "malzemeler", "mesajlar", "duyuru", "takim", "basvurular", "gecmis", "ayarlar"];
 // Kapatılırsa uygulama kullanılamaz hâle gelir: bunlar hep açık.
 const KAPATILAMAZ = ["ozet", "takim", "ayarlar"];
 
@@ -47,8 +47,20 @@ const SOZLUKLER = {
   },
 };
 
-// Paket seçilince başlangıç ayarları
-const PAKET_KAPALI_SEKMELER = { takim: [], sirket: ["etkinlikler"] };
+// "Sade menü": yalnızca her gün gereken bölümler açık, gerisi kapalı (Ayarlar > Menüdeki bölümler).
+const SADE_KAPALI_SEKMELER = {
+  takim: ["raporlar", "projeler", "etkinlikler", "kisiler", "paydaslar", "butce", "talepler", "malzemeler", "mesajlar", "duyuru", "basvurular", "gecmis"],
+  sirket: ["raporlar", "tarihler", "tutanaklar", "etkinlikler", "kisiler", "malzemeler", "mesajlar", "duyuru", "basvurular", "gecmis"],
+};
+// Paket seçilince başlangıç ayarları. Şirket sade başlar: ilk açan 17 ekranla karşılaşmasın.
+// Yalnızca yeni kurulan (ya da türü değiştirilen) kurumu etkiler; kayıtlı ayara dokunmaz.
+const PAKET_KAPALI_SEKMELER = { takim: [], sirket: SADE_KAPALI_SEKMELER.sirket };
+
+// Telefondaki alt çubuk: menüde görünen ekranlardan, bu sıraya göre ilk dördü (gerisi "Daha fazla"da).
+const ALT_CUBUK_SIRASI = ["ozet", "gorevler", "takvim", "tutanaklar", "projeler", "talepler", "toplantilar", "takim"];
+function altCubuk(menudekiler) {
+  return ALT_CUBUK_SIRASI.filter((ad) => menudekiler.includes(ad)).slice(0, 4);
+}
 
 const TUTANAK_ALANLARI = ["kurum", "alt_baslik", "numara_kalibi", "ek_etiket", "alt_bilgi", "sayfa_altligi"];
 const TUTANAK_ALAN_SINIRI = 300;
@@ -193,6 +205,7 @@ function tutanakVarsayilani(ayarlar, takimAdi) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    SADE_KAPALI_SEKMELER, altCubuk,
     KURUM_TURLERI, VARSAYILAN_RENK, LOGO_EN_BUYUK, BILINEN_SEKMELER, KAPATILAMAZ, SOZLUKLER,
     kurumAyarlari, kurumAyarlariniBirlestir, logoOlcusu, paketVarsayilani, soz, sekmeAcikMi, acikSekmeler, menuyuSuz,
     kontrastOrani, vurguRenkleri, tutanakVarsayilani,

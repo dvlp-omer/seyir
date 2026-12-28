@@ -29,7 +29,7 @@ js/
   veri.js                  VERİ KATMANI — depo arayüzü ve iki uygulaması
   oturum.js                Supabase girişi (jeton al, yenile, çık)
   mantik.js                Saf fonksiyonlar: tarih, takvim, yoklama, rapor, duyuru metni
-  kurum.js                 Kurum ayarları: tür (takım / şirket), logo, renk, tutanak bilgileri, kapalı sekmeler
+  kurum.js                 Kurum ayarları: tür (takım / şirket), logo, renk, tutanak bilgileri, kapalı bölümler, sade menü
   yetki.js                 Roller ve yetkiler: Gizli / Görür / Düzenler, hazır roller (asıl denetim veritabanında)
   yedek.js                 Veri şeması + JSON dışa/içe aktarma
   tema.js                  Açık / koyu tema

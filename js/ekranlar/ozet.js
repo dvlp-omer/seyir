@@ -45,7 +45,7 @@ async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
     bekleyen.sayi && talepOnaylayabilirMi() ? kutu("talepler", "Onay bekleyen", bekleyen.sayi, bekleyen.tutar ? "Toplam " + lira(bekleyen.tutar) : "İzin talebi", true) : "",
     rapordaMi("butce") ? kutu("butce", "Son 30 günde kalan", lira(para.simdi.kalan), "Önceki 30 gün: " + lira(para.onceki.kalan), para.simdi.kalan < 0) : "",
     rapordaMi("projeler") ? kutu("projeler", "Açık proje", saglik.length, sorunlu ? sorunlu + " tanesi riskli ya da gecikmiş" : "Hepsi zamanında", sorunlu) : "",
-    rapordaMi("gorevler") ? kutu("gorevler", "Geciken iş", geciken, geciken ? "Görevler ve son tarihler" : "Geciken yok", geciken) : "",
+    rapordaMi("gorevler") ? kutu("gorevler", "Geciken iş", geciken, geciken ? (rapordaMi("tarihler") ? "Görevler ve son tarihler" : "Görevler") : "Geciken yok", geciken) : "",
     rapordaMi("paydaslar") ? kutu("paydaslar", "Görüşülen işler", lira(musteri.surecte), surecteki + " müşteriyle görüşülüyor") : "",
   ].join("");
 
@@ -72,9 +72,11 @@ async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
 }
 
 async function ozetEkraniCiz(kok) {
+  // Kapalı bölümün kaydı da kartı da gelmez: basınca açılmayan düğme kalmasın
+  const oku = (koleksiyon, ekran) => (rapordaMi(ekran) ? takimKayitlari(koleksiyon) : []);
   const [gorevler, sonTarihler, uyeler, toplantilar, etkinlikler] = await Promise.all([
-    takimKayitlari("gorevler"), takimKayitlari("son_tarihler"), takimKayitlari("uyeler"),
-    takimKayitlari("toplantilar"), takimKayitlari("etkinlikler"),
+    oku("gorevler", "gorevler"), oku("son_tarihler", "tarihler"), takimKayitlari("uyeler"),
+    oku("toplantilar", "toplantilar"), oku("etkinlikler", "etkinlikler"),
   ]);
   const bugunTarihi = bugun();
 
@@ -82,7 +84,9 @@ async function ozetEkraniCiz(kok) {
   const acikTarihler = tariheGoreSirala(sonTarihler.filter((k) => !k.tamamlandi), "tarih");
   const ilk = acikTarihler[0];
   let oneCikan;
-  if (ilk) {
+  if (!rapordaMi("tarihler")) {
+    oneCikan = "";
+  } else if (ilk) {
     const gun = kalanGun(ilk.tarih, bugunTarihi);
     oneCikan =
       '<section class="one-cikan ' + (gun < 0 ? "gecikti" : "") + '">' +
@@ -102,7 +106,7 @@ async function ozetEkraniCiz(kok) {
 
   /* 2) Görev sayıları */
   const sayilar = gorevSayilari(gorevler, bugunTarihi);
-  const gorevKarti =
+  const gorevKarti = !rapordaMi("gorevler") ? "" :
     '<section class="kart"><h3>Görevler</h3>' +
     '<div class="sayi-kutulari">' +
     '<div class="sayi-kutu"><b>' + sayilar.yapilacak + "</b><span>Yapılacak</span></div>" +
@@ -115,7 +119,7 @@ async function ozetEkraniCiz(kok) {
 
   /* 2b) Sıradaki toplantı ve etkinlikler */
   const bulusmalar = siradakiBulusmalar(toplantilar, etkinlikler, bugunTarihi);
-  const bulusmaKarti =
+  const bulusmaKarti = !rapordaMi("toplantilar") && !rapordaMi("etkinlikler") ? "" :
     '<section class="kart"><h3>Sıradaki buluşmalar</h3>' +
     (bulusmalar.length
       ? '<ul class="bulusma-liste">' + bulusmalar.map((b, sira) =>
@@ -125,13 +129,13 @@ async function ozetEkraniCiz(kok) {
           "<small>" + htmlKacis([b.tur === "toplanti" ? "Toplantı" : "Etkinlik", b.saat, b.yer].filter(Boolean).join(" · ")) + "</small></span>" +
           kalanRozet(b.tarih) + "</button></li>").join("") + "</ul>"
       : '<p class="soluk">Yaklaşan toplantı ya da etkinlik yok.</p>' +
-        '<button class="baglanti-dugme" data-eylem="git" data-id="toplantilar">Toplantı ekle</button>') +
+        (rapordaMi("toplantilar") ? '<button class="baglanti-dugme" data-eylem="git" data-id="toplantilar">Toplantı ekle</button>' : "")) +
     "</section>";
 
   /* 2c) Kimde ne var: üye başına açık görev (iş dağılımı bir bakışta) */
   const yukler = uyeYukleri(uyeler, gorevler, bugunTarihi);
   const enCok = Math.max(1, ...yukler.map((y) => y.acik));
-  const yukKarti = yukler.length
+  const yukKarti = yukler.length && rapordaMi("gorevler")
     ? '<section class="kart"><h3>Kimde ne var</h3><ul class="yuk-liste">' + yukler.map((y) =>
         '<li><button type="button" class="yuk" data-eylem="kisinin-gorevleri" data-id="' + htmlKacis(y.uye_id) + '" aria-label="' +
         htmlKacis(y.ad + ": " + y.acik + " açık görev" + (y.geciken ? ", " + y.geciken + " gecikmiş" : "") + ". Görevlerini göster") + '">' +
@@ -168,7 +172,7 @@ async function ozetEkraniCiz(kok) {
   const baslarken = uyeler.length === 0
     ? '<div class="bilgi-kutusu genis"><b>Başlarken:</b> önce takım üyelerini ekle; sonra görev, son tarih ve toplantı girebilirsin.<br>' +
       '<button class="dugme kucuk" data-eylem="git" data-id="takim">Üye ekle</button>' +
-      '<button class="dugme kucuk" data-eylem="git" data-id="tarihler">Son tarih ekle</button></div>'
+      (rapordaMi("tarihler") ? '<button class="dugme kucuk" data-eylem="git" data-id="tarihler">Son tarih ekle</button>' : "") + "</div>"
     : "";
 
   const yonetici = await yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi);

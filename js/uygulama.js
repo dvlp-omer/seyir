@@ -112,7 +112,7 @@ function takimSeciciCiz() {
 /* ---------- Menü ---------- */
 
 /* Menü grupları. Masaüstünde yan menü bu başlıklarla bölünür. Telefonda alt
-   çubukta yalnızca ALT_CUBUK'taki 4 ekran ve "Daha fazla" düğmesi görünür;
+   çubukta yalnızca 4 ekran (kurum.js > altCubuk) ve "Daha fazla" düğmesi görünür;
    gerisi "Daha fazla" penceresinde. Gruplarda olmayan bir ekran eklenirse
    menünün sonuna düşer (unutulup kaybolmaz). */
 const MENU_GRUPLARI = [
@@ -123,7 +123,7 @@ const MENU_GRUPLARI = [
   { baslik: "Kaynaklar", ekranlar: ["paydaslar", "butce", "talepler", "malzemeler"] },
   { baslik: "Takım", sozAnahtari: "takim", ekranlar: ["takim", "basvurular", "gecmis", "ayarlar"] },
 ];
-const ALT_CUBUK = ["ozet", "gorevler", "takvim", "tutanaklar"];
+let altCubuktakiler = []; // menuCiz doldurur
 const DAHA_FAZLA_SIMGE = "M5 12h.01M12 12h.01M19 12h.01";
 
 // Kayıtlı mı; yalnızca bulutta çalışan ekran (ör. İşlem geçmişi) yerel kullanımda menüde yok;
@@ -154,14 +154,36 @@ function menuDugmesi(ad, sinif) {
     simgeHtml(EKRANLAR[ad].simge) + "<span data-ceviri-baglam=\"menu\">" + htmlKacis(ekranMetni(ad, "kisaAd")) + "</span></button>";
 }
 
+// Kapalı bölüm varsa yöneticiye kısa yol: Ayarlar > Menüdeki bölümler
+function bolumDugmesi(sinif) {
+  const yonetici = durum.takim && (!durum.yetki || durum.yetki.yonetici);
+  const kapaliVar = kurumAyarlari(durum.takim).kapali_sekmeler.some(ekranMenudeMi);
+  return yonetici && kapaliVar
+    ? '<button type="button" class="' + sinif + '" data-bolumler>' + simgeHtml("M12 5v14M5 12h14") + "<span>Bölüm ekle</span></button>"
+    : "";
+}
+
+async function bolumlereGit() {
+  ekranaGit("ayarlar");
+  await new Promise((r) => setTimeout(r)); // hashchange çizimi kuyruğa girsin
+  await cizimKuyrugu;
+  const kart = sec("#bolumler-karti");
+  if (!kart) return;
+  kart.scrollIntoView({ block: "start" });
+  kart.querySelector("h3").focus({ preventScroll: true });
+}
+
 // Menü bir kez çizilir. Sonradan yalnızca "hangi ekran açık" işareti
 // güncellenir; böylece menüdeki klavye odağı kaybolmaz (RAPOR.md > E1).
 function menuCiz() {
-  sec("#menu").innerHTML = menuGruplari().map((g) =>
+  const gruplar = menuGruplari();
+  altCubuktakiler = altCubuk(gruplar.flatMap((g) => g.ekranlar));
+  sec("#menu").innerHTML = gruplar.map((g) =>
     '<div class="menu-grup" role="group"' + (g.baslik ? ' aria-label="' + g.baslik + '"' : "") + ">" +
     (g.baslik ? '<p class="menu-grup-baslik" aria-hidden="true">' + g.baslik + "</p>" : "") +
-    g.ekranlar.map((ad) => menuDugmesi(ad, ALT_CUBUK.includes(ad) ? "" : "ikincil")).join("") +
+    g.ekranlar.map((ad) => menuDugmesi(ad, altCubuktakiler.includes(ad) ? "" : "ikincil")).join("") +
     "</div>").join("") +
+    bolumDugmesi("ikincil bolum-ekle") +
     '<button type="button" class="daha-fazla" data-daha-fazla aria-haspopup="dialog">' +
     simgeHtml(DAHA_FAZLA_SIMGE) + "<span>Daha fazla</span></button>";
 }
@@ -173,7 +195,7 @@ function menuGuncelle() {
   }
   // Telefonda açık ekran alt çubukta yoksa "Daha fazla" işaretli görünsün
   const dahaFazla = sec("#menu [data-daha-fazla]");
-  if (dahaFazla) dahaFazla.classList.toggle("aktif", !!durum.ekran && !ALT_CUBUK.includes(durum.ekran));
+  if (dahaFazla) dahaFazla.classList.toggle("aktif", !!durum.ekran && !altCubuktakiler.includes(durum.ekran));
 }
 
 // Menüden (ya da "Daha fazla"dan) bir ekrana geçiş: ekran ilk hâline döner (ör. açık tutanak kapanır).
@@ -196,10 +218,11 @@ function dahaFazlaAc() {
       '<div class="ekran-karolari">' + g.ekranlar.map((ad) =>
         menuDugmesi(ad, "ekran-karo").replace("<button", ad === durum.ekran ? '<button aria-current="page"' : "<button")).join("") +
       "</div>").join("") +
-    '<div class="form-dugmeler"><button type="button" class="dugme" data-kapat>Kapat</button></div></div>';
+    '<div class="form-dugmeler">' + bolumDugmesi("dugme bolum-ekle") + '<button type="button" class="dugme" data-kapat>Kapat</button></div></div>';
   const panel = pencere.querySelector(".daha-fazla-panel");
   panel.onclick = (olay) => {
     if (olay.target.closest("[data-kapat]")) return pencere.close();
+    if (olay.target.closest("[data-bolumler]")) { pencere.close(); return bolumlereGit(); }
     const dugme = olay.target.closest("[data-ekran]");
     if (!dugme) return;
     pencere.close();
@@ -306,8 +329,12 @@ async function ekraniCiz() {
   // Hiç takım yoksa diğer ekranların anlamı yok; takım ekranına yönlendir.
   // (Ayarlar hariç: yedekten geri yükleme takım yokken de gerekebilir.)
   if (!durum.takim && ad !== "ayarlar") ad = "takim";
-  // Kurumun kapattığı sekmeye (eski bağlantı, yer imi) gelindiyse Özet açılır.
-  if (durum.takim && (!sekmeAcikMi(kurumAyarlari(durum.takim), ad) || !sekmeGorunurMu(durum.yetki, ad))) ad = "ozet";
+  // Kurumun kapattığı sekmeye (eski bağlantı, yer imi, bildirim) gelindiyse nedeni yazılır, Özet açılır.
+  if (durum.takim && !sekmeAcikMi(kurumAyarlari(durum.takim), ad)) {
+    bildir("“" + ekranMetni(ad, "baslik") + "” bölümü kapalı. Yönetici Ayarlar'dan açabilir.");
+    ad = "ozet";
+    history.replaceState(null, "", "#ozet"); // her yenilemede yeniden yazmasın
+  } else if (durum.takim && !sekmeGorunurMu(durum.yetki, ad)) ad = "ozet";
 
   const ilkCizim = durum.ekran === null;
   const ekranDegisti = durum.ekran !== ad;
@@ -426,6 +453,7 @@ async function baslat() {
   menuCiz();
   sec("#menu").onclick = (olay) => {
     if (olay.target.closest("[data-daha-fazla]")) return dahaFazlaAc();
+    if (olay.target.closest("[data-bolumler]")) return bolumlereGit();
     const dugme = olay.target.closest("[data-ekran]");
     if (dugme) menudenGit(dugme.dataset.ekran);
   };

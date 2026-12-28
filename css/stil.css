@@ -216,6 +216,17 @@ a { color: var(--su); }
   letter-spacing: .08em; text-transform: uppercase; color: var(--gece-soluk);
 }
 .menu .daha-fazla { display: none; }
+.menu .bolum-ekle { margin-top: 12px; color: var(--gece-soluk); }
+.bolum-ekle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bolumler-karti { grid-column: 1 / -1; scroll-margin-top: 16px; }
+.bolumler-karti h3:focus { outline: none; }
+.bolum-hazir { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.bolum-gruplari { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 24px; margin-bottom: 14px; }
+.bolum-gruplari fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.bolum-gruplari legend { padding: 0; margin-bottom: 4px; font-weight: 700; font-size: 13px; color: var(--soluk); }
+.bolum-secim { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 5px 0; cursor: pointer; }
+.bolum-secim input { margin-top: 4px; }
+.bolum-secim small { display: block; color: var(--soluk); }
 .menu button {
   display: flex; align-items: center; gap: 12px;
   width: 100%; padding: 8px 12px;
@@ -742,7 +753,7 @@ dialog::backdrop { background: var(--perde); }
     overflow: visible;
   }
   .marka, .yan-alt { display: none; }
-  /* Alt çubuk: 4 ana ekran + "Daha fazla" (gerisi orada; js/uygulama.js > ALT_CUBUK) */
+  /* Alt çubuk: 4 ana ekran + "Daha fazla" (gerisi orada; js/kurum.js > altCubuk) */
   .menu { flex-direction: row; gap: 0; }
   .menu-grup { display: contents; }
   .menu-grup-baslik, .menu .ikincil { display: none; }

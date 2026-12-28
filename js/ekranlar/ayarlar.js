@@ -195,7 +195,7 @@ function kurumKartiHtml() {
     '<form id="kurum-formu" novalidate>' +
     '<fieldset class="alan"><legend>Kurum türü</legend><div class="secenekler">' +
     KURUM_TURLERI.map((t) => '<label><input type="radio" name="kurum-tur" value="' + t.deger + '"' + (t.deger === ayar.tur ? " checked" : "") + "> " + t.etiket + "</label>").join("") +
-    "</div><small>Sözcükleri (Takım / Ekip, Üye / Çalışan) ve başlangıçta açık sekmeleri belirler.</small></fieldset>" +
+    "</div><small>Sözcükleri (Takım / Ekip, Üye / Çalışan) ve başlangıçta açık bölümleri belirler. Tür değişince menüdeki bölümler o türün başlangıç hâline döner.</small></fieldset>" +
 
     '<div class="kurum-gorunum">' +
     '<div class="alan"><span>Logo</span><div class="kurum-logo-satir">' +
@@ -209,13 +209,6 @@ function kurumKartiHtml() {
     '<button type="button" class="dugme" data-kurum="renk-sifirla">Varsayılan renk</button></div>' +
     "<small>Düğmeler ve vurgular bu renkte olur. Yazı okunmazsa renk biraz koyulaştırılır.</small></div>" +
     "</div>" +
-
-    '<fieldset class="alan kurum-sekmeler"><legend>Sekmeler</legend><div class="secenekler">' +
-    BILINEN_SEKMELER.filter((ad) => EKRANLAR[ad] && !KAPATILAMAZ.includes(ad)).map((ad) =>
-      '<label><input type="checkbox" data-sekme="' + ad + '"' + (sekmeAcikMi(ayar, ad) ? " checked" : "") + "> " +
-      htmlKacis(ekranMetni(ad, "kisaAd")) + "</label>").join("") +
-    "</div><small>İşareti kaldırılan sekme menüden ve aramadan kalkar; kayıtları silinmez, yeniden açınca geri gelir. " +
-    "Özet, " + htmlKacis(soz(ayar, "takim")) + " ve Ayarlar hep açıktır.</small></fieldset>" +
 
     '<details class="kurum-tutanak"><summary>Tutanak bilgileri (ilk tutanakta kullanılır)</summary>' +
     '<p class="soluk kucuk-yazi">Boş bırakılan alan için soluk yazılan öneri kullanılır. Sonraki tutanaklar bir öncekinden devam eder.</p>' +
@@ -242,13 +235,6 @@ function kurumKartiniBagla() {
     sec("#kurum-logo-onizleme").innerHTML = logo ? '<img src="' + logo + '" alt="Kurum logosu">' : '<span class="soluk kucuk-yazi">Logo yok</span>';
     form.querySelector('[data-kurum="logo-kaldir"]').hidden = !logo;
   };
-  // Tür (paket) değişince sekme işaretleri o paketin başlangıç hâline gelir; kullanıcı yine değiştirebilir.
-  for (const radyo of form.querySelectorAll('[name="kurum-tur"]')) {
-    radyo.onchange = () => {
-      const kapali = paketVarsayilani(radyo.value).kapali_sekmeler;
-      for (const kutu of form.querySelectorAll("[data-sekme]")) kutu.checked = !kapali.includes(kutu.dataset.sekme);
-    };
-  }
   const dosya = sec("#kurum-logo-dosya");
   dosya.onchange = async () => {
     const secilen = dosya.files[0];
@@ -277,7 +263,6 @@ function kurumKartiniBagla() {
     const secilenTur = form.querySelector('[name="kurum-tur"]:checked');
     const ayarlar = kurumAyarlariniBirlestir(durum.takim.ayarlar, {
       tur: secilenTur ? secilenTur.value : undefined, logo, renk: sec("#kurum-renk").value, tutanak,
-      kapali_sekmeler: [...form.querySelectorAll("[data-sekme]")].filter((k) => !k.checked).map((k) => k.dataset.sekme),
     });
     try {
       await durum.depo.guncelle("takimlar", durum.takim.id, { ayarlar });
@@ -289,6 +274,78 @@ function kurumKartiniBagla() {
       hataGosterKurum(/ayarlar/.test(e.message)
         ? "Kaydedilemedi: veritabanında kurum ayarları alanı yok. Supabase'de supabase/guncelleme-kurum.sql dosyasını bir kez çalıştır."
         : "Kaydedilemedi: " + e.message);
+    }
+  };
+}
+
+/* ---------- Menüdeki bölümler (js/kurum.js > kapali_sekmeler) ----------
+   Yönetici kullanılmayan bölümü menüden kaldırır. Kayıt silinmez; açılınca geri gelir. */
+const BOLUM_ACIKLAMALARI = {
+  raporlar: "Aylık ekip raporu ve müşteriye gidecek PDF",
+  gorevler: "Kim, neyi, ne zamana kadar yapacak",
+  projeler: "İşleri proje proje topla, ilerlemeyi gör",
+  tarihler: "Kaçırılmaması gereken günlere geri sayım",
+  takvim: "Toplantılar, tarihler ve izinler tek ayda",
+  toplantilar: "Gündem, katılanlar ve alınan kararlar",
+  tutanaklar: "Numaralı, imzalı resmî toplantı belgesi",
+  etkinlikler: "Etkinlik planı ve katılanlar",
+  kisiler: "Telefon ve e-posta rehberi",
+  mesajlar: "WhatsApp için hazır mesajlar ve listeler",
+  duyuru: "Gruba yapıştırılacak duyuru metni",
+  paydaslar: "Görüşmeler, tutarlar ve sıradaki adım",
+  butce: "Gelir, gider ve kalan para",
+  talepler: "Harcama ve izin istekleri, onaylar",
+  malzemeler: "Eldeki eşya, kimde ve kaç tane",
+  basvurular: "Herkese açık başvuru formu ve gelenler",
+  gecmis: "Kim, neyi, ne zaman değiştirdi",
+};
+
+function bolumlerKartiHtml() {
+  const ayar = kurumAyarlari(durum.takim);
+  const gruplar = MENU_GRUPLARI
+    .map((g) => ({ baslik: g.sozAnahtari ? soz(ayar, g.sozAnahtari) : g.baslik || "Genel", ekranlar: g.ekranlar.filter((ad) => ekranMenudeMi(ad) && !KAPATILAMAZ.includes(ad)) }))
+    .filter((g) => g.ekranlar.length);
+  return '<section class="kart bolumler-karti" id="bolumler-karti"><h3 tabindex="-1">Menüdeki bölümler</h3>' +
+    '<p class="soluk kucuk-yazi">Kullanmadıklarının işaretini kaldır; menüden ve aramadan kalkar. Kayıtları silinmez, yeniden açınca geri gelir.</p>' +
+    '<form id="bolumler-formu">' +
+    '<p class="bolum-hazir"><button type="button" class="dugme kucuk" data-hazir="sade">Sade menü</button>' +
+    '<button type="button" class="dugme kucuk" data-hazir="hepsi">Hepsini seç</button></p>' +
+    '<div class="bolum-gruplari">' + gruplar.map((g) =>
+      "<fieldset><legend>" + htmlKacis(g.baslik) + "</legend>" + g.ekranlar.map((ad) =>
+        '<label class="bolum-secim"><input type="checkbox" data-bolum="' + ad + '"' + (sekmeAcikMi(ayar, ad) ? " checked" : "") + "><span><b data-ceviri-baglam=\"menu\">" +
+        htmlKacis(ekranMetni(ad, "kisaAd")) + "</b><small>" + BOLUM_ACIKLAMALARI[ad] + "</small></span></label>").join("") + "</fieldset>").join("") + "</div>" +
+    '<p class="form-hata" id="bolumler-hata" role="alert" hidden></p>' +
+    '<p><button type="submit" class="dugme ana">Bölümleri kaydet</button></p></form></section>';
+}
+
+function bolumlerKartiniBagla() {
+  const form = sec("#bolumler-formu");
+  if (!form) return;
+  const kutular = [...form.querySelectorAll("[data-bolum]")];
+  form.onclick = (olay) => {
+    const hazir = olay.target.closest("[data-hazir]");
+    if (!hazir) return;
+    const kapali = hazir.dataset.hazir === "sade" ? SADE_KAPALI_SEKMELER[kurumAyarlari(durum.takim).tur] : [];
+    for (const kutu of kutular) kutu.checked = !kapali.includes(kutu.dataset.bolum);
+  };
+  form.onsubmit = async (olay) => {
+    olay.preventDefault();
+    const gosterilen = kutular.map((k) => k.dataset.bolum);
+    const kapali = [
+      ...kutular.filter((k) => !k.checked).map((k) => k.dataset.bolum),
+      // Burada görünmeyen (ör. yalnızca bulutta olan) kapalı bölümün ayarı kaybolmasın
+      ...kurumAyarlari(durum.takim).kapali_sekmeler.filter((ad) => !gosterilen.includes(ad)),
+    ];
+    try {
+      await durum.depo.guncelle("takimlar", durum.takim.id, { ayarlar: kurumAyarlariniBirlestir(durum.takim.ayarlar, { kapali_sekmeler: kapali }) });
+      await takimlariYukle(); // menü burada yeniden çizilir
+      bildir("Menü güncellendi");
+      await yenile();
+    } catch (hata) {
+      console.error(hata);
+      const kutu = sec("#bolumler-hata");
+      kutu.textContent = "Kaydedilemedi: " + hata.message;
+      kutu.hidden = false;
     }
   };
 }
@@ -305,7 +362,7 @@ async function ayarlarEkraniCiz(kok) {
     '<div class="kartlar">' +
 
     // Kurum ayarlarını ve rolleri yalnızca takım yöneticisi görür (yerel kullanımda tek kullanıcı yöneticidir)
-    (durum.takim && (!durum.yetki || durum.yetki.yonetici) ? kurumKartiHtml() : "") +
+    (durum.takim && (!durum.yetki || durum.yetki.yonetici) ? kurumKartiHtml() + bolumlerKartiHtml() : "") +
     (yonetimGosterilsinMi() ? davetKartiHtml() + yonetimKartiHtml() : "") +
 
     '<section class="kart"><h3>Görünüm</h3>' +
@@ -365,6 +422,7 @@ async function ayarlarEkraniCiz(kok) {
   if (sec("#push-karti")) pushKartiniDoldur(sec("#push-karti"));
   if (sec("#erisim-karti")) erisimKartiniDoldur(sec("#erisim-karti"));
   kurumKartiniBagla();
+  bolumlerKartiniBagla();
   if (sec("#yonetim-karti")) yonetimKartiniDoldur(sec("#yonetim-karti"));
   if (sec("#davet-karti")) davetKartiniDoldur(sec("#davet-karti"));
 

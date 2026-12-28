@@ -1,5 +1,5 @@
 // Bütün ekranlar, telefon görünümü, İngilizce arayüz, arama, çevrimdışı açılma
-const { test, expect, ekranaGit, pencere, takimKur, gorevEkle } = require("../yardimci/temel.js");
+const { test, expect, ekranaGit, butunBolumleriAc, pencere, takimKur, gorevEkle } = require("../yardimci/temel.js");
 
 const menudekiler = (page) => page.locator("#menu [data-ekran]").evaluateAll((d) => d.map((e) => e.dataset.ekran));
 // İki demo: öğrenci takımı ve şirket
@@ -12,6 +12,7 @@ const tasma = (page) => page.evaluate(() => document.documentElement.scrollWidth
 for (const o of ORNEKLER) test("örnek " + o.tur + ": bütün ekranlar hatasız açılır", async ({ page }) => {
   await page.goto("/uygulama?ornek=" + o.adres);
   await expect(page.locator("#takim-sec")).toContainText(o.ad);
+  await butunBolumleriAc(page);
   const ekranlar = await menudekiler(page);
   expect(ekranlar.length).toBeGreaterThan(15);
   for (const ad of ekranlar) {
@@ -34,6 +35,7 @@ test.describe("telefon", () => {
   for (const o of ORNEKLER) test("örnek " + o.tur + ": bütün ekranlar \"Daha fazla\"dan açılır ve yana taşmaz", async ({ page }) => {
     await page.goto("/uygulama?ornek=" + o.adres);
     await expect(page.locator("#takim-sec")).toContainText(o.ad);
+    await butunBolumleriAc(page);
     for (const ad of await menudekiler(page)) {
       await page.locator("[data-daha-fazla]").tap();
       await pencere(page).locator('[data-ekran="' + ad + '"]').tap();
@@ -59,6 +61,7 @@ test.describe("İngilizce", () => {
   for (const o of ORNEKLER) test("örnek " + o.tur + ": hiçbir ekranda çevrilmemiş Türkçe yazı kalmaz", async ({ page }) => {
     await page.goto("/uygulama?dil=en&ornek=" + o.adres);
     await expect(page.locator("#takim-sec")).toContainText(o.adEn);
+    await butunBolumleriAc(page);
     const kalan = [];
     for (const ad of await menudekiler(page)) {
       await ekranaGit(page, ad);

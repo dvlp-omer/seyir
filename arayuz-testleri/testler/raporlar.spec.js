@@ -1,8 +1,9 @@
 // Ekip raporu ve müşteri raporu (logolu PDF)
-const { test, expect, ekranaGit } = require("../yardimci/temel.js");
+const { test, expect, ekranaGit, butunBolumleriAc } = require("../yardimci/temel.js");
 
 test("müşteri raporu: logo ve işler var; sorumlu adı, gecikme ve para yok; iş çıkarılır, not düz metin olarak girer", async ({ page }) => {
   await page.goto("/uygulama?ornek=sirket");
+  await butunBolumleriAc(page);
   await ekranaGit(page, "raporlar");
   await page.getByRole("button", { name: "Müşteri raporu" }).click();
   await page.locator("#rapor-proje").selectOption({ label: "Müşteri portalı" });
@@ -37,7 +38,9 @@ test("müşteri raporu: logo ve işler var; sorumlu adı, gecikme ve para yok; i
 
 test("ekip raporu: logo, bütçede projelerin planı; yazdırınca dosya adı rapora göre", async ({ page }) => {
   await page.addInitScript(() => { window.print = () => { window.basilan = document.title; }; });
-  await page.goto("/uygulama?ornek=sirket#raporlar");
+  await page.goto("/uygulama?ornek=sirket");
+  await butunBolumleriAc(page);
+  await ekranaGit(page, "raporlar");
   await expect(page.locator(".rapor-kurum img")).toBeVisible();
   await expect(page.locator(".rapor-liste li", { hasText: "Randevu sayfası" })).toContainText("₺6.000 aşıldı");
   await page.getByRole("button", { name: "Yazdır / PDF" }).click();
@@ -45,7 +48,9 @@ test("ekip raporu: logo, bütçede projelerin planı; yazdırınca dosya adı ra
 });
 
 test("yazdırma: açılış animasyonu bölümleri boş bırakmaz", async ({ page }) => {
-  await page.goto("/uygulama?ornek=sirket#raporlar");
+  await page.goto("/uygulama?ornek=sirket");
+  await butunBolumleriAc(page);
+  await ekranaGit(page, "raporlar");
   await expect(page.locator(".rapor-bolum").first()).toBeVisible();
   await page.emulateMedia({ media: "print" });
   expect(await page.locator(".rapor-bolum").evaluateAll((b) => b.map((x) => getComputedStyle(x).animationName + getComputedStyle(x).opacity))).toEqual(Array(await page.locator(".rapor-bolum").count()).fill("none1"));

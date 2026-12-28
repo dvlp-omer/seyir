@@ -28,6 +28,14 @@ async function ekranaGit(page, ad) {
   await expect(page.locator('#menu [data-ekran="' + ad + '"]')).toHaveAttribute("aria-current", "page");
 }
 
+// Şirket sade menüyle başlar: Ayarlar > Menüdeki bölümler'den hepsini aç (kullanıcının yapacağı gibi)
+async function butunBolumleriAc(page) {
+  await page.evaluate(() => { location.hash = "ayarlar"; });
+  await page.locator('#bolumler-karti [data-hazir="hepsi"]').click();
+  await page.locator('#bolumler-karti [type="submit"]').click();
+  await expect(page.locator('#menu [data-ekran="duyuru"]')).toHaveCount(1);
+}
+
 const pencere = (page) => page.locator("#pencere");
 const alan = (page, ad) => pencere(page).locator('[name="' + ad + '"]');
 const kaydet = (page) => pencere(page).locator('[type="submit"]').click();
@@ -52,4 +60,4 @@ async function gorevEkle(page, degerler) {
   await expect(pencere(page)).toBeHidden();
 }
 
-module.exports = { test, expect, ekranaGit, pencere, alan, kaydet, sutun, takimKur, gorevEkle };
+module.exports = { test, expect, ekranaGit, butunBolumleriAc, pencere, alan, kaydet, sutun, takimKur, gorevEkle };
