@@ -111,7 +111,7 @@ o tarayıcıda görünür. Arada bir **Ayarlar → Yedeği indir** ile yedek al.
 npm test
 ```
 
-302 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
+390 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
 yoklama, rapor, duyuru şablonları, iki veri deposu (aynı sözleşme testleri),
 giriş ve davetli kayıt, yedekleme, resmî tutanak (numara, atıf, not
 ayrıştırma, Word okuma/yazma), kişiler (telefon biçimi, CSV, HTML içe
@@ -273,7 +273,7 @@ the URL to load a fictional demo team automatically.
 npm test
 ```
 
-302 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
+390 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
 including a static check of `schema.sql` (RLS enabled, a policy and no
 anonymous access on every table) and a scan for personal data in the repo.
 `npm run test:pdf` renders a fictional sample of the official minutes to PDF
@@ -309,8 +309,8 @@ Security Policy (a test keeps them in sync).
 ### Known limitations
 
 End-to-end tests (`arayuz-testleri/`, Playwright, `npm run test:arayuz`) cover the main flows, not every button; concurrent edits are detected with a per-row version
-number (the second writer is warned, no field-level merge); no per-role
-permissions inside a team (the admin role only manages the invite list);
+number (the second writer is warned, no field-level merge); per-role
+permissions work per screen, not per record;
 WhatsApp messages are opened one by one and "sent" is marked on click; the
 English interface translates rendered text from a dictionary, so a newly added
 string shows in Turkish until it is added there.
