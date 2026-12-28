@@ -1,6 +1,7 @@
 // İngilizce arayüz: dil seçimi, çeviri motoru (js/dil.js) ve sözlük (js/dil-en.js).  npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
+Object.assign(global, { GOREV_DURUMLARI: require("../js/mantik.js").GOREV_DURUMLARI });
 const fs = require("node:fs");
 const path = require("node:path");
 const { dilSec, tarihMetniCevir, metniCevir, DILLER } = require("../js/dil.js");
@@ -120,6 +121,7 @@ test("kapsam: menü, ekran başlıkları, durum ve tür adları, kurum sözcükl
   const secenekler = [
     ...require("../js/butce.js").BUTCE_TURLERI || [],
     ...Object.values(require("../js/yonetici.js").PROJE_SAGLIGI),
+    ...require("../js/gorev-tablo.js").GOREV_TABLO_SUZGECLERI, ...require("../js/gorev-tablo.js").GOREV_TABLO_SUTUNLARI,
     ...require("../js/talep.js").TALEP_TURLERI, ...Object.values(require("../js/talep.js").TALEP_DURUMLARI),
     ...require("../js/yetki.js").YETKI_ETIKETLERI ? Object.values(require("../js/yetki.js").YETKI_ETIKETLERI).map((etiket) => ({ etiket })) : [],
   ];

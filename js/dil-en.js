@@ -123,6 +123,21 @@ const EN_SOZLUK = {
   "Üzerinde çalıştığımız işler": "In progress",
   "Sıradaki işler": "Up next",
   "Hazırlanma": "Prepared",
+  /* ---- Görev tablosu ---- */
+  "Açık olanlar": "Open",
+  "Görev görünümü": "Task view",
+  "Pano": "Board",
+  "Tablo": "Table",
+  "Excel'e aktar": "Export to Excel",
+  "Bu süzgeçte görev yok": "No tasks match this filter",
+  "Yukarıdan başka bir durum, sorumlu ya da proje seç.": "Pick another status, assignee or project above.",
+  "Görünen görevlerin hepsini seç": "Select all visible tasks",
+  "Toplu değiştir": "Change selected",
+  "Seçimi bırak": "Clear selection",
+  "— Değiştirme —": "— Don't change —",
+  "Hepsine uygula": "Apply to all",
+  "Boş bırakırsan tarihler değişmez.": "Leave empty to keep the dates as they are.",
+  "Değiştirilecek en az bir alan seç.": "Choose at least one field to change.",
   /* ---- Yönetici özeti ---- */
   "Son 30 günde kalan": "Net, last 30 days",
   "Açık proje": "Open projects",
@@ -1455,6 +1470,13 @@ const EN_SOZLUK = {
 
 const EN_KALIPLAR = [
   [/^(\d+) \/ (\d+) iş tamamlandı$/, "$1 of $2 items completed"],
+  // Görev tablosu
+  [/^(\d+) görev seçildi$/, "$1 selected"],
+  [/^(\d+) görev\. Birlikte değiştirmek için satırları işaretle\.$/, "$1 tasks. Tick rows to change them together."],
+  [/^(\d+) görevi değiştir$/, "Change $1 tasks"],
+  [/^(\d+) görev değişti(?:, (\d+) görev atlandı: bu sırada başkası değiştirmiş)?$/, (e) => e[1] + " tasks changed" + (e[2] ? ", " + e[2] + " skipped: someone else changed them meanwhile" : "")],
+  [/^(\d+) görev indirildi\. Dosya Excel'de açılır\.$/, "$1 tasks downloaded. The file opens in Excel."],
+  [/^Seç: (.+)$/, "Select: $1"],
   // Talepler ve proje bütçesi
   [/^(\d+) talep alınmadı$/, "$1 requests not imported"],
   [/^Plan (\S+), (\S+) (kaldı|aşıldı)$/, (e) => "Plan " + e[1] + ", " + e[2] + (e[3] === "kaldı" ? " left" : " over")],

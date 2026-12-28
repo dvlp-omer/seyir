@@ -2,6 +2,7 @@
    EKRAN: Görev panosu
    Üç sütun: Yapılacak / Yapılıyor / Bitti. Her görevin sorumlusu ve bitiş
    tarihi olabilir. Kartlar sürükle-bırakla ya da ◀ ▶ düğmeleriyle sütun değiştirir.
+   "Tablo" görünümü: js/ekranlar/gorev-tablosu.js.
    ========================================================================== */
 
 // Panodaki "sorumluya göre süz" seçimi. "" = herkes.
@@ -196,7 +197,10 @@ async function gorevlerEkraniCiz(kok) {
   const gorunen = gorevler.filter((g) =>
     (!gorevSorumluFiltresi || g.sorumlu_id === gorevSorumluFiltresi) && (!gorevProjeFiltresi || g.proje_id === gorevProjeFiltresi));
 
-  const sutunlar = GOREV_DURUMLARI.map((sutun) => {
+  const tablo = gorevGorunumu() === "tablo";
+  const satirlar = tablo ? gorevTabloSatirlari(gorunen, uyeler, projeler) : [];
+
+  const sutunlar = tablo ? "" : GOREV_DURUMLARI.map((sutun) => {
     const kartlar = tariheGoreSirala(gorunen.filter((g) => g.durum === sutun.deger), "bitis_tarihi");
     return '<section class="sutun" data-durum="' + sutun.deger + '" aria-label="' + sutun.etiket + '">' +
       '<h3 class="sutun-baslik">' + sutun.etiket + ' <span class="sayi" aria-label="' + kartlar.length + ' görev">' + kartlar.length + "</span></h3>" +
@@ -216,22 +220,30 @@ async function gorevlerEkraniCiz(kok) {
       gorunen.length + " / " + gorevler.length + '). <button class="dugme kucuk" data-eylem="suzgec-kaldir">Hepsini göster</button></p>'
     : "";
 
+  const gorunumDugmesi = (deger, yazi) => '<button type="button" class="dugme' + (tablo === (deger === "tablo") ? " secili" : "") + '" data-eylem="gorunum" data-id="' + deger +
+    '" aria-pressed="' + (tablo === (deger === "tablo")) + '">' + yazi + "</button>";
+
   kok.innerHTML =
     '<div class="arac-cubugu">' +
+    '<div class="gorunum-secimi" role="group" aria-label="Görev görünümü">' + gorunumDugmesi("pano", "Pano") + gorunumDugmesi("tablo", "Tablo") + "</div>" +
     '<label>Sorumlu <select id="gorev-filtre">' + secenekHtml(uyeSecenekleri(uyeler, "Herkes"), gorevSorumluFiltresi) + "</select></label>" +
     (projeler && projeler.length
       ? '<label>Proje <select id="gorev-proje-filtre">' + secenekHtml([{ deger: "", etiket: "Hepsi" }, ...projeler.map((p) => ({ deger: p.id, etiket: p.ad }))], gorevProjeFiltresi) + "</select></label>"
       : "") +
+    (tablo ? '<label>Durum <select id="gorev-durum-filtre">' + secenekHtml(GOREV_TABLO_SUZGECLERI, gorevTablosu.suzgec) + "</select></label>" : "") +
     '<span class="bosluk"></span>' +
     '<button class="dugme ana" data-eylem="ekle">+ Yeni görev</button>' +
     "</div>" + suzgecNotu +
     (gorevler.length === 0
       ? '<div class="bos"><h3>Henüz görev yok</h3>İlk görevi ekle ya da bir toplantı kararından görev oluştur.</div>'
+      : tablo ? gorevTablosuHtml(satirlar, uyeler, projeler, yorumSayisi, ekSayisi)
       : '<div class="pano">' + sutunlar + "</div>");
 
   sonTasinanGorev = null; // vurgu yalnızca bir kez
   const pano = kok.querySelector(".pano");
   if (pano) panoSurukleBirakBagla(pano);
+  if (tablo && satirlar.length) gorevSecimiBagla(kok, satirlar);
+  if (sec("#gorev-durum-filtre")) sec("#gorev-durum-filtre").onchange = (olay) => { gorevTablosu.suzgec = olay.target.value; yenile(); };
 
   sec("#gorev-filtre").onchange = (olay) => {
     gorevSorumluFiltresi = olay.target.value;
@@ -260,6 +272,19 @@ async function gorevlerEkraniCiz(kok) {
       const gorev = gorevler.find((g) => g.id === id);
       return ekPenceresiAc({ tablo: "gorevler", kayitId: id, baslik: gorev ? gorev.baslik : "" });
     },
+    gorunum: (deger) => { gorevGorunumuSec(deger); return yenile(); },
+    sirala: (sutun) => {
+      gorevTablosu.artan = gorevTablosu.sutun === sutun ? !gorevTablosu.artan : true;
+      gorevTablosu.sutun = sutun;
+      return yenile();
+    },
+    toplu: () => topluDegistirFormu(uyeler, projeler),
+    "secimi-birak": () => { gorevTablosu.secili.clear(); return yenile(); },
+    excel: () => {
+      dosyaIndir("gorevler-" + bugun() + ".csv", gorevlerCsv(satirlar, gorevTabloAdlari(uyeler, projeler), Boolean(projeler),
+        (m) => (globalThis.SEYIR_DIL === "en" && typeof EN_SOZLUK !== "undefined" && EN_SOZLUK[m]) || m), "text/csv;charset=utf-8");
+      bildir(satirlar.length + " görev indirildi. Dosya Excel'de açılır.");
+    },
     ileri: (id) => gorevTasi(id, +1),
     geri: (id) => gorevTasi(id, -1),
     "suzgec-kaldir": () => { gorevSorumluFiltresi = ""; gorevProjeFiltresi = ""; return yenile(); },
@@ -271,4 +296,5 @@ ekranKaydet("gorevler", {
   kisaAd: "Görevler",
   simge: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z",
   ciz: gorevlerEkraniCiz,
+  sifirla: () => { Object.assign(gorevTablosu, { suzgec: "", secili: new Set() }); },
 });

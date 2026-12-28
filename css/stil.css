@@ -1243,3 +1243,19 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
   .rapor-bolum h3, .rapor-bolum h4 { break-after: avoid; }
   .oran-cubuk, .oran-cubuk > span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Görev tablosu (js/ekranlar/gorev-tablosu.js) */
+.toplu-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.toplu-cubuk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; }
+.toplu-satir > .dugme { flex: none; }
+.gorev-tablosu { min-width: 720px; background: var(--kagit); }
+.gorev-tablosu td, .gorev-tablosu th { vertical-align: middle; }
+.gorev-tablosu tbody th { background: none; font-size: 15px; font-weight: 600; min-width: 220px; }
+.gorev-tablosu tbody tr:hover, .gorev-tablosu tr.secili { background: var(--rozet-z); }
+.gorev-tablosu thead th { padding: 0; }
+.gorev-tablosu .secim-hucre { width: 44px; text-align: center; }
+.gorev-tablosu .secim-hucre input { width: 20px; height: 20px; vertical-align: middle; accent-color: var(--vurgu); }
+.gorev-tablosu .tarih-hucre { white-space: nowrap; }
+.tablo-sirala { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 7px 8px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tablo-sirala:hover { text-decoration: underline; }
