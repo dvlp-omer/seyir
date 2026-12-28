@@ -61,7 +61,8 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   388 test (Node'un kendi test aracı)
+testler/                   390 test (Node'un kendi test aracı)
+arayuz-testleri/           35 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
 ```
 
 ## 2. Katmanlar
@@ -185,11 +186,13 @@ alanları tablo olarak tanımlar. Tarihler `"2026-11-25"` biçiminde metindir
 | `pwa.test.js` | Service worker dosya listesi, manifest, ikonlar |
 
 Otomatik testler **mantığı ve veri katmanını** kapsar. Arayüz davranışı
-(tıklama, odak, mobil görünüm) tarayıcıda elle denendi; otomatik arayüz testi yok.
+(tıklama, odak, mobil görünüm, giriş, yetki, başvuru formu, anlık güncelleme) `arayuz-testleri/` içindeki
+Playwright testleriyle gerçek tarayıcıda denenir. Bulut sahte bir sunucudur; canlı veritabanına hiç bağlanmaz.
+Bu klasörün kendi `package.json`'u var; uygulama yine bağımlılıksızdır.
 
 ## 7. Bilinen sınırlar (dürüst liste)
 
-- Otomatik arayüz testi yok.
+- Arayüz testleri ana akışları kapsar, her düğmeyi değil.
 - Aynı anda düzenleme: her satırda `surum` (sürüm) var; güncelleme "sürüm
   hâlâ gördüğüm mü?" koşuluyla tek istekte yapılır (`js/veri.js`,
   `schema.sql` bölüm 6). İkinci kaydeden uyarılır; alan alan birleştirme yok.
@@ -201,6 +204,6 @@ Otomatik testler **mantığı ve veri katmanını** kapsar. Arayüz davranışı
 
 Kendi cevabını yaz. Düşünmen için başlangıç noktaları:
 - ES modülleri (global fonksiyonlar yerine `import`/`export`)
-- Arayüz için otomatik test (ör. Playwright)
+- Arayüz testlerini ilk günden yazmak (Playwright; sonradan eklendi ve anlık güncellemede iki gizli hata buldu)
 - `innerHTML` ile metin birleştirmek yerine küçük bir şablon yardımcı fonksiyonu
 - Supabase'i gerçek bir projeyle en baştan denemek

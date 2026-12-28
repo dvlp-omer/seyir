@@ -84,7 +84,7 @@ test("canliOlustur: abone olunca bağlanır, açılınca katılır, değişikli�
   const katilma = acilanlar[0].giden.find((m) => m.event === "phx_join");
   assert.equal(katilma.topic, "realtime:takim-t1");
   assert.equal(katilma.payload.access_token, "jeton-1");
-  acilanlar[0].gelen({ topic: "realtime:takim-t1", event: "postgres_changes", payload: { data: { table: "canli_sinyal", eventType: "UPDATE", new: { tablo: "gorevler" } } } });
+  acilanlar[0].gelen({ topic: "realtime:takim-t1", event: "postgres_changes", payload: { data: { table: "canli_sinyal", type: "UPDATE", record: { tablo: "gorevler" } } } });
   acilanlar[0].gelen({ topic: "realtime:baska", event: "postgres_changes", payload: { data: { table: "x" } } });
   acilanlar[0].gelen({ topic: "realtime:takim-t1", event: "phx_reply", payload: { status: "ok" } });
   assert.deepEqual(gelenler.map((g) => g.new.tablo), ["gorevler"]);

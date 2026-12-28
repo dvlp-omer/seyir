@@ -750,7 +750,8 @@ dialog::backdrop { background: var(--perde); }
   .menu button[aria-current="page"], .menu .daha-fazla.aktif { background: rgba(255, 255, 255, .14); color: #ffffff; font-weight: 600; box-shadow: inset 0 3px 0 var(--gece-vurgu); }
   .ust { padding: 16px 16px 0; }
   .ust h1 { font-size: 22px; }
-  .takim-sec { max-width: 46vw; }
+  .ust label { min-width: 0; } /* uzun takım adı satırı taşırmasın; kutu daralsın */
+  .takim-sec { max-width: min(46vw, 100%); }
   #ekran { padding: 16px 16px 104px; }
   #bildirim { bottom: 84px; border-radius: 14px; }
 

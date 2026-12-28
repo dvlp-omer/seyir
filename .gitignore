@@ -14,6 +14,10 @@ referans/
 # Tutanak PDF testinin ürettiği geçici dosyalar
 testler/cikti/
 
+# Arayüz testlerinin raporu, ekran görüntüleri ve izleri
+arayuz-testleri/sonuc/
+arayuz-testleri/rapor/
+
 # Kişisel çalışma notları (mülakat hazırlığı, CV metni, ilerleme günlüğü,
 # yapılacaklar). Yalnızca bu bilgisayarda durur; depoya girmez.
 ozel/

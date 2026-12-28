@@ -30,6 +30,23 @@ jobs:
         env:
           TZ: Europe/Istanbul
 
+  # Gerçek tarayıcıda uçtan uca testler. Sunucuda hazır kurulu Chrome kullanılır.
+  arayuz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: arayuz-testleri
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: arayuz-testleri/package-lock.json
+      - run: npm ci
+      - run: npm test
+
   tanitim:
     runs-on: ubuntu-latest
     timeout-minutes: 8

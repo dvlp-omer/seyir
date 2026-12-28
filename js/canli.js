@@ -9,7 +9,7 @@
    Protokol (Phoenix kanalları, JSON):
      adres   : wss://<proje>.supabase.co/realtime/v1/websocket?apikey=<anon>&vsn=1.0.0
      katıl   : { topic: "realtime:<ad>", event: "phx_join", payload: { config: { postgres_changes: [...] }, access_token }, ref, join_ref }
-     değişiklik: { topic, event: "postgres_changes", payload: { data: { table, eventType, new, old } } }
+     değişiklik: { topic, event: "postgres_changes", payload: { data: { table, type, record, old_record } } }
      nabız   : { topic: "phoenix", event: "heartbeat", payload: {}, ref }   (25 sn'de bir)
      jeton   : { topic, event: "access_token", payload: { access_token } }    (jeton yenilenince)
    Bağlantı koparsa artan aralıklarla (1, 2, 5, 10, 30 sn) yeniden bağlanır.
@@ -61,6 +61,12 @@ function ekranEtkilenirMi(ekran, tablo) {
   return tablolar === "*" || (Array.isArray(tablolar) && tablolar.includes(tablo));
 }
 
+// Sunucunun ham mesajı { type, record, old_record } -> ekranların kullandığı { table, eventType, new, old }
+// (Supabase'in resmî istemcisi de aynı çeviriyi yapar.)
+function degisikligiCoz(veri) {
+  return { table: veri.table, eventType: veri.type, new: veri.record || null, old: veri.old_record || null };
+}
+
 // Sayaç karşılaştırması (bağlantı yokken): önceki { tablo: sayac } ile yeni satırlar -> değişen tablolar
 function degisenTablolar(onceki, satirlar, benimId) {
   const degisen = [];
@@ -87,7 +93,12 @@ function jetonKimligi(jeton) {
      WebSocketSinifi (tarayıcıda WebSocket), saat: { setTimeout, clearTimeout, setInterval, clearInterval }
      durumDegisti(durum): "baglaniyor" | "acik" | "kapali" */
 function canliOlustur({ url, anahtar, jetonGetir, WebSocketSinifi, saat, durumDegisti = () => {}, uyar = () => {} }) {
-  const S = saat || { setTimeout, clearTimeout, setInterval, clearInterval };
+  // Ok fonksiyonu şart: S.setInterval(...) diye çağrılınca "this" S olur ve tarayıcı "Illegal invocation" der
+  // (Node demez; bu yüzden tarayıcı testi de var: arayuz-testleri/testler/canli.spec.js)
+  const S = saat || {
+    setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: (z) => clearTimeout(z),
+    setInterval: (f, ms) => setInterval(f, ms), clearInterval: (z) => clearInterval(z),
+  };
   const abonelikler = new Map(); // konu -> { degisiklikler, geriCagir }
   let soket = null;
   let ref = 0;
@@ -146,7 +157,7 @@ function canliOlustur({ url, anahtar, jetonGetir, WebSocketSinifi, saat, durumDe
       const konu = String(m.topic || "").replace(/^realtime:/, "");
       const a = abonelikler.get(konu);
       if (!a) return;
-      if (m.event === "postgres_changes" && m.payload && m.payload.data) a.geriCagir(m.payload.data);
+      if (m.event === "postgres_changes" && m.payload && m.payload.data) a.geriCagir(degisikligiCoz(m.payload.data));
       else if (m.event === "phx_reply" && m.payload && m.payload.status === "error") uyar("Kanal reddedildi: " + konu, m.payload.response);
       else if (m.event === "system" && m.payload && m.payload.status === "error") uyar("Kanal hatası: " + konu, m.payload.message);
     };
@@ -200,6 +211,6 @@ function canliOlustur({ url, anahtar, jetonGetir, WebSocketSinifi, saat, durumDe
 if (typeof module !== "undefined") {
   module.exports = {
     CANLI_NABIZ_MS, CANLI_JETON_MS, CANLI_BEKLEMELER, EKRAN_TABLOLARI,
-    realtimeAdresi, katilmaMesaji, ekranEtkilenirMi, degisenTablolar, jetonKimligi, canliOlustur,
+    realtimeAdresi, katilmaMesaji, ekranEtkilenirMi, degisikligiCoz, degisenTablolar, jetonKimligi, canliOlustur,
   };
 }

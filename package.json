@@ -6,6 +6,7 @@
   "description": "Seyir — Team Assistant for Student Teams / Öğrenci Takımları İçin Takım Asistanı (bağımlılık yok; bu dosya sadece 'npm test' kısayolu için)",
   "scripts": {
     "test": "node --test \"testler/*.test.js\"",
+    "test:arayuz": "npm --prefix arayuz-testleri test",
     "test:pdf": "node araclar/tutanak-pdf-test.js"
   }
 }

@@ -179,7 +179,7 @@ göster düğmesi var; şifre Ayarlar'dan da değiştirilebilir.
 
 ### Bilinen sınırlar
 
-- Otomatik arayüz testi yok; arayüz tarayıcıda elle denendi.
+- Arayüz testleri (`arayuz-testleri/`, Playwright) ana akışları kapsar, her düğmeyi değil. Bulut kipi sahte sunucuyla denenir.
 - Aynı kaydı iki kişi aynı anda düzenlerse ikinci kaydeden uyarılır ("Yine de
   kaydet" ile üzerine yazabilir); değişiklikleri alan alan birleştirme yok.
 - Kurum içinde yetki rollerle ayrılır (sekme başına Gizli / Görür / Düzenler);
@@ -308,7 +308,7 @@ Security Policy (a test keeps them in sync).
 
 ### Known limitations
 
-No automated UI tests; concurrent edits are detected with a per-row version
+End-to-end tests (`arayuz-testleri/`, Playwright, `npm run test:arayuz`) cover the main flows, not every button; concurrent edits are detected with a per-row version
 number (the second writer is warned, no field-level merge); no per-role
 permissions inside a team (the admin role only manages the invite list);
 WhatsApp messages are opened one by one and "sent" is marked on click; the

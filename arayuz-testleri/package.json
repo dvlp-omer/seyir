@@ -1,0 +1,14 @@
+{
+  "name": "seyir-arayuz-testleri",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Seyir'in tarayıcıda çalışan uçtan uca testleri (Playwright). Uygulamanın kendisinin bağımlılığı yoktur; bu klasör ayrıdır.",
+  "scripts": {
+    "test": "playwright test",
+    "test:gor": "playwright test --headed --workers=1",
+    "rapor": "playwright show-report rapor"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
