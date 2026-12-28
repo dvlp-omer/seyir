@@ -6,7 +6,7 @@ const satir = (page, ad) => page.locator(".talep-satir", { hasText: ad });
 
 test("demo: talep onaylanınca gider bütçeye yazılır, özetteki sayı düşer; red neden ister", async ({ page }) => {
   await page.goto("/uygulama?ornek=sirket");
-  await expect(page.locator('.yonetici-kutu[data-id="talepler"] b')).toHaveText("2");
+  await expect(page.locator('.yonetici-kutu[data-id="talepler"] b')).toHaveText("3");
   await expect(page.locator(".saglik", { hasText: "Randevu sayfası" })).toContainText("%120 harcandı, aşıldı");
   await ekranaGit(page, "talepler");
   await page.getByRole("button", { name: "Onayla: Test telefonu (2 adet)" }).click();
@@ -26,7 +26,7 @@ test("demo: talep onaylanınca gider bütçeye yazılır, özetteki sayı düşe
   await expect(page.locator(".butce-satir", { hasText: "Test telefonu (2 adet)" })).toHaveCount(1);
   await expect(page.locator(".proje-butce li", { hasText: "Müşteri portalı" })).toContainText("₺98.000");
   await ekranaGit(page, "ozet");
-  await expect(page.locator('.yonetici-kutu[data-id="talepler"]')).toHaveCount(0);
+  await expect(page.locator('.yonetici-kutu[data-id="talepler"]')).toContainText("İzin talebi"); // geriye izin kaldı
 });
 
 test.describe("form denetimi", () => {
@@ -98,5 +98,53 @@ test.describe("talep karar sırasında değişti", () => {
     await page.getByRole("button", { name: "Onayla: Arkadaşın talebi" }).click();
     await pencere(page).getByRole("button", { name: "Onayla" }).click();
     await expect(pencere(page).getByRole("alert")).toContainText("Talep, sen baktıktan sonra değiştirildi");
+  });
+});
+
+test("demo: izin onaylanınca takvimde adla görünür, türü görünmez; iptal edilince kalkar", async ({ page }) => {
+  await page.goto("/uygulama?ornek=sirket");
+  await ekranaGit(page, "talepler");
+  await expect(satir(page, "Yıllık izin")).toContainText("Aynı günlerde izinli: Kerem Doğan");
+  await page.getByRole("button", { name: "Onayla: Buse Yalın · Yıllık izin" }).click();
+  await expect(pencere(page)).toContainText("yalnızca kişinin adı ve günleri");
+  await pencere(page).getByRole("button", { name: "Onayla" }).click();
+  await expect(pencere(page)).toBeHidden();
+  const gun = await page.evaluate(() => gunEkle(bugun(), 11));
+  const takvimeBak = async () => {
+    await ekranaGit(page, "takvim");
+    if (!(await page.locator('.gun-dugme[data-id="' + gun + '"]').count())) await page.getByRole("button", { name: "Sonraki ay" }).click();
+    await page.locator('.gun-dugme[data-id="' + gun + '"]').click();
+    return page.locator("#ekran section.kart");
+  };
+  let kart = await takvimeBak();
+  await expect(kart).toContainText("Buse Yalın izinli");
+  await expect(kart).not.toContainText("Yıllık");
+  await ekranaGit(page, "talepler");
+  await page.getByRole("button", { name: "Sonuçlanan" }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "İzni iptal et: Buse Yalın · Yıllık izin" }).click();
+  await expect(satir(page, "Yıllık izin")).toContainText("İptal edildi");
+  kart = await takvimeBak();
+  await expect(kart).not.toContainText("Buse Yalın");
+});
+
+test.describe("izin formu", () => {
+  test.use({ izinliHatalar: ["Son gün, ilk günden önce olamaz"] });
+  test("bulut: ters tarih gönderilmez; talep yalnızca kendi alanlarıyla gider", async ({ page, context }) => {
+    const bulut = await kur(context, "gorur");
+    await girisYap(page);
+    await ekranaGit(page, "talepler");
+    await page.getByRole("button", { name: "İzin iste" }).click();
+    await alan(page, "izin_baslangic").fill("2099-01-05");
+    await alan(page, "izin_bitis").fill("2099-01-04");
+    await pencere(page).getByRole("button", { name: "Onaya gönder" }).click();
+    await expect(pencere(page).getByRole("alert")).toContainText("önce olamaz");
+    await alan(page, "izin_bitis").fill("2099-01-09");
+    await pencere(page).getByRole("button", { name: "Onaya gönder" }).click();
+    await expect(pencere(page)).toBeHidden();
+    const govde = bulut.istekler.find((i) => i.yontem === "POST" && i.yol.endsWith("/talepler")).govde;
+    const g = Array.isArray(govde) ? govde[0] : govde;
+    expect(g).toMatchObject({ tur: "izin", tutar: 0, izin_turu: "yillik", baslik: "Yıllık izin", izin_baslangic: "2099-01-05", izin_bitis: "2099-01-09" });
+    for (const a of ["durum", "talep_eden_id", "karar_veren_ad"]) expect(g).not.toHaveProperty(a);
   });
 });

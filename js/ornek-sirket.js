@@ -175,6 +175,14 @@ async function ornekSirketYukle(depo, bugunTarihi) {
     });
   }
 
+  // İzinler: biri onay bekliyor, biri onaylı (takvimde yalnızca ad ve günler)
+  const izin = { ...ortak, tur: "izin", tutar: 0, kategori: "Diğer", proje_id: "", gerekli_tarih: "", talep_eden_id: "", aciklama: "", karar_notu: "", butce_kalem_id: "" };
+  await depo.ekle("talepler", { ...izin, izin_turu: "yillik", baslik: "Yıllık izin", izin_baslangic: gun(7), izin_bitis: gun(11), talep_eden_ad: "Buse Yalın",
+    olusturma: an(-1), durum: "bekliyor", karar_veren_ad: "", karar_zamani: "" });
+  const onayli = await depo.ekle("talepler", { ...izin, izin_turu: "mazeret", baslik: "Mazeret izni", izin_baslangic: gun(8), izin_bitis: gun(9), talep_eden_ad: "Kerem Doğan",
+    olusturma: an(-6), durum: "onaylandi", karar_veren_ad: "Selin Acar", karar_zamani: an(-5) });
+  await depo.ekle("izin_gunleri", { ...ortak, id: onayli.id, uye_ad: "Kerem Doğan", baslangic: gun(8), bitis: gun(9) });
+
   // Envanter
   for (const [ad, adet, fiyat, durumu, sorumlu, konum, beklenen] of [
     [O("Dizüstü bilgisayar", "Laptop"), 5, 34000, "kullanimda", kim.onur, O("Ofis", "Office"), null],

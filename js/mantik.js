@@ -288,9 +288,9 @@ function ayKaydir(yil, ay, fark) {
   return { yil: tarih.getUTCFullYear(), ay: tarih.getUTCMonth() + 1 };
 }
 
-// Son tarihleri, toplantıları ve etkinlikleri tek bir "gün -> öğeler" tablosunda toplar.
+// Son tarihleri, toplantıları, etkinlikleri ve onaylı izinleri tek bir "gün -> öğeler" tablosunda toplar.
 //   { "2026-11-18": [{ tur: "toplanti", baslik: "...", id: "..." }], ... }
-function takvimOgeleri(sonTarihler, toplantilar, etkinlikler) {
+function takvimOgeleri(sonTarihler, toplantilar, etkinlikler, izinler = []) {
   const gunler = {};
   const ekle = (tarih, oge) => {
     if (!tarih) return;
@@ -299,6 +299,9 @@ function takvimOgeleri(sonTarihler, toplantilar, etkinlikler) {
   for (const k of sonTarihler) ekle(k.tarih, { tur: "son_tarih", baslik: k.baslik, id: k.id, tamamlandi: !!k.tamamlandi });
   for (const t of toplantilar) ekle(t.tarih, { tur: "toplanti", baslik: t.baslik, id: t.id, saat: t.saat || "" });
   for (const e of etkinlikler) ekle(e.tarih, { tur: "etkinlik", baslik: e.ad, id: e.id });
+  for (const i of izinler) {
+    for (let gun = i.baslangic, n = 0; gun <= i.bitis && n < 366; gun = gunEkle(gun, 1), n++) ekle(gun, { tur: "izin", baslik: i.uye_ad ? i.uye_ad + " izinli" : "İzinli", id: i.id });
+  }
   return gunler;
 }
 

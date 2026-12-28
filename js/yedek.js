@@ -95,12 +95,14 @@ const YEDEK_SEMASI = {
   },
   // Talepler (js/talep.js). Buluta geri YÜKLENMEZ (aşağıda yedekYukle)
   talepler: {
-    takim_id: "metin!", tur: ["harcama", "satin_alma"], baslik: "metin!", tutar: "sayi", kategori: "metin", proje_id: "metin",
+    takim_id: "metin!", tur: ["harcama", "satin_alma", "izin"], izin_turu: "metin", izin_baslangic: "tarih", izin_bitis: "tarih", baslik: "metin!", tutar: "sayi", kategori: "metin", proje_id: "metin",
     gerekli_tarih: "tarih", aciklama: "metin", durum: ["bekliyor", "onaylandi", "reddedildi", "geri_cekildi"],
     talep_eden_id: "metin", talep_eden_ad: "metin", karar_veren_ad: "metin", karar_notu: "metin", karar_zamani: "metin", butce_kalem_id: "metin",
   },
   // Projelerin planlanan bütçesi (js/butce.js > projeButceleri)
   proje_butceleri: { takim_id: "metin!", proje_id: "metin!", tutar: "sayi" },
+  // Onaylı izinlerin takvim yüzü (kimliği talebinkiyle aynı). Talep gibi buluta yüklenmez.
+  izin_gunleri: { takim_id: "metin!", uye_ad: "metin", baslangic: "tarih!", bitis: "tarih!" },
 };
 
 const metinMi = (deger) => typeof deger === "string" && deger.length <= YEDEK_METIN_SINIRI;
@@ -267,6 +269,7 @@ async function yedekYukle(depo, veriler) {
   let atlanan = 0;
   let alinmayan = 0;
   for (const koleksiyon of KOLEKSIYONLAR) {
+    if (koleksiyon === "izin_gunleri" && depo.tur === "supabase") continue; // talebiyle birlikte sayıldı
     if (koleksiyon === "talepler" && depo.tur === "supabase") {
       alinmayan += veriler[koleksiyon].length;
       continue;

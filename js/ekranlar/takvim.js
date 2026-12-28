@@ -1,10 +1,10 @@
 /* ==========================================================================
    EKRAN: Takvim
-   Son tarihleri, toplantıları ve etkinlikleri tek ayda gösterir.
+   Son tarihleri, toplantıları, etkinlikleri ve onaylı izinleri tek ayda gösterir.
    - Izgara mantik.js > ayIzgarasi'ndan gelir (haftalar Pazartesi başlar).
    - Bir güne basınca o günün kayıtları altta listelenir.
    - Masaüstünde hücrede başlıklar, dar ekranda sadece renkli noktalar görünür.
-   Türler renkle birlikte ŞEKİLLE de ayrılır (kare / daire / baklava);
+   Türler renkle birlikte ŞEKİLLE de ayrılır (kare / daire / baklava / çizgi);
    renkleri ayırt edemeyenler de okuyabilsin diye.
    ========================================================================== */
 
@@ -15,6 +15,7 @@ const TAKVIM_TURLERI = {
   son_tarih: { etiket: "Son tarih", ekran: "tarihler" },
   toplanti: { etiket: "Toplantı", ekran: "toplantilar" },
   etkinlik: { etiket: "Etkinlik", ekran: "etkinlikler" },
+  izin: { etiket: "İzinli", ekran: "" }, // açılacak kaydı yok: talebin ayrıntısı yalnızca karar verenlere
 };
 const GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const GUN_TAM = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
@@ -63,7 +64,7 @@ function gunAyrintisiHtml(tarih, ogeler) {
     '<span class="ne">' + htmlKacis(oge.baslik) +
     "<small>" + TAKVIM_TURLERI[oge.tur].etiket + (oge.saat ? " · " + htmlKacis(oge.saat) : "") +
     (oge.tamamlandi ? " · tamamlandı" : "") + "</small></span>" +
-    kayitDugmesi("ac", String(sira), "Aç", oge.baslik) + "</li>"
+    (TAKVIM_TURLERI[oge.tur].ekran ? kayitDugmesi("ac", String(sira), "Aç", oge.baslik) : "") + "</li>"
   ).join("");
 
   return '<section class="kart" aria-live="polite"><h3>' + tarihYaz(tarih) + "</h3>" +
@@ -74,10 +75,10 @@ function gunAyrintisiHtml(tarih, ogeler) {
 async function takvimEkraniCiz(kok) {
   if (!takvimDurumu.yil) takvimiBuguneGetir();
 
-  const [sonTarihler, toplantilar, etkinlikler] = await Promise.all([
-    takimKayitlari("son_tarihler"), takimKayitlari("toplantilar"), takimKayitlari("etkinlikler"),
+  const [sonTarihler, toplantilar, etkinlikler, izinler] = await Promise.all([
+    takimKayitlari("son_tarihler"), takimKayitlari("toplantilar"), takimKayitlari("etkinlikler"), takimKayitlari("izin_gunleri"),
   ]);
-  const gunler = takvimOgeleri(sonTarihler, toplantilar, etkinlikler);
+  const gunler = takvimOgeleri(sonTarihler, toplantilar, etkinlikler, izinler);
   const haftalar = ayIzgarasi(takvimDurumu.yil, takvimDurumu.ay);
   const seciliOgeler = gunler[takvimDurumu.secili] || [];
 

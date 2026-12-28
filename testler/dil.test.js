@@ -122,7 +122,7 @@ test("kapsam: menü, ekran başlıkları, durum ve tür adları, kurum sözcükl
     ...require("../js/butce.js").BUTCE_TURLERI || [],
     ...Object.values(require("../js/yonetici.js").PROJE_SAGLIGI),
     ...require("../js/gorev-tablo.js").GOREV_TABLO_SUZGECLERI, ...require("../js/gorev-tablo.js").GOREV_TABLO_SUTUNLARI,
-    ...require("../js/talep.js").TALEP_TURLERI, ...Object.values(require("../js/talep.js").TALEP_DURUMLARI),
+    ...require("../js/talep.js").IZIN_TURLERI, ...require("../js/talep.js").TALEP_TURLERI, ...Object.values(require("../js/talep.js").TALEP_DURUMLARI),
     ...require("../js/yetki.js").YETKI_ETIKETLERI ? Object.values(require("../js/yetki.js").YETKI_ETIKETLERI).map((etiket) => ({ etiket })) : [],
   ];
   for (const s of secenekler) assert.ok(sozluk.has(s.etiket), "seçenek: " + s.etiket);

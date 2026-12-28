@@ -524,6 +524,7 @@ a { color: var(--su); }
 .nokta.son_tarih { background: var(--nokta-son-tarih); border-radius: 2px; }   /* kare: renk dışında şekille de ayırt edilir */
 .nokta.toplanti { background: var(--nokta-toplanti); }
 .nokta.etkinlik { background: var(--nokta-etkinlik); transform: rotate(45deg); border-radius: 1px; }  /* baklava */
+.nokta.izin { background: var(--soluk); height: 4px; border-radius: 2px; }  /* çizgi */
 .noktalar { display: none; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
 .aciklama-satiri { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 18px; font-size: 14px; color: var(--soluk); }
 .aciklama-satiri span { display: inline-flex; align-items: center; gap: 6px; }

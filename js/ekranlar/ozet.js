@@ -42,7 +42,7 @@ async function yoneticiOzetiHtml(gorevler, sonTarihler, bugunTarihi) {
 
   const kutular = [
     // Onay yetkisi olmayan kendi bekleyen taleplerini Talepler ekranında görür
-    bekleyen.sayi && talepOnaylayabilirMi() ? kutu("talepler", "Onay bekleyen", bekleyen.sayi, "Toplam " + lira(bekleyen.tutar), true) : "",
+    bekleyen.sayi && talepOnaylayabilirMi() ? kutu("talepler", "Onay bekleyen", bekleyen.sayi, bekleyen.tutar ? "Toplam " + lira(bekleyen.tutar) : "İzin talebi", true) : "",
     rapordaMi("butce") ? kutu("butce", "Son 30 günde kalan", lira(para.simdi.kalan), "Önceki 30 gün: " + lira(para.onceki.kalan), para.simdi.kalan < 0) : "",
     rapordaMi("projeler") ? kutu("projeler", "Açık proje", saglik.length, sorunlu ? sorunlu + " tanesi riskli ya da gecikmiş" : "Hepsi zamanında", sorunlu) : "",
     rapordaMi("gorevler") ? kutu("gorevler", "Geciken iş", geciken, geciken ? "Görevler ve son tarihler" : "Geciken yok", geciken) : "",

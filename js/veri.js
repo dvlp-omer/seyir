@@ -33,7 +33,7 @@
 // Uygulamadaki tablolar. Yanlış yazılmış bir ad hemen hata versin diye liste tutuyoruz.
 const KOLEKSIYONLAR = ["takimlar", "uyeler", "gorevler", "son_tarihler", "toplantilar", "etkinlikler", "tutanaklar",
   "kisiler", "sablonlar", "kampanyalar", "takim_rolleri", "paydaslar", "butce_kalemleri", "malzemeler", "projeler",
-  "talepler", "proje_butceleri"];
+  "talepler", "proje_butceleri", "izin_gunleri"];
 
 function koleksiyonKontrol(koleksiyon) {
   if (!KOLEKSIYONLAR.includes(koleksiyon)) {

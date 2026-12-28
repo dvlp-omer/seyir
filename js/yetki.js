@@ -25,12 +25,12 @@ const YETKI_SEKMELERI = ["gorevler", "projeler", "tarihler", "takvim", "toplanti
 const HEP_ACIK = ["ozet", "ayarlar"];
 
 // Veritabanı tablosu -> o tabloyu yöneten sekme (SQL'deki eşlemeyle aynı; testli).
-// Takvim ve Duyuru kendi tablosu olmayan sekmelerdir: yalnızca menüde görünürlüğü belirler.
+// Duyuru'nun kendi tablosu yok: yalnızca menüde görünürlüğü belirler. Takvim onaylı izin günlerini de korur.
 const TABLO_SEKMESI = {
   uyeler: "takim", gorevler: "gorevler", son_tarihler: "tarihler", toplantilar: "toplantilar",
   etkinlikler: "etkinlikler", tutanaklar: "tutanaklar", kisiler: "kisiler", sablonlar: "mesajlar", kampanyalar: "mesajlar",
   paydaslar: "paydaslar", butce_kalemleri: "butce", malzemeler: "malzemeler", projeler: "projeler",
-  talepler: "talepler", proje_butceleri: "butce",
+  talepler: "talepler", proje_butceleri: "butce", izin_gunleri: "takvim",
 };
 
 function yetkileriTemizle(yetkiler) {

@@ -77,6 +77,9 @@ OTURUM_HATALARI["BASVURU_KARAR"] = "Geçersiz karar.";
 OTURUM_HATALARI["KENDI_TALEBIN"] = "Kendi talebine karar veremezsin.";
 OTURUM_HATALARI["TALEP_KAPANDI"] = "Bu talep zaten sonuçlanmış. Pencereyi kapatıp listeye yeniden bak.";
 OTURUM_HATALARI["TALEP_DEGISTI"] = "Talep, sen baktıktan sonra değiştirildi. Pencereyi kapatıp güncel hâline yeniden bak.";
+OTURUM_HATALARI["IZIN_TARIHI"] = "İzin tarihleri geçersiz: son gün ilk günden önce olamaz, izin en çok bir yıl olabilir.";
+OTURUM_HATALARI["IZIN_CAKISIYOR"] = "Bu kişinin aynı günlerde onaylı başka bir izni var.";
+OTURUM_HATALARI["IZIN_BASLADI"] = "Başlamış izni kendin iptal edemezsin; onay yetkisi olan birine söyle.";
 OTURUM_HATALARI["NEDEN_GEREKLI"] = "Reddederken neden yazmalısın.";
 
 // Storage'ın hata mesajları (yükleme / indirme / silme)
@@ -566,6 +569,9 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
         { talep_kimligi: id, karar, karar_aciklamasi: not || "", beklenen_surum: gorulenSurum }, await this.jeton());
     },
 
+    async izinIptal(id) {
+      await gonder("/rest/v1/rpc/izin_iptal", { talep_kimligi: id }, await this.jeton());
+    },
     async talepGeriCek(id) {
       await gonder("/rest/v1/rpc/talep_geri_cek", { talep_kimligi: id }, await this.jeton());
     },

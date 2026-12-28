@@ -24,6 +24,7 @@ const GECMIS_TABLO_ADLARI = {
   projeler: "Proje",
   talepler: "Talep",
   proje_butceleri: "Proje bütçesi",
+  izin_gunleri: "İzin",
   takim_rolleri: "Rol",
 };
 
@@ -125,7 +126,7 @@ const GECMIS_EKRANI = {
   uyeler: "takim", gorevler: "gorevler", son_tarihler: "tarihler", toplantilar: "toplantilar", etkinlikler: "etkinlikler",
   tutanaklar: "tutanaklar", kisiler: "kisiler", sablonlar: "mesajlar", kampanyalar: "mesajlar", paydaslar: "paydaslar",
   butce_kalemleri: "butce", malzemeler: "malzemeler", projeler: "projeler", takim_rolleri: "ayarlar",
-  talepler: "talepler", proje_butceleri: "butce",
+  talepler: "talepler", proje_butceleri: "butce", izin_gunleri: "takvim",
 };
 
 if (typeof module !== "undefined") {

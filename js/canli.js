@@ -47,12 +47,12 @@ function katilmaMesaji(konu, degisiklikler, jeton, ref) {
 /* Hangi ekran hangi tabloların değişiminden etkilenir? "*" : hepsi.
    Ekranın kendisi ve kullandığı yan veriler (ör. görev panosu üye adlarını gösterir). */
 const EKRAN_TABLOLARI = {
-  ozet: "*", raporlar: "*", gecmis: "*", takvim: ["gorevler", "son_tarihler", "toplantilar", "etkinlikler"],
+  ozet: "*", raporlar: "*", gecmis: "*", takvim: ["gorevler", "son_tarihler", "toplantilar", "etkinlikler", "izin_gunleri"],
   gorevler: ["gorevler", "uyeler", "projeler", "toplantilar", "yorum:gorevler", "ek:gorevler"], projeler: ["projeler", "gorevler", "paydaslar", "yorum:projeler", "ek:projeler"],
   tarihler: ["son_tarihler"], toplantilar: ["toplantilar", "uyeler", "gorevler"], tutanaklar: ["tutanaklar"],
   etkinlikler: ["etkinlikler", "uyeler"], kisiler: ["kisiler"], mesajlar: ["sablonlar", "kampanyalar", "kisiler"],
   duyuru: ["toplantilar", "son_tarihler", "etkinlikler", "gorevler"], paydaslar: ["paydaslar", "butce_kalemleri"],
-  talepler: ["talepler", "projeler"], butce: ["butce_kalemleri", "proje_butceleri", "projeler", "paydaslar", "malzemeler", "ek:butce_kalemleri"], malzemeler: ["malzemeler", "uyeler", "butce_kalemleri", "ek:malzemeler"],
+  talepler: ["talepler", "projeler", "izin_gunleri"], butce: ["butce_kalemleri", "proje_butceleri", "projeler", "paydaslar", "malzemeler", "ek:butce_kalemleri"], malzemeler: ["malzemeler", "uyeler", "butce_kalemleri", "ek:malzemeler"],
   takim: ["uyeler", "toplantilar", "etkinlikler"], ayarlar: ["takim_rolleri"], basvurular: ["basvurular"],
 };
 
