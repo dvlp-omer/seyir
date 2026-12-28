@@ -100,7 +100,7 @@ function bildir(mesaj) {
        degerler: { baslik: "..." },          // düzenlemede mevcut değerler
        kaydet: async (degerler) => { ... },  // "Kaydet"e basılınca çağrılır
      });
-   Alan türleri: metin, uzun (çok satır), tarih, saat, sayi, secim, coklu */
+   Alan türleri: metin, uzun (çok satır), tarih, saat, sayi, secim, coklu, kontrol (işaretlenen maddeler) */
 const UZUN_METIN_SINIRI = 2000;
 
 function alanHtml(alan, deger) {
@@ -118,6 +118,12 @@ function alanHtml(alan, deger) {
     return '<fieldset class="alan"><legend>' + htmlKacis(alan.etiket) + "</legend>" +
       '<div class="secenekler">' + (kutular || '<span class="soluk kucuk-yazi">Önce Takım ekranından üye ekle.</span>') +
       "</div>" + ipucu + "</fieldset>";
+  }
+
+  if (alan.tur === "kontrol") {
+    return '<fieldset class="alan kontrol-alani" data-kontrol="' + ad + '"><legend>' + htmlKacis(alan.etiket) + "</legend>" +
+      '<ul class="kontrol-listesi">' + (deger || []).map(kontrolSatiriHtml).join("") + "</ul>" +
+      '<button type="button" class="dugme kucuk" data-kontrol-ekle>+ Madde ekle</button>' + ipucu + "</fieldset>";
   }
 
   let giris;
@@ -141,12 +147,53 @@ function alanHtml(alan, deger) {
   return '<label class="alan">' + etiket + giris + ipucu + "</label>";
 }
 
+function kontrolSatiriHtml(madde) {
+  return '<li><input type="checkbox"' + (madde.bitti ? " checked" : "") + ' aria-label="Yapıldı">' +
+    '<input type="text" value="' + htmlKacis(madde.metin) + '" maxlength="200" autocomplete="off" aria-label="Madde">' +
+    '<button type="button" class="dugme kucuk" data-kontrol-sil aria-label="Maddeyi sil" title="Maddeyi sil">✕</button></li>';
+}
+
+// Madde ekleme, silme; Enter formu göndermez, alta yeni madde açar.
+function kontrolAlaniBagla(form) {
+  for (const kutu of form.querySelectorAll("[data-kontrol]")) {
+    const liste = kutu.querySelector("ul");
+    const ekleDugmesi = kutu.querySelector("[data-kontrol-ekle]");
+    const ekle = (sonra) => {
+      if (liste.children.length >= KONTROL_EN_COK) return bildir("En çok " + KONTROL_EN_COK + " madde eklenebilir.");
+      const yer = document.createElement("template");
+      yer.innerHTML = kontrolSatiriHtml({ metin: "", bitti: false });
+      const satir = yer.content.firstChild;
+      liste.insertBefore(satir, sonra ? sonra.nextSibling : null);
+      satir.querySelector('[type="text"]').focus();
+    };
+    ekleDugmesi.onclick = () => ekle(null);
+    liste.onclick = (olay) => {
+      const sil = olay.target.closest("[data-kontrol-sil]");
+      if (!sil) return;
+      const satir = sil.closest("li");
+      const komsu = satir.nextElementSibling || satir.previousElementSibling;
+      satir.remove();
+      (komsu ? komsu.querySelector('[type="text"]') : ekleDugmesi).focus();
+      liste.dispatchEvent(new Event("change", { bubbles: true })); // taslak güncellensin
+    };
+    liste.onkeydown = (olay) => {
+      if (olay.key !== "Enter" || olay.target.type !== "text") return;
+      olay.preventDefault();
+      if (olay.target.value.trim()) ekle(olay.target.closest("li"));
+    };
+  }
+}
+
 // Formdaki değerleri { alanAdi: deger } nesnesi olarak toplar.
 function formDegerleri(form, alanlar) {
   const sonuc = {};
   for (const alan of alanlar) {
     if (alan.tur === "coklu") {
       sonuc[alan.ad] = [...form.querySelectorAll('input[name="' + alan.ad + '"]:checked')].map((k) => k.value);
+    } else if (alan.tur === "kontrol") {
+      sonuc[alan.ad] = [...form.querySelectorAll('[data-kontrol="' + alan.ad + '"] li')]
+        .map((li) => ({ metin: li.querySelector('[type="text"]').value.trim(), bitti: li.querySelector('[type="checkbox"]').checked }))
+        .filter((m) => m.metin);
     } else if (alan.tur === "sayi") {
       const ham = form.elements[alan.ad].value.trim();
       sonuc[alan.ad] = ham === "" ? 0 : Number(ham);
@@ -237,6 +284,7 @@ function formAc({ baslik, alanlar, degerler = {}, kaydetYazi = "Kaydet", kaydet,
       }
     };
   }
+  kontrolAlaniBagla(form);
   const taslakAt = form.querySelector("[data-taslak-at]");
   if (taslakAt) {
     taslakAt.onclick = () => {

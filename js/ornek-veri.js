@@ -55,16 +55,18 @@ async function ornekVeriYukle(depo, bugunTarihi) {
     durum: "yapiliyor", sorumlu_id: mert, bitis_tarihi: gunEkle(bugunTarihi, 3), toplanti_id: toplanti.id,
   });
   const gorevler = [
-    [O("Raporun mekanik tasarım bölümünü yaz", "Write the mechanical design section of the report"), "yapilacak", elif, 6],
+    [O("Raporun mekanik tasarım bölümünü yaz", "Write the mechanical design section of the report"), "yapilacak", elif, 6, { oncelik: "yuksek", kontrol_listesi: [
+      { metin: O("Gövde çizimleri", "Hull drawings"), bitti: true }, { metin: O("Malzeme seçimi", "Material choice"), bitti: false }] }],
     [O("Gövde sızdırmazlık testini yap", "Run the hull seal test"), "yapilacak", zeynep, -1],
     [O("Sponsorluk dosyasını güncelle", "Update the sponsorship pack"), "yapilacak", "", 14],
     [O("Kamera görüntüsü aktarımını dene", "Test the camera video feed"), "yapiliyor", deniz, 1],
     [O("Takım logosunu son hâline getir", "Finalize the team logo"), "bitti", zeynep, -6],
+    [O("Haftalık batarya bakımı", "Weekly battery maintenance"), "yapilacak", deniz, 4, { tekrar: "haftalik" }],
   ];
-  for (const [baslik, gorevDurumu, sorumlu, gun] of gorevler) {
+  for (const [baslik, gorevDurumu, sorumlu, gun, ek] of gorevler) {
     await depo.ekle("gorevler", {
       ...ortak, baslik: baslik, aciklama: "", durum: gorevDurumu, sorumlu_id: sorumlu,
-      bitis_tarihi: gunEkle(bugunTarihi, gun), toplanti_id: "",
+      bitis_tarihi: gunEkle(bugunTarihi, gun), toplanti_id: "", ...ek,
     });
   }
 

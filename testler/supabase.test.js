@@ -159,7 +159,7 @@ for (const [ad, depoOlustur] of Object.entries(depolar)) {
     const filtre = { takim_id: takim.id };
 
     assert.equal((await depo.listele("uyeler", filtre)).length, 4);
-    assert.equal((await depo.listele("gorevler", filtre)).length, 6);
+    assert.equal((await depo.listele("gorevler", filtre)).length, 7);
     assert.equal((await depo.listele("son_tarihler", filtre)).length, 4);
     assert.equal((await depo.listele("etkinlikler", filtre)).length, 3);
     assert.equal((await depo.listele("kisiler", filtre)).length, 6);

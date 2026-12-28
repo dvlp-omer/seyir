@@ -13,7 +13,7 @@ const tabloyaGec = async (page) => {
 test("sıralar, süzer ve görünümü hatırlar", async ({ page }) => {
   await page.goto("/uygulama?ornek=sirket");
   await tabloyaGec(page);
-  await expect(satirlar(page)).toHaveCount(18);
+  await expect(satirlar(page)).toHaveCount(19);
   await page.getByRole("button", { name: "Görev", exact: true }).click();
   await expect(satirlar(page).first()).toContainText("Fatura listesini bağla");
   await page.getByRole("button", { name: "Görev", exact: true }).click();
@@ -22,7 +22,7 @@ test("sıralar, süzer ve görünümü hatırlar", async ({ page }) => {
   await page.locator("#gorev-durum-filtre").selectOption("geciken");
   await expect(satirlar(page)).toHaveCount(2);
   await page.reload();
-  await expect(satirlar(page)).toHaveCount(18);
+  await expect(satirlar(page)).toHaveCount(19);
   await page.getByRole("button", { name: "Pano", exact: true }).click();
   await expect(page.locator(".pano")).toBeVisible();
 });
@@ -33,7 +33,7 @@ test("toplu değiştirir; süzgeçle ekrandan çıkan görev seçimden düşer",
   await page.goto("/uygulama?ornek=sirket");
   await tabloyaGec(page);
   await page.locator("#hepsini-sec").check();
-  await expect(page.locator("#toplu-cubuk")).toContainText("18 görev seçildi");
+  await expect(page.locator("#toplu-cubuk")).toContainText("19 görev seçildi");
   await page.locator("#gorev-durum-filtre").selectOption("geciken");
   await expect(page.locator("#toplu-cubuk")).toContainText("2 görev seçildi");
   await page.getByRole("button", { name: "Toplu değiştir" }).click();
@@ -77,7 +77,7 @@ test("Excel dosyası görünen satırları içerir", async ({ page }) => {
   expect(indirme.suggestedFilename()).toMatch(/^gorevler-\d{4}-\d\d-\d\d\.csv$/);
   const metin = fs.readFileSync(await indirme.path(), "utf8");
   expect(metin.split("\r\n")).toHaveLength(9);
-  expect(metin).toContain("Sunucu kurulumu;;Bitti;Onur Tekin;Müşteri portalı;");
+  expect(metin).toContain("Sunucu kurulumu;;Bitti;Normal;Onur Tekin;Müşteri portalı;");
 });
 
 test("yalnızca görme yetkisi olan seçim kutusu görmez", async ({ page, context }) => {

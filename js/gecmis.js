@@ -36,7 +36,7 @@ const GECMIS_ISLEMLERI = [
 
 // Değişen alanların okunur adları (bilinmeyen alan: alt çizgi boşluk olur)
 const GECMIS_ALAN_ADLARI = {
-  baslik: "başlık", ad: "ad", aciklama: "açıklama", durum: "durum", sorumlu_id: "sorumlu", bitis_tarihi: "bitiş tarihi",
+  baslik: "başlık", ad: "ad", aciklama: "açıklama", durum: "durum", sorumlu_id: "sorumlu", oncelik: "öncelik", tekrar: "tekrar", kontrol_listesi: "kontrol listesi", bitis_tarihi: "bitiş tarihi",
   toplanti_id: "toplantı", proje_id: "proje", tarih: "tarih", saat: "saat", yer: "yer", tur: "tür", tamamlandi: "tamamlandı",
   katilimci_idler: "katılımcılar", katilimci_sayisi: "katılımcı sayısı", gundem: "gündem", kararlar: "kararlar", notlar: "notlar",
   yazan_id: "yazan", telefon: "telefon", ilk_ad: "ilk ad", etiket: "etiket", metin: "metin", mesaj: "mesaj", alicilar: "alıcılar",

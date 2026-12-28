@@ -15,7 +15,7 @@
 
 // Dosya listesi değişince bu adı da değiştir; eski önbellek silinir.
 // (v7: uygulama /uygulama adresine taşındı, ana sayfa tanıtım oldu)
-const ONBELLEK = "seyir-v47";
+const ONBELLEK = "seyir-v48";
 
 // Uygulamanın açılması için gereken dosyalar ("kabuk").
 // uygulama.html'e yeni bir betik eklersen buraya da ekle (testler/pwa.test.js denetler).
@@ -55,6 +55,7 @@ const KABUK = [
   "js/yorum.js",
   "js/ek.js",
   "js/basvuru.js",
+  "js/gorev.js",
   "js/gorev-tablo.js",
   "js/qr.js",
   "js/kolaylik.js",

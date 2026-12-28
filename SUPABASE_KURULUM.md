@@ -124,6 +124,8 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 > - [supabase/guncelleme-hesap.sql](supabase/guncelleme-hesap.sql): "Verilerimi indir" ve "Hesabımı sil" (Ayarlar). Yalnızca
 >   fonksiyon ekler. Talepler ve iki adımlı girişten sonra çalıştır. Kendi kopyanı kuruyorsan gizlilik.html'i kendi
 >   bilgilerinle doldur ve bir hukukçuya incelet; oradaki metin taslaktır.
+> - [supabase/guncelleme-gorevler.sql](supabase/guncelleme-gorevler.sql): görevlerde öncelik, kontrol listesi ve tekrar.
+>   Üç sütun ekler. Uygulamanın yeni sürümünden ÖNCE çalıştır; yoksa görev kaydedilemez.
 
 Dosya tekrar çalıştırılabilir; var olan veriyi silmez.
 

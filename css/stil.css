@@ -1284,3 +1284,12 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .gizlilik th, .gizlilik td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cizgi); }
 .taslak-serit { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--yaklasiyor-z); color: var(--yaklasiyor-y); }
 @media (max-width: 560px) { .gizlilik { padding: 20px 16px; } }
+
+/* Görev: öncelik, kontrol listesi, tekrar */
+.gorev-etiketler { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--soluk); }
+.oncelik.yuksek { color: var(--gecikti-y); font-weight: 700; }
+.oncelik.dusuk, .oncelik.normal { color: var(--soluk); }
+.kontrol-listesi { list-style: none; margin: 0 0 8px; padding: 0; }
+.kontrol-listesi li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.kontrol-listesi [type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: var(--vurgu); }
+.kontrol-listesi [type="text"] { flex: 1; min-width: 0; }

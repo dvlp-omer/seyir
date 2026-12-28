@@ -3213,3 +3213,20 @@ grant execute on function hesabimi_sil(text[]) to authenticated;
 grant execute on function verilerim() to authenticated;
 notify pgrst, 'reload schema';
 -- HESAP-BLOGU-SONU
+
+-- ===========================================================================
+-- 22. GÖREVLER: öncelik, kontrol listesi, tekrar
+-- ===========================================================================
+-- Var olan kuruluma eklemek için: supabase/guncelleme-gorevler.sql (aynı blok)
+-- GOREV-BLOGU-BASI
+-- ---- Görev alanları ----
+-- oncelik: yüksek / normal / düşük. tekrar: görev bitince sıradaki açılır (js/gorev.js > gorevGuncelle).
+-- kontrol_listesi: [{ "metin": "...", "bitti": false }]
+alter table gorevler add column if not exists oncelik text not null default 'normal'
+  check (oncelik in ('yuksek', 'normal', 'dusuk'));
+alter table gorevler add column if not exists tekrar text not null default ''
+  check (tekrar in ('', 'haftalik', 'iki_haftalik', 'aylik'));
+alter table gorevler add column if not exists kontrol_listesi jsonb not null default '[]'
+  check (case when jsonb_typeof(kontrol_listesi) = 'array' then jsonb_array_length(kontrol_listesi) <= 50 else false end);
+notify pgrst, 'reload schema';
+-- GOREV-BLOGU-SONU

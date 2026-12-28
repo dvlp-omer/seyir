@@ -1,7 +1,7 @@
 // Görev tablosu (js/gorev-tablo.js).  npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
-Object.assign(global, require("../js/mantik.js"), require("../js/basvuru.js"));
+Object.assign(global, require("../js/mantik.js"), require("../js/basvuru.js"), require("../js/gorev.js"));
 const t = require("../js/gorev-tablo.js");
 const { yerelDepoOlustur } = require("../js/veri.js");
 
@@ -40,26 +40,30 @@ test("topluGuncelle: başkasının değiştirdiği ve silinen görev atlanır, �
   const ben = yerelDepoOlustur(depolama);
   const baskasi = yerelDepoOlustur(depolama);
   const id = [];
-  for (let i = 0; i < 7; i++) id.push((await ben.ekle("gorevler", { takim_id: "T", baslik: "G" + i, durum: "yapilacak" })).id);
+  const eski = [];
+  for (let i = 0; i < 7; i++) eski.push(await ben.ekle("gorevler", { takim_id: "T", baslik: "G" + i, durum: "yapilacak", ...(i < 2 ? { tekrar: "haftalik", bitis_tarihi: BUGUN } : {}) }));
+  id.push(...eski.map((x) => x.id));
   await ben.listele("gorevler");
   await baskasi.listele("gorevler");
   await baskasi.guncelle("gorevler", id[1], { baslik: "Yeni ad" });
   await baskasi.sil("gorevler", id[6]);
-  assert.deepEqual(await t.topluGuncelle(ben, id, { durum: "bitti" }), { degisen: 5, atlanan: [id[1], id[6]] });
+  assert.deepEqual(await t.topluGuncelle(ben, eski, { durum: "bitti" }, BUGUN), { degisen: 5, atlanan: [id[1], id[6]] });
   const son = await baskasi.listele("gorevler");
   assert.equal(son.filter((x) => x.durum === "bitti").length, 5);
   assert.equal(son.find((x) => x.id === id[1]).durum, "yapilacak");
+  // tekrar eden iki görevden yalnızca gerçekten bitenin sıradaki tekrarı açıldı
+  assert.deepEqual(son.filter((x) => /-t\d{8}$/.test(x.id)).map((x) => x.id), [id[0] + "-t20270104"]);
 });
 
 test("topluGuncelle: ağ / yetki hatası işi durdurur ve gizlenmez", async () => {
   let istek = 0;
   const depo = { guncelle: async () => { istek += 1; throw new Error("bağlantı yok"); } };
-  await assert.rejects(t.topluGuncelle(depo, Array.from({ length: 20 }, (_, i) => String(i)), {}), /bağlantı yok/);
+  await assert.rejects(t.topluGuncelle(depo, Array.from({ length: 20 }, (_, i) => ({ id: String(i) })), {}, BUGUN), /bağlantı yok/);
   assert.equal(istek, 5);
 });
 
 test("gorevlerCsv: başlıklar, etiketler, formül koruması; proje sütunu isteğe bağlı", () => {
-  const csv = t.gorevlerCsv([g("a", "yapiliyor", "2027-01-01", { baslik: "=1+1", aciklama: 'a;"b"', sorumlu_id: "u2" })], adlar, false);
-  assert.equal(csv, "\uFEFFGörev;Açıklama;Durum;Sorumlu;Bitiş tarihi\r\n'=1+1;\"a;\"\"b\"\"\";Yapılıyor;Cem;2027-01-01");
+  const csv = t.gorevlerCsv([g("a", "yapiliyor", "2027-01-01", { baslik: "=1+1", aciklama: 'a;"b"', sorumlu_id: "u2", oncelik: "yuksek", tekrar: "aylik", kontrol_listesi: [{ metin: "bir", bitti: true }, { metin: "iki", bitti: false }] })], adlar, false);
+  assert.equal(csv, "\uFEFFGörev;Açıklama;Durum;Öncelik;Sorumlu;Bitiş tarihi;Tekrar;Kontrol listesi\r\n'=1+1;\"a;\"\"b\"\"\";Yapılıyor;Yüksek;Cem;2027-01-01;Her ay;\"[x] bir\n[ ] iki\"");
   assert.match(t.gorevlerCsv([], adlar, true), /Sorumlu;Proje;Bitiş/);
 });

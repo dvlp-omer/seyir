@@ -18,6 +18,8 @@ function gorevDurumEtiketi(deger) {
   return bulunan ? bulunan.etiket : "Bilinmiyor";
 }
 
+const siradakiMesaji = (g) => "Görev bitti. Sıradaki açıldı: " + tarihYaz(g.bitis_tarihi, false);
+
 /* Görev ekleme/düzenleme formu. Toplantı ekranı da "karardan görev oluştur"
    için bunu kullanır; o yüzden ayrı bir fonksiyon.
      gorev      : düzenlenecek görev (yeni görev için null)
@@ -37,12 +39,16 @@ function gorevFormu({ gorev = null, varsayilan = {}, uyeler, kaydedince = null, 
         ipucu: uyeler.length ? "" : "Takımda henüz üye yok. Sorumlu atamak için önce Takım ekranından üye ekle.",
       },
       { ad: "bitis_tarihi", etiket: "Bitiş tarihi", tur: "tarih" },
+      { ad: "tekrar", etiket: "Tekrar", tur: "secim", secenekler: GOREV_TEKRARLARI,
+        ipucu: "Görev bitince sıradaki kendiliğinden açılır. Bitiş tarihi ister." },
       { ad: "durum", etiket: "Durum", tur: "secim", secenekler: GOREV_DURUMLARI },
+      { ad: "oncelik", etiket: "Öncelik", tur: "secim", secenekler: GOREV_ONCELIKLERI },
       ...(projeler && projeler.length
         ? [{ ad: "proje_id", etiket: "Proje", tur: "secim", secenekler: [{ deger: "", etiket: "— Projesiz —" }, ...projeler.map((p) => ({ deger: p.id, etiket: p.ad }))] }]
         : []),
+      { ad: "kontrol_listesi", etiket: "Kontrol listesi", tur: "kontrol" },
     ],
-    degerler: gorev || { durum: "yapilacak", ...varsayilan },
+    degerler: gorev ? { ...gorev, oncelik: gorev.oncelik || "normal" } : { durum: "yapilacak", oncelik: "normal", ...varsayilan },
     // Düzenlemede "Sil" düğmesi formun içinde (kartta değil)
     sil: gorev ? async () => {
       if (!confirm('"' + gorev.baslik + '" görevi silinsin mi?')) return false;
@@ -51,9 +57,12 @@ function gorevFormu({ gorev = null, varsayilan = {}, uyeler, kaydedince = null, 
       return true;
     } : null,
     kaydet: async (degerler) => {
+      if (degerler.tekrar && !degerler.bitis_tarihi) throw new Error("Tekrar eden görevin bitiş tarihi olmalı.");
       let kayit;
       if (gorev) {
-        kayit = await durum.depo.guncelle("gorevler", gorev.id, degerler);
+        const sonuc = await gorevGuncelle(durum.depo, gorev, degerler, bugun());
+        kayit = sonuc.kayit;
+        if (sonuc.siradaki) bildir(siradakiMesaji(sonuc.siradaki));
       } else {
         kayit = await durum.depo.ekle("gorevler", {
           toplanti_id: "", ...varsayilan, ...degerler, takim_id: durum.takim.id,
@@ -71,10 +80,10 @@ async function gorevDurumunuDegistir(id, yeniDurum) {
   if (!gorev) return yenile();
   const yeni = GOREV_DURUMLARI.find((d) => d.deger === yeniDurum);
   if (!yeni || gorev.durum === yeni.deger) return;
-  await durum.depo.guncelle("gorevler", id, { durum: yeni.deger });
+  const { siradaki } = await gorevGuncelle(durum.depo, gorev, { durum: yeni.deger }, bugun());
   sonTasinanGorev = id; // yeni sütununda kısa bir an vurgulansın (css > yeni-tasindi)
   await yenile();
-  bildir('"' + gorev.baslik + '" → ' + yeni.etiket); // ekran okuyucu da duyar (role=status)
+  bildir(siradaki ? siradakiMesaji(siradaki) : '"' + gorev.baslik + '" → ' + yeni.etiket); // ekran okuyucu da duyar (role=status)
 }
 
 // Görevi bir sonraki (+1) ya da önceki (-1) sütuna taşır.
@@ -135,6 +144,18 @@ function panoSurukleBirakBagla(pano) {
 
 /* ---------- Çizim ---------- */
 
+// Öncelik (normal yazılmaz), kontrol listesi ve tekrar: pano kartında ve tabloda aynı
+function gorevEtiketleriHtml(gorev) {
+  const kontrol = kontrolSayisi(gorev);
+  const oncelik = oncelikSirasi(gorev);
+  const parcalar = [
+    oncelik === 1 ? "" : '<span class="oncelik ' + (oncelik ? "dusuk" : "yuksek") + '">' + (oncelik ? "Düşük öncelik" : "Yüksek öncelik") + "</span>",
+    kontrol ? '<span title="Kontrol listesi" aria-label="Kontrol listesi: ' + kontrol.biten + " / " + kontrol.toplam + '">☑ ' + kontrol.biten + "/" + kontrol.toplam + "</span>" : "",
+    tekrarEtiketi(gorev) ? "<span>↻ <span>" + tekrarEtiketi(gorev) + "</span></span>" : "",
+  ].filter(Boolean);
+  return parcalar.length ? '<p class="gorev-etiketler">' + parcalar.join("") + "</p>" : "";
+}
+
 function gorevKartiHtml(gorev, uyeler, projeler, yorumSayisi, ekSayisi) {
   const proje = projeler && gorev.proje_id && projeler.find((p) => p.id === gorev.proje_id);
   const id = htmlKacis(gorev.id);
@@ -175,6 +196,7 @@ function gorevKartiHtml(gorev, uyeler, projeler, yorumSayisi, ekSayisi) {
   return '<article class="gorev-kart ' + vurgu + '" draggable="true" data-eylem="duzenle" data-id="' + id + '">' +
     '<h4><button type="button" class="kart-baslik" data-eylem="duzenle" data-id="' + id + '" aria-label="Düzenle: ' + baslik + '">' + baslik + "</button></h4>" +
     (gorev.aciklama ? '<p class="aciklama">' + htmlKacis(gorev.aciklama) + "</p>" : "") +
+    gorevEtiketleriHtml(gorev) +
     (proje ? '<p class="proje-etiket">' + htmlKacis(proje.ad) + "</p>" : "") +
     '<div class="gorev-alt">' + kisi + tarih +
     '<span class="gorev-dugmeler">' + yorumDugmesiHtml(yorumSayisi, gorev.id, gorev.baslik) + ekDugmesiHtml(ekSayisi, gorev.id, gorev.baslik) + tasiDugmesi("geri", "◀", sira - 1) + tasiDugmesi("ileri", "▶", sira + 1) + "</span>" +
@@ -201,7 +223,8 @@ async function gorevlerEkraniCiz(kok) {
   const satirlar = tablo ? gorevTabloSatirlari(gorunen, uyeler, projeler) : [];
 
   const sutunlar = tablo ? "" : GOREV_DURUMLARI.map((sutun) => {
-    const kartlar = tariheGoreSirala(gorunen.filter((g) => g.durum === sutun.deger), "bitis_tarihi");
+    const kartlar = tariheGoreSirala( // aynı gün bitenlerde öncelikli olan üstte
+      gorunen.filter((g) => g.durum === sutun.deger).sort((a, b) => oncelikSirasi(a) - oncelikSirasi(b)), "bitis_tarihi");
     return '<section class="sutun" data-durum="' + sutun.deger + '" aria-label="' + sutun.etiket + '">' +
       '<h3 class="sutun-baslik">' + sutun.etiket + ' <span class="sayi" aria-label="' + kartlar.length + ' görev">' + kartlar.length + "</span></h3>" +
       (kartlar.length
@@ -278,7 +301,7 @@ async function gorevlerEkraniCiz(kok) {
       gorevTablosu.sutun = sutun;
       return yenile();
     },
-    toplu: () => topluDegistirFormu(uyeler, projeler),
+    toplu: () => topluDegistirFormu(satirlar, uyeler, projeler),
     "secimi-birak": () => { gorevTablosu.secili.clear(); return yenile(); },
     excel: () => {
       dosyaIndir("gorevler-" + bugun() + ".csv", gorevlerCsv(satirlar, gorevTabloAdlari(uyeler, projeler), Boolean(projeler),

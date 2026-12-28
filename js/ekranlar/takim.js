@@ -12,11 +12,6 @@ const roller = () => [
   { deger: "kaptan", etiket: S("kaptan") },
 ];
 
-// "Ayşe Yılmaz" -> "AY" (avatar dairesi için)
-function basHarfler(ad) {
-  return ad.split(/\s+/).filter((p) => p).slice(0, 2).map((p) => p[0].toLocaleUpperCase("tr")).join("");
-}
-
 // tur: "takim" ya da "sirket" (js/kurum.js > KURUM_TURLERI); verilirse paketin sözcükleri ve sekmeleriyle başlar
 async function takimOlustur(ad, tur) {
   const takim = await durum.depo.ekle("takimlar", tur ? { ad: ad, ayarlar: paketVarsayilani(tur) } : { ad: ad });

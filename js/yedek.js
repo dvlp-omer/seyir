@@ -34,7 +34,9 @@ const YEDEK_METIN_SINIRI = 5000;
      "yetkiler"  : rolün sekme yetkileri (js/yetki.js > yetkileriTemizle ile temizlenir)
      "metin?"    : isteğe bağlı yazı; kayıtta yoksa alan hiç yazılmaz
      "kurum"     : kurum ayarları (js/kurum.js > kurumAyarlari ile temizlenir); yedekte yoksa alan hiç yazılmaz
-     [a, b, c]   : bu değerlerden biri; yoksa ilki */
+     "kontrol?"  : [{ metin, bitti }]; yoksa alan hiç yazılmaz
+     [a, b, c]   : bu değerlerden biri; yoksa ilki
+     { istege: [a, b] } : bu değerlerden biri; yoksa alan hiç yazılmaz */
 const YEDEK_SEMASI = {
   takimlar: { ad: "metin!", ayarlar: "kurum" },
   uyeler: { takim_id: "metin!", ad: "metin!", rol: ["uye", "kaptan"] },
@@ -42,6 +44,7 @@ const YEDEK_SEMASI = {
     takim_id: "metin!", baslik: "metin!", aciklama: "metin",
     durum: ["yapilacak", "yapiliyor", "bitti"],
     sorumlu_id: "metin", bitis_tarihi: "tarih", toplanti_id: "metin", proje_id: "metin?",
+    oncelik: { istege: ["normal", "yuksek", "dusuk"] }, tekrar: { istege: ["", "haftalik", "iki_haftalik", "aylik"] }, kontrol_listesi: "kontrol?",
   },
   son_tarihler: {
     takim_id: "metin!", baslik: "metin!", tur: ["diger", "rapor", "izin", "etkinlik"],
@@ -113,7 +116,15 @@ function alanTemizle(kural, deger) {
     if (deger === undefined || deger === null || deger === "") return { deger: kural[0] };
     return kural.includes(deger) ? { deger: deger } : { hata: "izin verilen değerlerden biri değil" };
   }
+  if (kural.istege) {
+    if (deger === undefined || deger === null) return { atla: true };
+    return kural.istege.includes(deger) ? { deger: deger } : { hata: "izin verilen değerlerden biri değil" };
+  }
   switch (kural) {
+    case "kontrol?":
+      if (deger === undefined || deger === null) return { atla: true };
+      if (!Array.isArray(deger) || deger.length > 50 || !deger.every((m) => m && metinMi(m.metin))) return { hata: "kontrol listesi bozuk" };
+      return { deger: deger.map((m) => ({ metin: m.metin, bitti: m.bitti === true })) };
     case "metin":
       if (deger === undefined || deger === null) return { deger: "" };
       return metinMi(deger) ? { deger: deger } : { hata: "yazı olmalı (en çok " + YEDEK_METIN_SINIRI + " karakter)" };

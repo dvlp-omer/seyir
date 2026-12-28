@@ -132,6 +132,30 @@ const EN_SOZLUK = {
   "Yukarıdan başka bir durum, sorumlu ya da proje seç.": "Pick another status, assignee or project above.",
   "Görünen görevlerin hepsini seç": "Select all visible tasks",
   "Toplu değiştir": "Change selected",
+
+  // Öncelik, kontrol listesi, tekrar (js/gorev.js)
+  "Öncelik": "Priority",
+  "Yüksek": "High",
+  "Normal": "Normal",
+  "Düşük": "Low",
+  "Yüksek öncelik": "High priority",
+  "Düşük öncelik": "Low priority",
+  "Yüksek öncelikli": "High priority (open)",
+  "Tekrar": "Repeat",
+  "Tekrarlanmaz": "Doesn't repeat",
+  "Her hafta": "Every week",
+  "İki haftada bir": "Every two weeks",
+  "Her ay": "Every month",
+  "Görev bitince sıradaki kendiliğinden açılır. Bitiş tarihi ister.": "When you finish the task, the next one opens by itself. Needs a due date.",
+  "Kontrol listesi": "Checklist",
+  "+ Madde ekle": "+ Add item",
+  "Yapıldı": "Done",
+  "Madde": "Item",
+  "Maddeyi sil": "Delete item",
+  "Tekrar eden görevin bitiş tarihi olmalı.": "A repeating task needs a due date.",
+  "öncelik": "priority",
+  "tekrar": "repeat",
+  "kontrol listesi": "checklist",
   "Seçimi bırak": "Clear selection",
   "— Değiştirme —": "— Don't change —",
   "Hepsine uygula": "Apply to all",
@@ -1572,6 +1596,9 @@ const EN_SOZLUK = {
 };
 
 const EN_KALIPLAR = [
+  [/^Görev bitti\. Sıradaki açıldı: (.+)$/, (e, c) => "Task done. Next one opened: " + (c ? c(e[1]) : e[1])],
+  [/^Kontrol listesi: (\d+) \/ (\d+)$/, "Checklist: $1 of $2"],
+  [/^En çok (\d+) madde eklenebilir\.$/, "You can add up to $1 items."],
   [/^(\d+) \/ (\d+) iş tamamlandı$/, "$1 of $2 items completed"],
   // İzinler
   [/^(.+) izinli$/, "$1 on leave"],

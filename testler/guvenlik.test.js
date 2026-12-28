@@ -530,6 +530,13 @@ test("veritabanı: hesap bloğu schema.sql ile guncelleme-hesap.sql'de aynı", (
   assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Yardımcılar ----")).trim());
 });
 
+test("veritabanı: görev bloğu schema.sql ile guncelleme-gorevler.sql'de aynı", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-gorevler.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- GOREV-BLOGU-BASI") + "-- GOREV-BLOGU-BASI".length, ham.indexOf("-- GOREV-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Görev alanları ----")).trim());
+});
+
 test("yayın kapısı: Vercel'in beklediği GitHub işleri adıyla duruyor", () => {
   const klasor = path.join(KOK, ".github/workflows");
   const akis = fs.readdirSync(klasor).map((d) => fs.readFileSync(path.join(klasor, d), "utf8").replace(/\r\n/g, "\n")).find((m) => /^name: Testler$/m.test(m));
@@ -588,4 +595,18 @@ test("şema: izin_gunleri — takvime yalnızca ad ve günler düşer; istemci y
   assert.deepEqual([...sema.matchAll(/grant ([^;]*) on izin_gunleri to/g)].map((e) => e[1]), ["select"]);
   assert.match(sema, /on izin_gunleri for select to authenticated\s+using \(yetki_seviyesi\(takim_id, 'takvim'\) >= 1\)/);
   assert.match(sema, /revoke all on function izin_iptal\(text\) from public, anon/);
+});
+
+test("uygulamanın betikleri aynı global adı iki kez tanımlamaz (sonraki dosya öncekini sessizce ezer)", () => {
+  const html = fs.readFileSync(path.join(KOK, "uygulama.html"), "utf8");
+  const sahibi = new Map();
+  for (const [, dosya] of html.matchAll(/<script src="(js\/[^"]+)"/g)) {
+    if (dosya === "js/ayarlar.js") continue; // depoda yok, yayında üretilir
+    const kod = fs.readFileSync(path.join(KOK, dosya), "utf8");
+    for (const [, ad] of kod.matchAll(/^(?:async )?(?:function\*?|const|let|class) ([\w$]+)/gm)) {
+      assert.ok(!sahibi.has(ad), ad + " hem " + sahibi.get(ad) + " hem " + dosya + " içinde");
+      sahibi.set(ad, dosya);
+    }
+  }
+  assert.ok(sahibi.size > 300);
 });

@@ -45,8 +45,9 @@ function gorevTablosuHtml(satirlar, uyeler, projeler, yorumSayisi, ekSayisi) {
     return '<tr data-gorev="' + htmlKacis(g.id) + '"' + (gorevTablosu.secili.has(g.id) ? ' class="secili"' : "") + ">" +
       (secilebilir ? '<td class="secim-hucre"><input type="checkbox" data-sec="' + htmlKacis(g.id) + '"' + (gorevTablosu.secili.has(g.id) ? " checked" : "") + ' aria-label="Seç: ' + htmlKacis(g.baslik) + '"></td>' : "") +
       '<th scope="row"><button type="button" class="kart-baslik" data-eylem="duzenle" data-id="' + htmlKacis(g.id) + '" aria-label="Düzenle: ' + htmlKacis(g.baslik) + '">' + htmlKacis(g.baslik) + "</button> " +
-      yorumDugmesiHtml(yorumSayisi, g.id, g.baslik) + ekDugmesiHtml(ekSayisi, g.id, g.baslik) + "</th>" +
+      yorumDugmesiHtml(yorumSayisi, g.id, g.baslik) + ekDugmesiHtml(ekSayisi, g.id, g.baslik) + gorevEtiketleriHtml({ ...g, oncelik: "normal" }) + "</th>" + // önceliğin kendi sütunu var
       '<td><span class="rozet' + (bitti ? " rahat" : g.durum === "yapiliyor" ? " yaklasiyor" : "") + '">' + gorevDurumEtiketi(g.durum) + "</span></td>" +
+      '<td><span class="oncelik ' + (g.oncelik || "normal") + '">' + oncelikEtiketi(g) + "</span></td>" +
       "<td>" + (adlar.sorumlu(g) ? "<span>" + htmlKacis(adlar.sorumlu(g)) + "</span>" : '<span class="soluk">Sorumlu yok</span>') + "</td>" +
       (projeler ? "<td>" + (htmlKacis(adlar.proje(g)) || '<span class="soluk">—</span>') + "</td>" : "") +
       '<td class="tarih-hucre">' + (g.bitis_tarihi ? "<span>" + tarihYaz(g.bitis_tarihi, false) + "</span> " + (bitti ? "" : kalanRozet(g.bitis_tarihi)) : '<span class="soluk">—</span>') + "</td></tr>";
@@ -86,8 +87,9 @@ function gorevSecimiBagla(kok, satirlar) {
   guncelle();
 }
 
-function topluDegistirFormu(uyeler, projeler) {
-  const idler = [...gorevTablosu.secili];
+function topluDegistirFormu(satirlar, uyeler, projeler) {
+  const secilenler = satirlar.filter((g) => gorevTablosu.secili.has(g.id));
+  const idler = secilenler.map((g) => g.id);
   if (!idler.length) return;
   const dokunma = { deger: DEGISTIRME, etiket: "— Değiştirme —" };
   formAc({
@@ -95,6 +97,7 @@ function topluDegistirFormu(uyeler, projeler) {
     kaydetYazi: "Hepsine uygula",
     alanlar: [
       { ad: "durum", etiket: "Durum", tur: "secim", secenekler: [dokunma, ...GOREV_DURUMLARI] },
+      { ad: "oncelik", etiket: "Öncelik", tur: "secim", secenekler: [dokunma, ...GOREV_ONCELIKLERI] },
       { ad: "sorumlu_id", etiket: "Sorumlu", tur: "secim", secenekler: [dokunma, ...uyeSecenekleri(uyeler, "— Sorumlu atanmadı —")] },
       ...(projeler && projeler.length
         ? [{ ad: "proje_id", etiket: "Proje", tur: "secim", secenekler: [dokunma, { deger: "", etiket: "— Projesiz —" }, ...projeler.map((p) => ({ deger: p.id, etiket: p.ad }))] }]
@@ -102,11 +105,11 @@ function topluDegistirFormu(uyeler, projeler) {
       { ad: "bitis_tarihi", etiket: "Bitiş tarihi", tur: "tarih", ipucu: "Boş bırakırsan tarihler değişmez." },
     ],
     // secim forma yazılmaz; yarım kalan taslak yalnızca AYNI görevler seçilince geri gelsin (taslakAnahtari)
-    degerler: { durum: DEGISTIRME, sorumlu_id: DEGISTIRME, proje_id: DEGISTIRME, bitis_tarihi: "", secim: [...idler].sort() },
+    degerler: { durum: DEGISTIRME, oncelik: DEGISTIRME, sorumlu_id: DEGISTIRME, proje_id: DEGISTIRME, bitis_tarihi: "", secim: [...idler].sort() },
     kaydet: async (degerler) => {
       const degisiklik = topluDegisiklik(degerler);
       if (!Object.keys(degisiklik).length) throw new Error("Değiştirilecek en az bir alan seç.");
-      const { degisen, atlanan } = await topluGuncelle(durum.depo, idler, degisiklik);
+      const { degisen, atlanan } = await topluGuncelle(durum.depo, secilenler, degisiklik, bugun());
       gorevTablosu.secili = new Set(atlanan); // atlananlar seçili kalsın: güncel hâline bakıp yeniden denenebilir
       bildir(degisen + " görev değişti" + (atlanan.length ? ", " + atlanan.length + " görev atlandı: bu sırada başkası değiştirmiş" : ""));
     },

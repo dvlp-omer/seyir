@@ -71,7 +71,9 @@ async function ornekSirketYukle(depo, bugunTarihi) {
 
   // Görevler: [başlık, proje, durum, sorumlu, bitiş]
   const gorevler = [
-    [O("Randevu takvimini canlıya al", "Release the booking calendar"), proje.klinik, "yapiliyor", kim.kerem, -4],
+    [O("Randevu takvimini canlıya al", "Release the booking calendar"), proje.klinik, "yapiliyor", kim.kerem, -4, { oncelik: "yuksek", kontrol_listesi: [
+      { metin: O("Deneme randevusu al", "Make a test booking"), bitti: true }, { metin: O("Hekim onayını al", "Get the doctor's approval"), bitti: true },
+      { metin: O("Alan adını bağla", "Connect the domain"), bitti: false }] }],
     [O("SMS hatırlatmasını dene", "Test the SMS reminder"), proje.klinik, "yapilacak", kim.onur, 1],
     [O("Randevu formu tasarımı", "Booking form design"), proje.klinik, "bitti", kim.buse, -20],
     [O("Hekim takvimi bağlantısı", "Doctor calendar integration"), proje.klinik, "bitti", kim.kerem, -12],
@@ -79,7 +81,7 @@ async function ornekSirketYukle(depo, bugunTarihi) {
 
     [O("Gönderi takip ekranı", "Shipment tracking screen"), proje.lojistik, "yapiliyor", kim.kerem, 3],
     [O("Fatura listesini bağla", "Connect the invoice list"), proje.lojistik, "yapilacak", kim.onur, -1],
-    [O("Kullanıcı yetkilerini kur", "Set up user permissions"), proje.lojistik, "yapilacak", kim.kerem, 8],
+    [O("Kullanıcı yetkilerini kur", "Set up user permissions"), proje.lojistik, "yapilacak", kim.kerem, 8, { oncelik: "dusuk" }],
     [O("Portal kabul testi", "Portal acceptance test"), proje.lojistik, "yapilacak", kim.derya, 13],
     [O("Portal ekran tasarımları", "Portal screen designs"), proje.lojistik, "bitti", kim.buse, -18],
     [O("Sunucu kurulumu", "Server setup"), proje.lojistik, "bitti", kim.onur, -30],
@@ -93,11 +95,15 @@ async function ornekSirketYukle(depo, bugunTarihi) {
     [O("Kartvizit ve antetli kâğıt", "Business cards and letterhead"), proje.marka, "yapilacak", "", 45],
   ];
   const kayitlar = [];
-  for (const [baslik, projeId, gorevDurumu, sorumlu, bitis] of gorevler) {
+  for (const [baslik, projeId, gorevDurumu, sorumlu, bitis, ek] of gorevler) {
     kayitlar.push(await depo.ekle("gorevler", {
-      ...ortak, baslik, aciklama: "", durum: gorevDurumu, sorumlu_id: sorumlu, bitis_tarihi: gun(bitis), toplanti_id: "", proje_id: projeId,
+      ...ortak, baslik, aciklama: "", durum: gorevDurumu, sorumlu_id: sorumlu, bitis_tarihi: gun(bitis), toplanti_id: "", proje_id: projeId, ...ek,
     }));
   }
+  await depo.ekle("gorevler", {
+    ...ortak, baslik: O("Sunucu yedeklerini denetle", "Check the server backups"), aciklama: "", durum: "yapilacak", sorumlu_id: kim.onur,
+    bitis_tarihi: gun(5), toplanti_id: "", proje_id: "", tekrar: "haftalik",
+  });
   const teklifGorevi = await depo.ekle("gorevler", {
     ...ortak, baslik: O("Otel teklifini güncelle", "Update the hotel quote"), aciklama: "", durum: "yapiliyor",
     sorumlu_id: kim.selin, bitis_tarihi: gun(1), toplanti_id: toplanti.id, proje_id: "",
