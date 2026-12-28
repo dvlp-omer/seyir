@@ -119,3 +119,16 @@ test("guzelOlcek: temiz adımlar, 0'dan başlar, en büyüğü kapsar; eksenSayi
   assert.equal(r.eksenSayisi(1250000, true), "1,3 mn");
   assert.equal(r.eksenSayisi(0, true), "0");
 });
+
+test("musteriRaporu: işler duruma göre ayrılır; sorumlu, tarih ve açıklama DIŞARI çıkmaz; çıkarılan iş yüzdeye de girmez", () => {
+  const g = (id, durum, bitis_tarihi = "", proje_id = "p") => ({ id, baslik: "İş " + id, durum, bitis_tarihi, proje_id, sorumlu_id: "u1", aciklama: "iç not" });
+  const proje = { id: "p", durum: "devam" };
+  const gorevler = [g("1", "bitti", "2026-12-05"), g("2", "bitti", "2026-12-01"), g("3", "yapiliyor"), g("4", "yapilacak"), g("5", "bozuk"), g("6", "bitti", "", "baska")];
+  const s = r.musteriRaporu(proje, gorevler);
+  assert.deepEqual([s.bitenler, s.surenler, s.siradakiler].map((l) => l.map((x) => x.id)), [["2", "1"], ["3"], ["4", "5"]]);
+  assert.deepEqual([s.biten, s.toplam, s.yuzde], [2, 5, 40]);
+  for (const is of [...s.bitenler, ...s.surenler, ...s.siradakiler]) assert.deepEqual(Object.keys(is), ["id", "baslik"]);
+  const kalan = r.musteriRaporu(proje, gorevler, ["4", "5", "3"]);
+  assert.deepEqual([kalan.biten, kalan.toplam, kalan.yuzde], [2, 2, 100]);
+  assert.equal(r.musteriRaporu(proje, []).toplam, 0);
+});

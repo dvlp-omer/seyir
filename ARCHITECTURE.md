@@ -64,8 +64,8 @@ netlify.toml               Yayın ayarları ve güvenlik başlıkları
 tanitim-kaynak/            Tanıtım sayfası (/tanitim): React + Tailwind + Framer Motion, Vite ile
                            derlenir; çıktı tanitim/ (depoya girmez, yayında üretilir). Uygulamadan
                            bağımsızdır: uygulama yine framework'süz, derlemesiz.
-testler/                   404 test (Node'un kendi test aracı)
-arayuz-testleri/           45 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
+testler/                   405 test (Node'un kendi test aracı)
+arayuz-testleri/           48 uçtan uca test (Playwright, bilgisayardaki Chrome ile)
 ```
 
 ## 2. Katmanlar

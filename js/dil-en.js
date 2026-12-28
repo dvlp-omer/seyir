@@ -108,6 +108,21 @@ const EN_SOZLUK = {
   "Bu talep zaten sonuçlanmış. Pencereyi kapatıp listeye yeniden bak.": "This request has already been decided. Close this window and check the list again.",
   "Talep, sen baktıktan sonra değiştirildi. Pencereyi kapatıp güncel hâline yeniden bak.": "The request was changed after you looked at it. Close this window and check the current version.",
   "Reddederken neden yazmalısın.": "You must give a reason when rejecting.",
+  /* ---- Raporlar: ekip ve müşteri raporu ---- */
+  "Rapor türü": "Report type",
+  "Ekip raporu": "Team report",
+  "Müşteri raporu": "Client report",
+  "Proje raporu": "Project report",
+  "Proje durum raporu": "Project status report",
+  "Müşteri raporu bir projeden hazırlanır. Önce Projeler ekranından bir proje ekle.": "A client report is made from a project. Add a project on the Projects screen first.",
+  "Bu rapor müşteriye gönderilmek içindir: sorumlu adları, gecikmeler ve bütçe yazmaz. Görünmesini istemediğin işi “Çıkar” ile listeden al.": "This report is meant to be sent to the client: it leaves out assignees, delays and the budget. Use “Remove” to take out any item you don't want shown.",
+  "Çıkarılanları geri al": "Restore removed items",
+  "Müşteriye not (isteğe bağlı)": "Note to the client (optional)",
+  "Not kaydedilmez, yalnızca bu raporda görünür.": "The note isn't saved; it only appears in this report.",
+  "Tamamlanan işler": "Completed",
+  "Üzerinde çalıştığımız işler": "In progress",
+  "Sıradaki işler": "Up next",
+  "Hazırlanma": "Prepared",
   /* ---- Yönetici özeti ---- */
   "Son 30 günde kalan": "Net, last 30 days",
   "Açık proje": "Open projects",
@@ -1439,6 +1454,7 @@ const EN_SOZLUK = {
 };
 
 const EN_KALIPLAR = [
+  [/^(\d+) \/ (\d+) iş tamamlandı$/, "$1 of $2 items completed"],
   // Talepler ve proje bütçesi
   [/^(\d+) talep alınmadı$/, "$1 requests not imported"],
   [/^Plan (\S+), (\S+) (kaldı|aşıldı)$/, (e) => "Plan " + e[1] + ", " + e[2] + (e[3] === "kaldı" ? " left" : " over")],

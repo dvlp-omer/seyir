@@ -138,6 +138,17 @@ function projeRaporu(projeler, gorevler, bugunTarihi) {
   };
 }
 
+/* Müşteriye giden proje raporu. İçeride kalması gerekenler BİLEREK yoktur: sorumlu adları, görev açıklamaları,
+   gecikme notları, bütçe. gizlenen: kullanıcının rapordan çıkardığı görevler; yüzde de onlarsız hesaplanır
+   (listede görünmeyen iş sayılarda da olmasın). */
+function musteriRaporu(proje, gorevler, gizlenen = []) {
+  const bagli = gorevler.filter((g) => g.proje_id === proje.id && !gizlenen.includes(g.id));
+  const sirali = (durumu) => bagli.filter((g) => (["yapiliyor", "bitti"].includes(g.durum) ? g.durum : "yapilacak") === durumu)
+    .sort((a, b) => String(a.bitis_tarihi || "9999").localeCompare(String(b.bitis_tarihi || "9999")))
+    .map((g) => ({ id: g.id, baslik: g.baslik }));
+  return { ...projeIlerleme(proje, bagli), bitenler: sirali("bitti"), surenler: sirali("yapiliyor"), siradakiler: sirali("yapilacak") };
+}
+
 /* ---------- Grafik yardımcıları ---------- */
 
 // Eksen için "güzel" üst sınır ve aralıklar: 0'dan başlar, 1-2-2,5-5 x 10^n adımlarla
@@ -165,6 +176,6 @@ function eksenSayisi(sayi, kisaMi) {
 if (typeof module !== "undefined") {
   module.exports = {
     ayOf, ayEkle, ayMetni, sonAylar, ayinSonGunu, kalemAyi, aylikButce, ayinKalemleri,
-    gorevRaporu, bulusmaRaporu, sonTarihRaporu, paydasHunisi, malzemeRaporu, projeRaporu, guzelOlcek, eksenSayisi,
+    gorevRaporu, bulusmaRaporu, sonTarihRaporu, paydasHunisi, malzemeRaporu, projeRaporu, musteriRaporu, guzelOlcek, eksenSayisi,
   };
 }

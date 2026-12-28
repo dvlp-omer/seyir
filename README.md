@@ -53,6 +53,7 @@ yıldızı yönü, küre ve yörünge şeridi de takımın etrafında döndüğ�
 | **Yönetici özeti** | Şirket paketinde Özet ekranının üstünde: son 30 günde kalan para, geciken işler, görüşülen müşteri tutarı, projelerin sağlığı (gecikti / riskli / yolunda, nedeniyle) ve müşterilerde sıradaki adımlar. Yalnızca hesabın görebildiği sekmelerden hesaplanır. |
 | **Bütçe** | Gelir ve gider kalemleri, kalan bütçe, giderlerin kategoriye göre dağılımı, “ödeyen / fiş kimde” notu. Anlaşılan sponsor tek tıkla bütçeye gelir olarak eklenir. |
 | **Talepler ve onay** | Çalışan harcama ya da satın alma talebi açar, onay yetkisi olan onaylar ya da nedeniyle reddeder; onaylanan talep bütçeye kendiliğinden yazılır. Kimse kendi talebini onaylayamaz (kural veritabanında). |
+| **Logolu PDF raporlar** | Ekip için aylık rapor; müşteri için tek projelik durum raporu (sorumlu adı, gecikme ve bütçe yazmaz, istenmeyen iş çıkarılır, not eklenir). |
 | **Proje bütçesi** | Projelere planlanan bütçe; bağlanan giderlerle karşılaştırma, aşanlar Bütçe ekranında ve yönetici özetinde işaretlenir. |
 | **Malzeme / Envanter** | Parçanın yolculuğu (İhtiyaç → Sipariş → Yolda → Geldi → Kullanımda / Arızalı), adet ve fiyat, tedarikçi, kimde ve nerede olduğu, geciken teslimler; tek tıkla sonraki duruma geçir, alınanı bütçeye gider olarak ekle. Şirket paketinde “Envanter” adıyla görünür. |
 | **Duyuru şablonu** | Toplantı daveti, özeti ya da hatırlatma için WhatsApp'a yapıştırılmaya hazır metin (yapay zekâ yok, düz şablon). Bağlantı ve fotoğraf / video eklenebilir. |
@@ -114,7 +115,7 @@ o tarayıcıda görünür. Arada bir **Ayarlar → Yedeği indir** ile yedek al.
 npm test
 ```
 
-404 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
+405 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
 yoklama, rapor, duyuru şablonları, iki veri deposu (aynı sözleşme testleri),
 giriş ve davetli kayıt, yedekleme, resmî tutanak (numara, atıf, not
 ayrıştırma, Word okuma/yazma), kişiler (telefon biçimi, CSV, HTML içe
@@ -276,7 +277,7 @@ the URL to load a fictional demo team automatically.
 npm test
 ```
 
-404 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
+405 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
 including a static check of `schema.sql` (RLS enabled, a policy and no
 anonymous access on every table) and a scan for personal data in the repo.
 `npm run test:pdf` renders a fictional sample of the official minutes to PDF

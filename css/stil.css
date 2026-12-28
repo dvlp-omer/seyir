@@ -1217,3 +1217,29 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
   .talep-ozet .sayi-kutu { padding: 10px 4px; }
   .talep-ozet .sayi-kutu b { font-size: 17px; }
 }
+
+/* Raporların başı ve müşteri raporu (js/ekranlar/raporlar.js) */
+.rapor-baslik { padding-bottom: 14px; border-bottom: 3px solid var(--vurgu); }
+.rapor-kurum { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.rapor-kurum img { max-width: 160px; max-height: 52px; object-fit: contain; }
+.rapor-ust-yazi { color: var(--soluk); font-weight: 600; }
+.rapor-aciklama, .rapor-musteri-notu { white-space: pre-line; overflow-wrap: anywhere; }
+.rapor-bilgi { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 12px 0 0; }
+.rapor-bilgi dt { color: var(--soluk); font-size: .85rem; }
+.rapor-bilgi dd { margin: 0; font-weight: 600; }
+.rapor-hazirlik { display: grid; gap: 8px; margin-top: 12px; }
+.rapor-hazirlik textarea { width: 100%; }
+.rapor-liste li { overflow-wrap: anywhere; }
+.musteri-raporu .rapor-liste li { align-items: center; }
+@page rapor { size: A4; margin: 16mm 16mm 18mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 9pt; color: #4d4d4d; } }
+@media print {
+  *, *::before, *::after { animation: none !important; } /* açılış animasyonu sürerken basılırsa bölümler boş çıkıyordu */
+  .ornek-bant { display: none !important; }
+  .rapor { page: rapor; display: block; margin-top: 0; }
+  .rapor > * { margin-bottom: 14px; }
+  .rapor-liste li { break-inside: avoid; }
+  /* Uzun iş listesi bütün hâlde yeni sayfaya atlamasın; satır satır bölünsün */
+  .musteri-raporu .rapor-bolum { break-inside: auto; }
+  .rapor-bolum h3, .rapor-bolum h4 { break-after: avoid; }
+  .oran-cubuk, .oran-cubuk > span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
