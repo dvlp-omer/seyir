@@ -63,6 +63,7 @@ test("telefon: alt çubuk dolu kalır, Bölüm ekle Daha fazla'nın içinde", as
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/uygulama?ornek=sirket");
   await expect(page.locator("#menu button:visible")).toHaveText(["Özet", "Görevler", "Projeler", "Takvim", "Daha fazla"]);
+  await expect(page.locator(".yan-alt")).toBeHidden(); // yan menünün alt yazıları telefonda yer kaplamasın
   await page.locator("[data-daha-fazla]").click();
   await pencere(page).getByRole("button", { name: "Bölüm ekle" }).click();
   await expect(page.locator("#bolumler-karti")).toBeInViewport();
