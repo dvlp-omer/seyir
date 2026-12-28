@@ -34,6 +34,23 @@ Sıra önemli; adres değişince giriş e-postalarındaki bağlantılar da deği
 
 ---
 
+## Yayın kapısı (Vercel): testler geçmeden yayına çıkmaz
+
+Vercel her `main` gönderimini derler. Bu ayar açıkken yeni sürüm, GitHub'daki testler
+geçene kadar siteye bağlanmaz; ziyaretçi o ana kadar eski sürümü görür. Ücretsizdir ve
+depoya anahtar koymayı gerektirmez. Bir kez yapılır:
+
+1. Vercel → proje → Settings → **Build and Deployment** → **Deployment Checks** → **Add Checks**.
+2. Sağlayıcı olarak **GitHub**'ı, sonra şu üç işi seç: `test`, `arayuz`, `tanitim`.
+3. Settings → Environments → **Production**: üretim adresinin kendiliğinden atanması açık kalmalı.
+
+- **Test kırıldıysa:** site eski sürümde kalır. Hatayı düzeltip yeniden gönder.
+- **Acil durumda:** Vercel → Deployments → ilgili sürüm → **Force Promote** testleri beklemeden yayınlar.
+- **İş adı değişirse** buradaki seçim de değişmeli; yoksa hiçbir sürüm yayına çıkmaz.
+- Netlify'da bu ayarın karşılığı bu depoda kurulu değildir.
+
+---
+
 ## Hangi kipte yayınlayacağım?
 
 | | Yerel kip | Supabase kipi |

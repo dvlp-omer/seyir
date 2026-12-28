@@ -530,6 +530,17 @@ test("veritabanı: hesap bloğu schema.sql ile guncelleme-hesap.sql'de aynı", (
   assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Yardımcılar ----")).trim());
 });
 
+test("yayın kapısı: Vercel'in beklediği GitHub işleri adıyla duruyor", () => {
+  const klasor = path.join(KOK, ".github/workflows");
+  const akis = fs.readdirSync(klasor).map((d) => fs.readFileSync(path.join(klasor, d), "utf8").replace(/\r\n/g, "\n")).find((m) => /^name: Testler$/m.test(m));
+  const isler = akis.slice(akis.indexOf("\njobs:")).split(/\n(?=  [\w-]+:\n)/);
+  for (const ad of ["test", "arayuz", "tanitim"]) {
+    const is = isler.find((b) => b.startsWith("  " + ad + ":\n"));
+    assert.ok(is, ad + " işi yok: adı değiştiyse Vercel > Deployment Checks de değişmeli");
+    assert.doesNotMatch(is, /continue-on-error|^    (if|name):/m, ad + " atlanabilir ya da başka adla görünür olmamalı");
+  }
+});
+
 test("gizlilik sayfası: betik ve dış kaynak yok; saklama süreleri veritabanındakilerle aynı; doldurulmamışken taslak uyarısı ve noindex durur", () => {
   const html = fs.readFileSync(path.join(KOK, "gizlilik.html"), "utf8");
   assert.doesNotMatch(html.replace('<script src="js/tema.js"></script>', ""), /<script|(src)="(https?:)?\/\//);

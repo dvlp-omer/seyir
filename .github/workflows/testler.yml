@@ -2,6 +2,11 @@
 # Uygulamanın bağımlılığı yok: testler için yalnızca Node yeterli.
 # Ayrıca tanıtım sayfası (tanitim-kaynak/) derlenir ve bağımlılıkları güvenlik
 # açığına karşı taranır (npm audit); yüksek düzeyde açık varsa iş kırmızı olur.
+#
+# YAYIN KAPISI: ayarı açıkken Vercel, "test", "arayuz" ve "tanitim" işleri yeşil olmadan yeni sürümü
+# siteye bağlamaz (YAYIN.md > Yayın kapısı). İş adı değişirse Vercel'deki ayar da değişmeli,
+# yoksa hiçbir sürüm yayına çıkmaz. "acik-tarama" bilerek kapıda değil: bir kütüphanede yeni
+# duyurulan açık, ilgisiz bir düzeltmenin yayınını durdurmasın; iş yine kırmızı olur.
 # Sonuç GitHub'da "Actions" sekmesinde ve README'deki rozette görünür.
 name: Testler
 
@@ -62,10 +67,21 @@ jobs:
           cache-dependency-path: tanitim-kaynak/package-lock.json
       - name: Bağımlılıkları kur (kilit dosyasıyla birebir)
         run: npm ci
-      - name: Güvenlik açığı taraması
-        run: npm audit --audit-level=high
       - name: Derle
         run: npm run build
       - name: Derlenen sayfanın güvenlik testi
         working-directory: .
         run: node --test testler/guvenlik.test.js
+
+  # Bağımlılıklarda bilinen açık var mı? (kurulum gerekmez, kilit dosyasına bakar)
+  acik-tarama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Güvenlik açığı taraması
+        working-directory: tanitim-kaynak
+        run: npm audit --audit-level=high
