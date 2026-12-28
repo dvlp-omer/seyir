@@ -342,6 +342,10 @@ async function ayarlarEkraniCiz(kok) {
     "</section>" +
 
     (supabase && kullanici
+      ? '<section class="kart" id="iki-adim-karti"><h3>İki adımlı giriş</h3><div class="iki-adim-icerik"><p class="soluk">Yükleniyor…</p></div></section>'
+      : "") +
+
+    (supabase && kullanici
       ? '<section class="kart" id="erisim-karti"><h3>Erişim</h3><div class="erisim-icerik"><p class="soluk">Yükleniyor…</p></div></section>'
       : "") +
 
@@ -353,6 +357,7 @@ async function ayarlarEkraniCiz(kok) {
 
     "</div>";
 
+  if (sec("#iki-adim-karti")) ikiAdimKartiniDoldur(sec("#iki-adim-karti")); // js/ekranlar/iki-adim.js
   if (sec("#erisim-karti")) erisimKartiniDoldur(sec("#erisim-karti"));
   kurumKartiniBagla();
   if (sec("#yonetim-karti")) yonetimKartiniDoldur(sec("#yonetim-karti"));

@@ -80,6 +80,13 @@ function yeniSifreFormuBagla(form, tamam) {
   };
 }
 
+// Şifre (ve gerekiyorsa kod) kabul edildi: takımları yükle, ekranı çiz.
+// Kod bekleniyorsa veri istenmez; yenile() kod ekranını çizer (iki-adim.js).
+async function giristenSonra() {
+  if (!ikinciAdimGerekli()) await takimlariYukle();
+  await yenile();
+}
+
 /* ---------- Giriş ---------- */
 
 function girisEkraniCiz(kok) {
@@ -146,8 +153,7 @@ function girisEkraniCiz(kok) {
       } else {
         await durum.oturum.girisYap(email, sifre, hatirla);
       }
-      await takimlariYukle();
-      await yenile();
+      await giristenSonra();
     } catch (hata) {
       console.error(hata);
       dugmeler.forEach((d) => { d.disabled = false; });

@@ -1260,3 +1260,12 @@ dialog[open]::backdrop { animation: perde-ac .18s ease-out; }
 .tablo-sirala { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-height: 40px; padding: 7px 8px;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tablo-sirala:hover { text-decoration: underline; }
+
+/* İki adımlı giriş (js/ekranlar/iki-adim.js) */
+.kod-kutu { font-size: 20px; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.iki-adim-qr { width: min(200px, 100%); }
+.gizli-anahtar { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.kurtarma-kodlari { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 16px; margin: 0 0 14px; padding: 12px 14px; list-style: none; border: 1px solid var(--cizgi); border-radius: 8px; font-family: ui-monospace, Consolas, monospace; }
+
+.iki-adim-icerik p, .kurtarma-kodlari { margin-bottom: 10px; }
+.form > .kurtarma-kodlari { margin-top: 10px; }

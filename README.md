@@ -117,7 +117,7 @@ o tarayıcıda görünür. Arada bir **Ayarlar → Yedeği indir** ile yedek al.
 npm test
 ```
 
-416 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
+417 test; Node 22+ yeterli, paket kurmak gerekmez. Her gönderimde GitHub Actions da çalıştırır. Tarih hesabı, takvim,
 yoklama, rapor, duyuru şablonları, iki veri deposu (aynı sözleşme testleri),
 giriş ve davetli kayıt, yedekleme, resmî tutanak (numara, atıf, not
 ayrıştırma, Word okuma/yazma), kişiler (telefon biçimi, CSV, HTML içe
@@ -164,7 +164,9 @@ veritabanında uygulanır (`supabase/schema.sql`).
 
 Giriş ekranında "Beni hatırla" (işaretsizse tarayıcı kapanınca çıkış yapılır),
 "Şifremi unuttum" (e-postaya tek kullanımlık sıfırlama bağlantısı) ve şifreyi
-göster düğmesi var; şifre Ayarlar'dan da değiştirilebilir.
+göster düğmesi var; şifre Ayarlar'dan da değiştirilebilir. İsteyen hesabına iki
+adımlı giriş açabilir (doğrulama uygulaması + kurtarma kodları); kod girilmeden
+veriye ulaşmayı veritabanı engeller.
 
 - Kurulum: [SUPABASE_KURULUM.md](SUPABASE_KURULUM.md)
 - Yayına alma (Netlify ya da Vercel): [YAYIN.md](YAYIN.md)
@@ -279,7 +281,7 @@ the URL to load a fictional demo team automatically.
 npm test
 ```
 
-416 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
+417 tests with Node's built-in test runner (Node 22+, nothing to install; run on every push by GitHub Actions),
 including a static check of `schema.sql` (RLS enabled, a policy and no
 anonymous access on every table) and a scan for personal data in the repo.
 `npm run test:pdf` renders a fictional sample of the official minutes to PDF

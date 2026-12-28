@@ -114,6 +114,12 @@ Rehberde telefon numaraları olduğu için üç kat koruma var:
 >
 > - [supabase/guncelleme-talepler.sql](supabase/guncelleme-talepler.sql): talepler ve onay, planlanan proje bütçesi. Uygulamanın bu sürümünden ÖNCE çalıştır.
 >   Başvuru dosyasından sonra çalıştır. Onay yetkisini Ayarlar → Roller'de “Talepler: Düzenler” ile verirsin.
+>
+> - [supabase/guncelleme-iki-adim.sql](supabase/guncelleme-iki-adim.sql): iki adımlı giriş (doğrulama uygulaması, kurtarma kodları).
+>   **Her zaman en son** çalıştır; sonradan başka bir güncelleme dosyası yeni tablo eklerse bunu yeniden çalıştır.
+>   İki adımlı girişi açan hesabın kodu girilmemiş oturumu hiçbir tabloya, dosyaya, fonksiyona ulaşamaz. Kod doğrulama
+>   Authentication → Multi-Factor'da (TOTP) açık olmalı; Supabase'de varsayılan olarak açıktır. Telefonunu da kurtarma
+>   kodlarını da kaybeden biri için son çare dosyanın başında yazar.
 
 Dosya tekrar çalıştırılabilir; var olan veriyi silmez.
 

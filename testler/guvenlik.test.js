@@ -52,6 +52,8 @@ test("şema: HER tabloda RLS açık, en az bir kural var, ziyaretçiye (anon) ka
 const ZIYARETCI_ISTISNALARI = [
   "grant execute on function basvuru_formu(text) to anon, authenticated;",
   "grant execute on function basvuru_gonder(text, text, text, text, text, text, text, boolean, text) to anon, authenticated;",
+  // İki adımlı girişin kapısı her REST isteğinden önce, ziyaretçininkinde de çalışır; veri döndürmez (20. bölüm)
+  "grant execute on function istek_kapisi() to anon, authenticated;",
 ];
 
 test("şema: hiçbir kural ve yetki ziyaretçiye (anon / public) verilmez (başvuru formunun iki fonksiyonu dışında)", () => {
@@ -510,6 +512,15 @@ test("şema: başvuru formu — ziyaretçi yalnızca formu okur ve gönderir; ki
   // Kabulde yalnızca bu takımın temel olmayan rolleri
   assert.match(fonk("basvuru_karari"), /where r\.takim_id = b\.takim_id and not r\.temel and r\.id = any/);
   assert.match(sema, /revoke all on function basvuru_istek_izi\(\) from public, anon, authenticated/);
+});
+
+test("veritabanı: iki adım bloğu schema.sql ile guncelleme-iki-adim.sql'de aynı ve şemanın en sonunda", () => {
+  const ham = fs.readFileSync(path.join(KOK, "supabase/schema.sql"), "utf8").replace(/\r\n/g, "\n");
+  const guncelleme = fs.readFileSync(path.join(KOK, "supabase/guncelleme-iki-adim.sql"), "utf8").replace(/\r\n/g, "\n");
+  const blok = ham.slice(ham.indexOf("-- IKI-ADIM-BLOGU-BASI") + "-- IKI-ADIM-BLOGU-BASI".length, ham.indexOf("-- IKI-ADIM-BLOGU-SONU")).trim();
+  assert.equal(blok, guncelleme.slice(guncelleme.indexOf("-- ---- Tablolar ----")).trim());
+  // Kısıtlayıcı kural o ana kadarki tablolara eklenir: sonradan gelen tablo dışarıda kalmasın
+  assert.ok(ham.trim().endsWith("-- IKI-ADIM-BLOGU-SONU"), "iki adım bölümü şemanın sonunda olmalı");
 });
 
 test("veritabanı: talepler bloğu schema.sql ile guncelleme-talepler.sql'de aynı", () => {

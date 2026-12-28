@@ -52,6 +52,7 @@ js/
     paydaslar.js           Sponsorlar (takım) / Müşteriler (şirket): aşama, tutar, sonraki adım (mantığı: js/paydas.js)
     butce.js               Bütçe: gelir / gider, kalan, kategoriye göre dağılım (mantığı: js/butce.js)
     talepler.js            Talepler: harcama / satın alma / izin onayı (mantığı: js/talep.js; kurallar: schema.sql > 19. bölüm)
+    iki-adim.js            İki adımlı giriş: kod ekranı, Ayarlar kartı, kurtarma kodları (kurallar: schema.sql > 20. bölüm)
     gorev-tablosu.js       Görevler > Tablo görünümü: sıralama, toplu değiştirme, Excel (mantığı: js/gorev-tablo.js)
     malzemeler.js          Malzeme (takım) / Envanter (şirket): sipariş → yolda → geldi, kimde, nerede (mantığı: js/malzeme.js)
     projeler.js            Projeler: durum, müşteri, teslim; ilerleme bağlı görevlerden (mantığı: js/proje.js)

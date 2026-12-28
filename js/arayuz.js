@@ -54,8 +54,10 @@ function eylemleriBagla(kok, eylemler) {
   };
 }
 
-function hataGoster(hata) {
+async function hataGoster(hata) {
   console.error(hata);
+  // İki adımlı giriş başka bir cihazda açılmış: kod sorulur (js/uygulama.js)
+  if (hata && await ikinciAdimaDon(hata)) return yenile();
   // Veritabanı "yetkin yok" dedi; ya da yalnızca görme yetkisiyle kaydedilmeye çalışıldı
   // (kural satırı gizlediği için veritabanı bunu "kimse değiştirmedi" diye döner: çakışma gibi görünür)
   // Hesap başına kurum sınırı (schema.sql > 13. bölüm > takim_siniri)

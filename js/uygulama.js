@@ -248,6 +248,28 @@ function girisGerekli() {
   return durum.oturum !== null && durum.oturum.kullanici() === null;
 }
 
+// Şifre girildi ama iki adımlı girişin kodu bekleniyor mu?
+function ikinciAdimGerekli() {
+  return durum.oturum !== null && durum.oturum.ikinciAdimGerekli();
+}
+
+// Veritabanı "kod girilmemiş" diye reddettiyse (iki adım başka cihazda açıldı) kod ekranına geç.
+// true dönerse hata ele alındı demektir.
+async function ikinciAdimaDon(hata) {
+  if (!durum.oturum || !/IKINCI_ADIM|iki adımlı giriş açık/.test(hata.message)) return false;
+  try {
+    if (!(await durum.oturum.ikinciAdimiTazele())) return false;
+  } catch (tazelemeHatasi) {
+    console.warn("Oturum tazelenemedi:", tazelemeHatasi);
+    if (tazelemeHatasi instanceof TypeError) return false; // internet yok: oturuma dokunma
+    // İki adım açılınca Supabase öbür cihazlardaki oturumları kapatır: yeniden giriş gerekir
+    await durum.oturum.cikisYap();
+    girisNotu = "İki adımlı giriş açıldığı için bu cihazdaki oturum kapandı. Yeniden giriş yap.";
+  }
+  canliyiKapat();
+  return true;
+}
+
 // Giriş ekranını gösterir; menü ve takım seçici gizlenir (stil.css > .oturumsuz).
 function girisEkraninaDon(kok) {
   document.body.classList.add("oturumsuz");
@@ -259,6 +281,16 @@ function girisEkraninaDon(kok) {
 
 async function ekraniCiz() {
   if (girisGerekli()) return girisEkraninaDon(sec("#ekran"));
+  if (ikinciAdimGerekli()) {
+    // Kod girilmeden hiçbir ekran (yeni şifre formu dahil) açılmaz; yazılmakta olan kod silinmesin
+    if (sec("#pencere").open) sec("#pencere").close();
+    document.body.classList.add("oturumsuz");
+    durum.ekran = null;
+    sec("#ekran-baslik").textContent = "Seyir";
+    document.title = "Giriş · Seyir";
+    if (!sec("#ikinci-adim-formu")) ikinciAdimEkraniCiz(sec("#ekran"));
+    return;
+  }
   if (durum.sifreYenileme) {
     // Sıfırlama bağlantısından gelindi: menü gizli, yalnızca "yeni şifre" formu
     document.body.classList.add("oturumsuz");
@@ -298,6 +330,7 @@ async function ekraniCiz() {
     console.error(hata);
     // Oturum bu sırada bittiyse (jeton yenilenemedi) giriş ekranına dön.
     if (girisGerekli()) return girisEkraninaDon(kok);
+    if (await ikinciAdimaDon(hata)) return ekraniCiz(); // kod ya da giriş ekranı
     kok.innerHTML = '<div class="hata-kutusu" role="alert"><b>Veri yüklenemedi.</b><br>' + htmlKacis(hata.message) + "</div>";
   }
 
@@ -431,12 +464,12 @@ async function baslat() {
 
   // Giriş gerekiyorsa veri isteği atma; yenile() giriş ekranını çizer.
   // Girişten sonra takımları giris.js yükler.
-  if (!girisGerekli()) {
+  if (!girisGerekli() && !ikinciAdimGerekli()) {
     try {
       await takimlariYukle();
       await demoBaglantisiniIsle();
     } catch (hata) {
-      if (!girisGerekli()) return baslatmaHatasi("Veri deposuna bağlanılamadı.", hata);
+      if (!girisGerekli() && !(await ikinciAdimaDon(hata))) return baslatmaHatasi("Veri deposuna bağlanılamadı.", hata);
     }
   }
   await yenile();

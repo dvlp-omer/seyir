@@ -54,6 +54,11 @@ OTURUM_HATALARI["KOD_KAPALI"] = "Bu takımda davet koduyla katılım kapalı. Y�
 OTURUM_HATALARI["Davet kodu geçersiz"] = "Davet kodu geçersiz. Kod yenilenmiş olabilir; yöneticiden güncel kodu iste.";
 OTURUM_HATALARI["DAVET_YOK"] = "Bu davet artık geçerli değil (geri alınmış ya da zaten katılmışsın).";
 OTURUM_HATALARI["YETKI_YOK"] = "Bunun için takım yöneticisi olmalısın.";
+// İki adımlı giriş (schema.sql > 20. bölüm; kodu Supabase Auth doğrular)
+OTURUM_HATALARI["IKINCI_ADIM"] = "Bu hesapta iki adımlı giriş açık. Devam etmek için kodu gir.";
+OTURUM_HATALARI["Invalid TOTP code entered"] = "Kod hatalı ya da süresi geçti. Uygulamada o an görünen kodu yaz.";
+OTURUM_HATALARI["MFA enroll is disabled for TOTP"] = "İki adımlı giriş bu kurulumda kapalı (Supabase > Authentication > Multi-Factor).";
+OTURUM_HATALARI["AAL2 session is required to update email or password when MFA is enabled."] = OTURUM_HATALARI["IKINCI_ADIM"];
 // İşlem geçmişi (schema.sql > 14. bölüm)
 OTURUM_HATALARI["GERI_ALINAMAZ"] = "Bu işlem geri alınamaz (yalnızca silinen kayıtlar geri getirilir).";
 OTURUM_HATALARI["ZATEN_GERI_ALINDI"] = "Bu kayıt zaten geri getirilmiş.";
@@ -121,6 +126,22 @@ function adresEkiniCoz(ek) {
   return { access_token: p.get("access_token"), refresh_token: p.get("refresh_token"), expires_in: sure, tur: p.get("type") || "" };
 }
 
+// Oturum hangi adımla açıldı? Jetonun içindeki "aal": "aal1" yalnızca şifre, "aal2" kod da girildi
+function jetonAdimi(jeton) {
+  try {
+    const parca = String(jeton).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(parca)).aal || "aal1";
+  } catch (hata) {
+    return "aal1";
+  }
+}
+
+// Kullanıcının doğrulanmış kod uygulaması (factor) varsa kimliği, yoksa null
+function dogrulanmisFaktor(kullanici) {
+  const f = ((kullanici && kullanici.factors) || []).find((x) => x.status === "verified" && x.factor_type === "totp");
+  return f ? f.id : null;
+}
+
 // Davet listesine eklenecek e-posta: küçük harf, boşluksuz, "@" ve nokta içeren
 function davetEpostasi(metin) {
   const eposta = String(metin || "").trim().toLowerCase();
@@ -138,7 +159,8 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     }
   }
 
-  // Kayıtlı oturum: { access_token, refresh_token, bitis (ms), email } ya da null.
+  // Kayıtlı oturum: { access_token, refresh_token, bitis (ms), email, faktor } ya da null.
+  // faktor: iki adımlı giriş açıksa kod uygulamasının kimliği.
   // Önce kalıcı depoya, yoksa geçici depoya bakılır.
   let oturum = oku(depolama);
   let yer = depolama; // oturumun durduğu depo; jeton yenilenince de aynı yere yazılır
@@ -156,7 +178,13 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
       refresh_token: cevap.refresh_token,
       bitis: simdi() + cevap.expires_in * 1000,
       email: cevap.user && cevap.user.email ? cevap.user.email : (oturum ? oturum.email : ""),
+      faktor: cevap.user ? dogrulanmisFaktor(cevap.user) : (oturum && oturum.faktor) || null,
     };
+    yer.setItem(OTURUM_ANAHTARI, JSON.stringify(oturum));
+  }
+
+  function faktorYaz(faktor) {
+    oturum.faktor = faktor;
     yer.setItem(OTURUM_ANAHTARI, JSON.stringify(oturum));
   }
 
@@ -277,6 +305,65 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
     // gelindiğinde de bu kullanılır).
     async sifreDegistir(yeniSifre) {
       await gonder("/auth/v1/user", { password: yeniSifre }, await this.jeton(), "PUT");
+    },
+
+    /* ---- İki adımlı giriş (schema.sql > 20. bölüm; ekran: js/ekranlar/iki-adim.js) ---- */
+
+    // Şifre girildi ama kod bekleniyor mu?
+    ikinciAdimGerekli() {
+      return Boolean(oturum && oturum.faktor && jetonAdimi(oturum.access_token) !== "aal2");
+    },
+
+    // İki adım başka bir cihazda açıldıysa bu oturum bunu veritabanının reddiyle öğrenir: sunucuya sor
+    async ikinciAdimiTazele() {
+      if (!oturum) return false;
+      const kullanici = await gonder("/auth/v1/user", null, await this.jeton(), "GET");
+      faktorYaz(dogrulanmisFaktor(kullanici));
+      return this.ikinciAdimGerekli();
+    },
+
+    async ikiAdimDurumu() {
+      const kalanKod = await gonder("/rest/v1/rpc/kurtarma_kodu_sayisi", {}, await this.jeton());
+      const kullanici = await gonder("/auth/v1/user", null, await this.jeton(), "GET");
+      return { acik: Boolean(dogrulanmisFaktor(kullanici)), kalanKod: Number(kalanKod) || 0 };
+    },
+
+    // Kurulumu başlatır; ilk kod doğrulanana kadar iki adım AÇILMAZ. Yarım kalmış eski kurulumlar silinir.
+    async ikiAdimKur() {
+      const kullanici = await gonder("/auth/v1/user", null, await this.jeton(), "GET");
+      for (const f of (kullanici.factors || []).filter((x) => x.status !== "verified")) {
+        await gonder("/auth/v1/factors/" + encodeURIComponent(f.id), null, await this.jeton(), "DELETE");
+      }
+      const f = await gonder("/auth/v1/factors", { factor_type: "totp", friendly_name: "Seyir", issuer: "Seyir" }, await this.jeton());
+      return { id: f.id, gizli: f.totp.secret, adres: f.totp.uri };
+    },
+
+    // Doğru kodda Supabase yeni bir oturum (aal2) verir
+    async koduDogrula(kod, faktor = oturum && oturum.faktor) {
+      const yol = "/auth/v1/factors/" + encodeURIComponent(faktor);
+      const soru = await gonder(yol + "/challenge", {}, await this.jeton());
+      sakla(await gonder(yol + "/verify", { challenge_id: soru.id, code: String(kod).replace(/\s/g, "") }, await this.jeton()));
+      faktorYaz(faktor);
+    },
+
+    async ikiAdimKapat(kod) {
+      const faktor = oturum.faktor;
+      await this.koduDogrula(kod);
+      await gonder("/auth/v1/factors/" + encodeURIComponent(faktor), null, await this.jeton(), "DELETE");
+      faktorYaz(null);
+    },
+
+    // 10 yeni kod; yalnızca bu cevapta görünür
+    async kurtarmaKodlariUret() {
+      return gonder("/rest/v1/rpc/kurtarma_kodlari_uret", {}, await this.jeton());
+    },
+
+    // Telefon kayıp: kod doğruysa iki adımlı giriş kapanır ve oturum açılır
+    async kurtarmaKoduKullan(kod) {
+      const sonuc = await gonder("/rest/v1/rpc/kurtarma_kodu_kullan", { kod }, await this.jeton());
+      if (sonuc === "cok_deneme") throw new Error("Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.");
+      if (sonuc !== "tamam") throw new Error("Kurtarma kodu hatalı ya da daha önce kullanılmış.");
+      faktorYaz(null);
     },
 
     async cikisYap() {
@@ -602,5 +689,5 @@ function oturumOlustur(url, anahtar, depolama, istek = (...args) => fetch(...arg
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { oturumOlustur, OTURUM_ANAHTARI, EPOSTA_ANAHTARI, davetEpostasi, adresEkiniCoz };
+  module.exports = { oturumOlustur, OTURUM_ANAHTARI, EPOSTA_ANAHTARI, davetEpostasi, adresEkiniCoz, jetonAdimi };
 }
